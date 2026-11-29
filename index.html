@@ -19,7 +19,7 @@ header{height:82px;position:sticky;top:0;z-index:100;background:var(--paper);dis
 .tools{padding:0 0 100px}.tool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.tool{border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;align-items:flex-start}.tool-logo{height:64px;width:auto;max-width:180px;object-fit:contain;object-position:left center;margin-bottom:22px}.tool-icon{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;background:linear-gradient(145deg,#102b4c,#07111f);box-shadow:0 8px 20px #0b21331c}.alight-logo{width:43px;height:43px;margin:0;filter:brightness(0) saturate(100%) invert(83%) sepia(31%) saturate(1152%) hue-rotate(103deg) brightness(103%) contrast(101%)}.fl-logo{width:64px;height:64px;border-radius:15px;object-fit:cover;margin-bottom:22px}.tool strong{display:block;font-size:19px;letter-spacing:-.04em;margin-bottom:9px}.tool span:not(.tool-icon){font-size:12px;color:var(--muted);line-height:1.6}
 .contact{background:var(--acid);padding:84px 0}.contact h2{font-size:clamp(48px,8vw,104px);letter-spacing:-.09em;line-height:.95;margin:18px 0 32px}.contact-row{display:flex;justify-content:space-between;align-items:center;gap:20px}.contact-link{font-size:14px;border-bottom:1px solid;padding-bottom:6px}.contact-note{font:11px 'DM Mono',monospace;text-transform:uppercase}
 footer{padding:24px 0;display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;color:var(--muted);text-transform:uppercase}
-@media(max-width:720px){.wrap{width:min(100% - 36px,1240px)}header{height:68px;position:sticky;top:0;z-index:100}.menu-toggle{display:flex}.nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:8px 18px 16px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 12px 18px #1717150d}.nav.is-open{display:flex}.nav a{padding:14px 0;border-top:1px solid var(--line)}.availability{display:none}.hero{padding:82px 0 70px;grid-template-columns:1fr;gap:26px}.hero-aside{max-width:280px}h1{font-size:clamp(58px,16vw,100px)}.projects{grid-template-columns:1fr;gap:46px;padding-bottom:80px}.media.portrait{max-width:82%}.statement{padding:70px 0}.statement .wrap{grid-template-columns:1fr;gap:25px}.experience{padding:66px 0}.experience-item{gap:12px}.experience-main{gap:12px}.experience-logo{width:64px;height:64px;flex-basis:64px}.experience-item h3{font-size:18px}.experience-date{font-size:10px}.services{padding:70px 0}.service-list{grid-template-columns:1fr;gap:28px}.tools{padding-bottom:70px}.tool-list{grid-template-columns:1fr;gap:24px}.contact{padding:68px 0}.contact-row{align-items:flex-start;flex-direction:column}footer{gap:12px;flex-wrap:wrap}}
+@media(max-width:720px){.wrap{width:min(100% - 36px,1240px)}header{height:68px;position:sticky;top:0;z-index:100}.menu-toggle{display:flex}.nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:8px 18px 16px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 12px 18px #1717150d}.nav.is-open{display:flex;position:fixed;top:68px;left:0;right:0;bottom:0;min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px);padding:clamp(28px,8vh,72px) 9vw;gap:0;justify-content:flex-start;background:rgba(242,240,235,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:0;box-shadow:none;z-index:99}.nav.is-open a{font-size:clamp(28px,8vw,44px);font-weight:700;letter-spacing:-.06em;padding:20px 0;border-top:1px solid rgba(23,23,21,.16)}.availability{display:none}.hero{padding:82px 0 70px;grid-template-columns:1fr;gap:26px}.hero-aside{max-width:280px}h1{font-size:clamp(58px,16vw,100px)}.projects{grid-template-columns:1fr;gap:46px;padding-bottom:80px}.media.portrait{max-width:82%}.statement{padding:70px 0}.statement .wrap{grid-template-columns:1fr;gap:25px}.experience{padding:66px 0}.experience-item{gap:12px}.experience-main{gap:12px}.experience-logo{width:64px;height:64px;flex-basis:64px}.experience-item h3{font-size:18px}.experience-date{font-size:10px}.services{padding:70px 0}.service-list{grid-template-columns:1fr;gap:28px}.tools{padding-bottom:70px}.tool-list{grid-template-columns:1fr;gap:24px}.contact{padding:68px 0}.contact-row{align-items:flex-start;flex-direction:column}footer{gap:12px;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -67,12 +67,16 @@ menuToggle.addEventListener('click',()=>{
   menuToggle.setAttribute('aria-expanded',String(!isOpen));
   menuToggle.setAttribute('aria-label',isOpen?'Open navigation':'Close navigation');
   siteNav.classList.toggle('is-open',!isOpen);
+  document.body.style.overflow=!isOpen?'hidden':'';
 });
-siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+const closeSiteNav=()=>{
   siteNav.classList.remove('is-open');
   menuToggle.setAttribute('aria-expanded','false');
   menuToggle.setAttribute('aria-label','Open navigation');
-}));
+  document.body.style.overflow='';
+};
+siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeSiteNav));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true')closeSiteNav();});
 </script>
 </body>
 </html>
