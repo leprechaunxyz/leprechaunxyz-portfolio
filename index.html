@@ -98,6 +98,23 @@ h1{font-size:clamp(60px,16vw,104px)}
 @keyframes menu-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 
+
+/* Minimal native video player — ready for direct MP4 URLs */
+.video-shell{background:#111;isolation:isolate}
+.video-shell .portfolio-video{display:none;width:100%;height:100%;object-fit:contain;background:#111;cursor:pointer}
+.video-shell.has-native-video .portfolio-video{display:block}
+.video-shell.has-native-video iframe{display:none}
+.video-controls{display:none;position:absolute;z-index:4;left:12px;right:12px;bottom:12px;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;background:rgba(15,15,14,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.video-shell.has-native-video .video-controls{display:flex}
+.video-controls button{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#fff;font:16px Manrope,sans-serif;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+.video-controls button:hover,.video-controls button:focus-visible{background:var(--acid);color:var(--ink)}
+.video-controls .video-fullscreen{margin-left:auto;font-size:20px}
+.video-hint{display:none;position:absolute;z-index:3;top:14px;right:14px;padding:7px 10px;border-radius:999px;background:rgba(15,15,14,.66);color:#fff;font:10px 'DM Mono',monospace;letter-spacing:.04em;pointer-events:none}
+.video-shell.has-native-video .video-hint{display:block;opacity:0;transition:opacity .25s ease}
+.video-shell.has-native-video:hover .video-hint{opacity:1}
+@media(hover:none){.video-shell.has-native-video .video-hint{opacity:1}}
+@media(prefers-reduced-motion:reduce){.video-controls button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -115,10 +132,10 @@ h1{font-size:clamp(60px,16vw,104px)}
 <section id="work" class="wrap">
 <div class="section-head"><h2>Selected work</h2><span>01 — 04 / Featured projects</span></div>
 <div class="projects">
-<article class="project"><div class="media landscape" data-index="01"><iframe src="https://drive.google.com/file/d/1Fo_E6vS8BcBAI5Wskcx7L-c2MjsgEWH7/preview" allow="autoplay" allowfullscreen title="BlockForecast video"></iframe></div><div class="project-meta"><div><h3>BlockForecast</h3><p>Product / brand content · Motion design</p></div><span class="type">01 / Landscape</span></div></article>
-<article class="project"><div class="media landscape" data-index="02"><iframe src="https://drive.google.com/file/d/1mOYOygs6NFOGKN2ycKoJxOlqNEJy5_s5/preview" allow="autoplay" allowfullscreen title="AirBillsPay video"></iframe></div><div class="project-meta"><div><h3>AirBillsPay</h3><p>Promotional video · Contest winner</p></div><span class="type">02 / Landscape</span></div></article>
-<article class="project"><div class="media portrait" data-index="03"><iframe src="https://drive.google.com/file/d/153QASVhbUOgM4DHC46aODb5wyU9rUgZx/preview" allow="autoplay" allowfullscreen title="Bitget DTF motion design"></iframe></div><div class="project-meta"><div><h3>Bitget — DTF</h3><p>Campaign content · Motion design</p></div><span class="type">03 / Portrait</span></div></article>
-<article class="project"><div class="media portrait" data-index="04"><iframe src="https://drive.google.com/file/d/1dXmqEcOmTYyws4mq0GBZPelHBCo96Bue/preview" allow="autoplay" allowfullscreen title="Lavarage video"></iframe></div><div class="project-meta"><div><h3>Lavarage</h3><p>Campaign content · Motion design</p></div><span class="type">04 / Portrait</span></div></article>
+<article class="project"><div class="media landscape video-shell" data-index="01" data-video-src=""><video class="portfolio-video" muted autoplay loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate" aria-label="BlockForecast video"></video><iframe src="https://drive.google.com/file/d/1Fo_E6vS8BcBAI5Wskcx7L-c2MjsgEWH7/preview" allow="autoplay" allowfullscreen title="BlockForecast video"></iframe><div class="video-controls" aria-label="Video controls"><button class="video-play" type="button" aria-label="Pause video">Ⅱ</button><button class="video-mute" type="button" aria-label="Unmute video">↗</button><button class="video-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button></div><span class="video-hint">Click video for sound</span></div><div class="project-meta"><div><h3>BlockForecast</h3><p>Product / brand content · Motion design</p></div><span class="type">01 / Landscape</span></div></article>
+<article class="project"><div class="media landscape video-shell" data-index="02" data-video-src=""><video class="portfolio-video" muted autoplay loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate" aria-label="AirBillsPay video"></video><iframe src="https://drive.google.com/file/d/1mOYOygs6NFOGKN2ycKoJxOlqNEJy5_s5/preview" allow="autoplay" allowfullscreen title="AirBillsPay video"></iframe><div class="video-controls" aria-label="Video controls"><button class="video-play" type="button" aria-label="Pause video">Ⅱ</button><button class="video-mute" type="button" aria-label="Unmute video">↗</button><button class="video-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button></div><span class="video-hint">Click video for sound</span></div><div class="project-meta"><div><h3>AirBillsPay</h3><p>Promotional video · Contest winner</p></div><span class="type">02 / Landscape</span></div></article>
+<article class="project"><div class="media portrait video-shell" data-index="03" data-video-src=""><video class="portfolio-video" muted autoplay loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate" aria-label="Bitget DTF motion design"></video><iframe src="https://drive.google.com/file/d/153QASVhbUOgM4DHC46aODb5wyU9rUgZx/preview" allow="autoplay" allowfullscreen title="Bitget DTF motion design"></iframe><div class="video-controls" aria-label="Video controls"><button class="video-play" type="button" aria-label="Pause video">Ⅱ</button><button class="video-mute" type="button" aria-label="Unmute video">↗</button><button class="video-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button></div><span class="video-hint">Click video for sound</span></div><div class="project-meta"><div><h3>Bitget — DTF</h3><p>Campaign content · Motion design</p></div><span class="type">03 / Portrait</span></div></article>
+<article class="project"><div class="media portrait video-shell" data-index="04" data-video-src=""><video class="portfolio-video" muted autoplay loop playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate" aria-label="Lavarage video"></video><iframe src="https://drive.google.com/file/d/1dXmqEcOmTYyws4mq0GBZPelHBCo96Bue/preview" allow="autoplay" allowfullscreen title="Lavarage video"></iframe><div class="video-controls" aria-label="Video controls"><button class="video-play" type="button" aria-label="Pause video">Ⅱ</button><button class="video-mute" type="button" aria-label="Unmute video">↗</button><button class="video-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button></div><span class="video-hint">Click video for sound</span></div><div class="project-meta"><div><h3>Lavarage</h3><p>Campaign content · Motion design</p></div><span class="type">04 / Portrait</span></div></article>
 
 </div>
 </section>
@@ -153,6 +170,56 @@ if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion
   },{threshold:0.12,rootMargin:'0px 0px -36px 0px'});
   revealTargets.forEach(el=>revealObserver.observe(el));
 }
+
+
+/* Native video setup. Add each direct MP4 URL to its data-video-src attribute.
+   Empty values intentionally retain the current Drive iframe as a temporary fallback. */
+document.querySelectorAll('.video-shell').forEach(shell=>{
+  const video=shell.querySelector('.portfolio-video');
+  const source=shell.dataset.videoSrc;
+  const playButton=shell.querySelector('.video-play');
+  const muteButton=shell.querySelector('.video-mute');
+  const fullscreenButton=shell.querySelector('.video-fullscreen');
+  if(!source){video.hidden=true;return;}
+  video.src=source;
+  shell.classList.add('has-native-video');
+  const syncPlay=()=>{
+    const paused=video.paused;
+    playButton.textContent=paused?'▶':'Ⅱ';
+    playButton.setAttribute('aria-label',paused?'Play video':'Pause video');
+  };
+  const syncMute=()=>{
+    muteButton.textContent=video.muted?'↗':'♪';
+    muteButton.setAttribute('aria-label',video.muted?'Unmute video':'Mute video');
+  };
+  const startMuted=()=>{
+    video.muted=true;
+    video.play().then(syncPlay).catch(()=>{syncPlay();});
+  };
+  startMuted();
+  video.addEventListener('play',syncPlay);
+  video.addEventListener('pause',syncPlay);
+  video.addEventListener('volumechange',syncMute);
+  video.addEventListener('click',()=>{
+    video.muted=false;
+    video.play().catch(()=>{});
+    syncMute();
+  });
+  playButton.addEventListener('click',()=>{
+    if(video.paused)video.play().catch(()=>{});else video.pause();
+  });
+  muteButton.addEventListener('click',()=>{
+    video.muted=!video.muted;
+    if(!video.muted)video.play().catch(()=>{});
+    syncMute();
+  });
+  fullscreenButton.addEventListener('click',()=>{
+    if(document.fullscreenElement){document.exitFullscreen?.();}
+    else if(shell.requestFullscreen){shell.requestFullscreen().catch(()=>{});}
+  });
+  syncPlay();
+  syncMute();
+});
 
 const menuToggle=document.querySelector('.menu-toggle');
 const siteNav=document.getElementById('site-nav');
