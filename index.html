@@ -60,7 +60,10 @@ footer{padding:24px 0;display:flex;justify-content:space-between;font:10px 'DM M
 <footer class="wrap"><span>© <span id="year"></span> Leprechaunxyz</span><span>Designed with intent. Built for the work.</span><a href="#top">Back to top ↑</a></footer>
 <script>
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-window.addEventListener('load',()=>{if(!location.hash)window.scrollTo(0,0);});
+const resetPagePosition=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);window.scrollTo({top:0,left:0,behavior:'instant'});};
+window.addEventListener('DOMContentLoaded',resetPagePosition,{once:true});
+window.addEventListener('load',resetPagePosition,{once:true});
+window.addEventListener('pageshow',event=>{if(event.persisted)resetPagePosition();});
 document.getElementById('year').textContent=new Date().getFullYear();
 const menuToggle=document.querySelector('.menu-toggle');
 const siteNav=document.getElementById('site-nav');
