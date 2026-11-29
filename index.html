@@ -59,6 +59,8 @@ footer{padding:24px 0;display:flex;justify-content:space-between;font:10px 'DM M
 </main>
 <footer class="wrap"><span>© <span id="year"></span> Leprechaunxyz</span><span>Designed with intent. Built for the work.</span><a href="#top">Back to top ↑</a></footer>
 <script>
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('load',()=>{if(!location.hash)window.scrollTo(0,0);});
 document.getElementById('year').textContent=new Date().getFullYear();
 const menuToggle=document.querySelector('.menu-toggle');
 const siteNav=document.getElementById('site-nav');
