@@ -12,3 +12,6 @@ Open `index.html` in a browser.
 
 ## Featured work
 The homepage embeds four featured projects from Google Drive: Bitget — DTF, AirBillsPay, BlockForecast and Lavarage. The embeds require the source files to remain publicly viewable. For production performance, replace these with optimized video hosting/direct playback URLs when available.
+
+
+Cloudflare Pages watches the `main` branch for production updates.
