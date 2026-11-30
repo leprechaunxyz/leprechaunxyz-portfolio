@@ -45,6 +45,12 @@ footer{justify-content:center;text-align:center;flex-wrap:wrap}
 /* Content-sized case-study sections */
 main > section{height:auto;min-height:0}
 .intro,.project,.next{height:auto;min-height:0}
+
+/* Footer social links */
+footer .footer-socials{display:flex;align-items:center;gap:18px}
+footer .footer-socials a{transition:color .2s}
+footer .footer-socials a:hover{color:var(--ink)}
+@media(max-width:720px){footer .footer-socials{width:100%;justify-content:center;gap:16px;order:3}}
 </style>
 </head>
 <body>
