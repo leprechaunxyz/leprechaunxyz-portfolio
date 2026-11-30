@@ -20,6 +20,27 @@ header{height:82px;position:sticky;top:0;z-index:20;background:var(--paper);disp
 footer{padding:24px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;font:10px 'DM Mono',monospace;color:var(--muted);text-transform:uppercase}
 @media(max-width:720px){header{height:68px;padding:0 18px}.wrap{width:calc(100% - 36px)}.intro{padding:76px 0 54px}.project{padding:38px 0 58px}.project-head{gap:12px}.details{grid-template-columns:1fr;gap:24px}.media.portrait{max-width:88%}.next,footer{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Center-first case-study layout */
+.intro{text-align:center}
+.intro .eyebrow{text-align:center}
+.intro h1{margin-left:auto;margin-right:auto}
+.intro p{margin-left:auto;margin-right:auto}
+.project-head{justify-content:center;text-align:center}
+.project-head>div{display:flex;flex-direction:column;align-items:center}
+.project-sub{text-align:center}
+.index{position:absolute;right:0}
+.project{position:relative}
+.details{max-width:1000px;margin:0 auto;text-align:center}
+.detail{display:flex;flex-direction:column;align-items:center}
+.detail p{max-width:620px}
+.next{justify-content:center;flex-direction:column;text-align:center}
+footer{justify-content:center;text-align:center;flex-wrap:wrap}
+@media(max-width:720px){
+.project-head{flex-direction:column;align-items:center}
+.index{position:static}
+}
+
 </style>
 </head>
 <body>
