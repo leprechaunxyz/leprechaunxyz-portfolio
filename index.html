@@ -160,6 +160,34 @@ footer{justify-content:center;gap:24px;flex-wrap:wrap;text-align:center}
 /* Content-sized sections: no viewport-filling panels */
 main > section{height:auto;min-height:0}
 .hero,.statement,.experience,.services,.tools,.contact{height:auto;min-height:0}
+
+/* Contact system — one clear CTA, with socials as secondary navigation */
+.contact .wrap{text-align:center}
+.contact-panel{width:min(760px,100%);margin:42px auto 0;text-align:left;border:1px solid rgba(23,23,21,.28);background:rgba(255,255,255,.22);padding:clamp(22px,4vw,42px);box-shadow:0 18px 50px rgba(23,23,21,.07)}
+.contact-kicker{display:flex;justify-content:space-between;align-items:center;font:10px 'DM Mono',monospace;letter-spacing:.12em}
+.contact-kicker span{font-size:18px}
+.contact-panel .contact-link{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;margin:28px 0 30px;padding:0 0 22px;border:0;border-bottom:1px solid rgba(23,23,21,.35);text-decoration:none}
+.contact-email{font-size:clamp(20px,3.4vw,34px);font-weight:700;letter-spacing:-.065em;overflow-wrap:anywhere}
+.contact-arrow{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--acid);font-size:23px;transition:transform .3s var(--ease-out),background .3s,color .3s}
+.contact-panel .contact-link:hover .contact-arrow{transform:translate(4px,-4px);background:var(--paper);color:var(--ink)}
+.contact-bottom{display:flex;justify-content:space-between;align-items:center;gap:22px}
+.contact-note{font:10px 'DM Mono',monospace;line-height:1.6;text-transform:uppercase;letter-spacing:.04em;max-width:220px}
+.social-links{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.social-links a{display:inline-flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(23,23,21,.25);border-radius:2px;font-size:11px;font-weight:700;transition:background .25s,color .25s,border-color .25s,transform .25s}
+.social-links a span{font-size:13px;transition:transform .25s}
+.social-links a:hover{background:var(--ink);color:var(--acid);border-color:var(--ink);transform:translateY(-2px)}
+.social-links a:hover span{transform:translate(2px,-2px)}
+footer .footer-socials{display:flex;align-items:center;gap:18px}
+footer .footer-socials a{transition:color .2s}
+footer .footer-socials a:hover{color:var(--ink)}
+@media(max-width:720px){
+.contact-panel{margin-top:30px;padding:22px 18px}
+.contact-bottom{flex-direction:column;align-items:center;text-align:center;gap:18px}
+.contact-note{max-width:none}
+.social-links{justify-content:center;gap:6px}
+.social-links a{padding:9px 10px}
+footer .footer-socials{width:100%;justify-content:center;gap:16px;order:3}
+}
 </style>
 </head>
 <body>
@@ -193,8 +221,11 @@ main > section{height:auto;min-height:0}
 </section>
 <section class="services wrap"><div class="section-head"><h2>What I do</h2><span>Creative services</span></div><div class="service-list"><div class="service"><strong>2D Motion Design</strong><span>Motion systems, animated graphics, transitions, and visual storytelling.</span></div><div class="service"><strong>Product & Promo Videos</strong><span>Launch content, explainers, product demos, and campaign videos.</span></div><div class="service"><strong>Video Editing</strong><span>Editing, pacing, sound design, and finishing for digital-first content.</span></div></div></section>
 <section class="tools wrap"><div class="section-head"><h2>Tools &amp; stack</h2><span>My creative toolkit</span></div><div class="tool-list"><div class="tool"><span class="tool-icon alight-icon"><img class="tool-logo alight-logo" src="https://brandlogos.sgp1.digitaloceanspaces.com/svg/arcticons/alight-motion.svg" alt="Alight Motion logo" loading="lazy"></span><strong>Alight Motion</strong><span>Motion design &amp; animation</span></div><div class="tool"><img class="tool-logo fl-logo" src="https://www.image-line.com/innovaeditor/assets/FL%20Studio%20Mobile3%20Rounded%201024.png" alt="FL Studio fruit logo" loading="lazy"><strong>FL Studio</strong><span>Sound design &amp; audio</span></div></div></section>
-<section id="contact" class="contact"><div class="wrap"><div class="eyebrow" style="color:#4f612d">Have something in mind?</div><h2>Let’s make<br>it move.</h2><div class="contact-row"><a class="contact-link" href="mailto:leprechaunxyz@gmail.com">leprechaunxyz@gmail.com</a><span class="contact-note">Motion designer · Video creator</span></div>
-<div class="social-links" aria-label="Social links"><a href="https://instagram.com/leprechaunxyz" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://www.tiktok.com/@leprechaunxyz" target="_blank" rel="noopener noreferrer">TikTok ↗</a><a href="https://x.com/leprechaunxyz" target="_blank" rel="noopener noreferrer">X ↗</a></div></div></section>
+<section id="contact" class="contact"><div class="wrap"><div class="eyebrow" style="color:#4f612d">Have something in mind?</div><h2>Let’s make<br>it move.</h2><div class="contact-panel">
+<div class="contact-kicker">START A CONVERSATION <span>↘</span></div>
+<a class="contact-link" href="mailto:leprechaunxyz@gmail.com"><span class="contact-email">leprechaunxyz@gmail.com</span><span class="contact-arrow" aria-hidden="true">↗</span></a>
+<div class="contact-bottom"><span class="contact-note">Available for motion design &amp; video projects</span><nav class="social-links" aria-label="Social links"><a href="https://instagram.com/leprechaunxyz" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a><a href="https://www.tiktok.com/@leprechaunxyz" target="_blank" rel="noopener noreferrer">TikTok <span>↗</span></a><a href="https://x.com/leprechaunxyz" target="_blank" rel="noopener noreferrer">X <span>↗</span></a></nav></div>
+</div></div></section>
 </main>
 <footer class="wrap"><span>© <span id="year"></span> Leprechaunxyz</span><span>Designed with intent. Built for the work.</span><div class="footer-socials"><a href="https://instagram.com/leprechaunxyz" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@leprechaunxyz" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://x.com/leprechaunxyz" target="_blank" rel="noopener noreferrer">X</a><a href="mailto:leprechaunxyz@gmail.com">Email</a></div><a href="#top">Back to top ↑</a></footer>
 <script>
