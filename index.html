@@ -45,7 +45,60 @@ body{background:radial-gradient(ellipse at 82% -18%,rgba(91,125,170,.16),transpa
 .toast{background:#151e24;border:1px solid #475641;border-radius:6px;box-shadow:0 12px 35px #0008}
 @media(max-width:900px){.wrap{padding:24px 22px 54px}}
 @media(max-width:620px){.wrap{padding:17px 14px 42px}.intro{margin:34px 0 22px}.intro h1{font-size:30px;letter-spacing:-1.2px}.card{padding:18px}.top{padding-bottom:17px}.brand small{letter-spacing:1.3px}.btn{padding:10px 12px}}
-</style><meta name="ppc-build" content="standalone-root-deploy-2026-12-01-v3"></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">P</div><div><b>PPC</b><small>Personal Portfolio Clarity</small></div></div><div style="display:flex;gap:10px;align-items:center"><span class="network"><i class="dot"></i>Base network</span><button class="btn primary" id="connect">Connect wallet</button></div></header>
+</style><meta name="ppc-build" content="standalone-root-deploy-2026-12-01-v3"><style>
+/* v4 — editorial hierarchy, reduced chrome */
+:root{--bg:#090c0f;--panel:#101519;--line:#293239;--muted:#98a3aa;--text:#eef2f3;--green:#c4ee7b;--teal:#c4ee7b}
+body{background:#090c0f;letter-spacing:0;font-size:13px}
+.wrap{max-width:1480px;padding:28px 48px 64px}
+.top{padding-bottom:18px;border-color:#252d32}
+.logo{border-radius:5px;box-shadow:none;background:#c4ee7b}
+.btn,.primary{border-radius:4px;box-shadow:none}
+.network,.pill{border-radius:3px}
+.intro{margin:42px 0 30px}
+.intro h1{font-size:clamp(30px,3vw,40px);font-weight:590;letter-spacing:-1.5px;margin:8px 0 10px}
+.intro p{max-width:570px;font-size:13px}
+.grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.grid>.card:nth-child(1){grid-column:span 8;min-height:220px}
+.grid>.card:nth-child(2){grid-column:span 4}
+.grid>.card:nth-child(3){grid-column:span 4}
+.grid>.card:nth-child(4){grid-column:span 8}
+.grid>.card:nth-child(5){grid-column:span 4}
+.grid>.card:nth-child(6){grid-column:span 8}
+.grid>.card:nth-child(7){grid-column:span 4}
+.grid>.card:nth-child(8){grid-column:1/-1}
+.card{border-radius:5px;background:#101519;border:1px solid #283139;box-shadow:none;padding:23px}
+.card:hover{transform:none;border-color:#38444c}
+.card h2{font-size:9px;letter-spacing:.16em;margin-bottom:18px;color:#aeb8bd}
+.big{font-size:38px;font-weight:580;letter-spacing:-1.8px}
+.label{font-size:9px}
+.row{margin-top:17px}
+.bar{margin:22px 0 12px}
+.empty{border-radius:3px;padding:19px;text-align:left;line-height:1.8}
+.hold{padding:14px 0}
+.ticker{border-radius:4px}
+.feed{padding:15px 0}
+.scenario{border-radius:4px;background:#0c1114}
+.risk{padding:12px 0}
+.modal{backdrop-filter:blur(8px)}
+.dialog{border-radius:5px}
+.toast{border-radius:4px}
+.foot{font-size:10px;line-height:1.8}
+@media(max-width:900px){
+ .wrap{padding:24px 22px 54px}
+ .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .grid>.card:nth-child(n){grid-column:span 3}
+ .grid>.card:nth-child(1),.grid>.card:nth-child(4),.grid>.card:nth-child(6),.grid>.card:nth-child(8){grid-column:1/-1}
+}
+@media(max-width:620px){
+ .wrap{padding:17px 14px 42px}
+ .grid{grid-template-columns:1fr;gap:10px}
+ .grid>.card:nth-child(n){grid-column:1/-1}
+ .intro{margin:34px 0 22px}
+ .intro h1{font-size:29px;letter-spacing:-1px}
+ .card{padding:18px}
+ .big{font-size:34px}
+}
+</style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo">P</div><div><b>PPC</b><small>Personal Portfolio Clarity</small></div></div><div style="display:flex;gap:10px;align-items:center"><span class="network"><i class="dot"></i>Base network</span><button class="btn primary" id="connect">Connect wallet</button></div></header>
 <section class="intro"><div><div class="eyebrow">Portfolio intelligence / early warning</div><h1>See what changed. Understand why it matters.</h1><p>Your tokenized-stock holdings, company developments and onchain risks — investigated in one place.</p></div><div class="muted" id="status">Wallet not connected</div></section>
 <section class="grid"><article class="card"><h2>Portfolio overview <span class="pill" style="float:right">READ ONLY</span></h2><div class="label">Tracked portfolio value</div><div class="big" id="value">—</div><div class="row"><span class="muted" id="wallet">Connect a Base wallet to begin</span><span class="pill" id="count">0 assets</span></div><div class="bar"><span></span></div><div class="row"><span class="muted">Base native balance</span><b id="balance">—</b></div></article>
 <article class="card"><h2>Attention queue</h2><div class="big">—</div><p class="muted">No live signals evaluated yet</p><span class="pill">Monitoring inactive</span><p class="muted">Material developments will appear when supported holdings and reliable sources are configured.</p></article>
