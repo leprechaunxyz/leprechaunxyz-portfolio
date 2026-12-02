@@ -854,5 +854,35 @@ tbody tr:hover{background:transparent!important}
  .ppc-home .ph-final{margin-bottom:0;border-radius:18px}
 }
 
+
+/* Product completion: allocation, source filters and feedback workspace */
+.allocation-layout{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(0,1.2fr);align-items:center;gap:22px;padding:22px 0}
+.allocation-ring{width:min(190px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;position:relative;background:conic-gradient(var(--line) 0 100%)}
+.allocation-ring:before{content:"";position:absolute;inset:18%;border-radius:50%;background:var(--panel)}
+.allocation-ring>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;max-width:85%}
+.allocation-ring>span b{font-size:15px;letter-spacing:-.04em}.allocation-ring>span small{font-size:9px;color:var(--muted)}
+.allocation-legend{display:flex;flex-direction:column;gap:11px;min-width:0}
+.allocation-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:9px;font-size:11px}
+.allocation-row>i{width:8px;height:8px;border-radius:50%;background:var(--allocation-color)}
+.allocation-row span{display:flex;flex-direction:column;min-width:0}.allocation-row span b{font-size:11px}.allocation-row span small{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.allocation-row strong{font-size:11px;font-variant-numeric:tabular-nums}
+.exposure-row{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.exposure-row>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}.exposure-row b{font-size:12px}.exposure-row small{font-size:10px;color:var(--muted)}
+.exposure-track{grid-column:1/-1;height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}.exposure-track i{display:block;height:100%;background:var(--allocation-color);border-radius:99px}
+.signal-filters{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;margin-top:14px}
+.signal-filters input,.signal-filters select,.feedback-form input,.feedback-form select,.feedback-form textarea{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:9px;padding:12px 13px;font:inherit;font-size:12px;outline:none}
+.signal-filters input:focus,.signal-filters select:focus,.feedback-form input:focus,.feedback-form select:focus,.feedback-form textarea:focus{border-color:var(--accent)}
+.feedrow[hidden]{display:none!important}
+.feedback-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:14px}
+.feedback-form{display:flex;flex-direction:column;gap:9px;padding-top:15px}
+.feedback-form label{font-size:11px;font-weight:650;color:var(--text);margin-top:7px}
+.feedback-form textarea{resize:vertical;min-height:150px;line-height:1.6}
+.feedback-form .btn{align-self:flex-start;margin-top:8px}
+.feedback-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;line-height:1.5}
+.feedback-confirm{padding:11px 13px;border:1px solid #6e9850;background:rgba(115,157,74,.12);color:var(--text);border-radius:8px;font-size:11px;line-height:1.6}
+.feedback-entry{padding:13px 0;border-bottom:1px solid var(--line)}
+.feedback-entry>div{display:flex;justify-content:space-between;gap:10px;align-items:center}.feedback-entry b{font-size:11px}.feedback-entry span{font-size:9px;color:var(--muted)}
+.feedback-entry p{font-size:11px;line-height:1.65;color:var(--muted);margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.allocation-layout{grid-template-columns:1fr}.allocation-ring{width:165px}.feedback-grid{grid-template-columns:1fr}.signal-filters{grid-template-columns:1fr}.feedback-meta{flex-direction:column;gap:4px}}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
