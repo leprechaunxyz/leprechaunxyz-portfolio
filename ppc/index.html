@@ -309,5 +309,11 @@ html[data-theme="light"] .accent-choice.selected{color:#263b25}
 .watch-search>.icon-svg{color:var(--accent);flex:0 0 auto}
 .choice .icon-svg{stroke-width:1.8}
 @media(max-width:720px){.refresh-btn span{display:none}.refresh-btn{padding:8px}.topactions{gap:7px}}
+
+.accent-custom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:10px;border-radius:3px}
+.accent-custom input{width:36px;height:28px;padding:0;border:0;background:transparent;cursor:pointer}
+.accent-custom input::-webkit-color-swatch-wrapper{padding:0}
+.accent-custom input::-webkit-color-swatch{border:1px solid var(--line2);border-radius:5px}
+html[data-theme="light"] .accent-custom{background:#f3f6fa;border-color:#d7e0ea;color:#586a80}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Connect detected wallet</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">Mobile QR connection is being added. WalletConnect needs a project configuration before QR pairing can be enabled.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
