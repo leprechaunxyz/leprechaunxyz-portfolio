@@ -1,0 +1,6 @@
+export default async function handler(req,res){
+ res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Cache-Control","s-maxage=60, stale-while-revalidate=120");
+ if(req.method==="OPTIONS")return res.status(204).end();if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
+ try{const a=String(req.query.addresses||"").split(",").filter(x=>/^0x[a-fA-F0-9]{40}$/.test(x)).slice(0,30);if(!a.length)return res.status(200).json({pairs:[],fetchedAt:new Date().toISOString()});const r=await fetch("https://api.dexscreener.com/latest/dex/tokens/"+a.join(","));if(!r.ok)throw new Error("DEX market endpoint "+r.status);const j=await r.json();const pairs=(j.pairs||[]).filter(p=>p.chainId==="base").map(p=>({address:p.baseToken?.address,symbol:p.baseToken?.symbol,pairAddress:p.pairAddress,dexId:p.dexId,url:p.url,priceUsd:p.priceUsd?Number(p.priceUsd):null,liquidityUsd:p.liquidity?.usd??null,volume24h:p.volume?.h24??null,priceChange24h:p.priceChange?.h24??null,fdv:p.fdv??null}));return res.status(200).json({fetchedAt:new Date().toISOString(),pairs,source:"DexScreener",note:"DEX prices and liquidity are market observations, not issuer NAV or guaranteed execution prices."});}
+ catch(e){return res.status(502).json({error:"Market data unavailable",detail:e.message})}
+}
