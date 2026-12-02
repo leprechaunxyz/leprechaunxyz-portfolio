@@ -1,6 +1,8 @@
 import { appKit } from './appkit.js';
 
 let appKitProvider = null;
+const state={account:null,balance:null,route:location.hash.replace('#/','')||'home',holdings:[],assets:[],markets:[],research:null,portfolioLoaded:false,portfolioScan:null};
+
 appKit.subscribeProviders(providers => { appKitProvider = providers?.['eip155'] || null; });
 appKit.subscribeAccount(account => {
  const next = account?.isConnected && account?.address ? account.address : null;
@@ -10,8 +12,6 @@ appKit.subscribeAccount(account => {
  render(); toast(next ? 'Wallet connected · Scanning verified Base stock tokens' : 'Wallet disconnected');
 });
 appKit.subscribeNetwork(network => { if(network?.chainId && Number(network.chainId)!==8453) toast('PPC requires Base Mainnet. Select Base in your wallet.'); });
-
-const state={account:null,balance:null,route:location.hash.replace('#/','')||'home',holdings:[],assets:[],markets:[],research:null,portfolioLoaded:false,portfolioScan:null};
 const icons={Overview:'▦',Portfolio:'◫',Markets:'⌁',Signals:'◉',Research:'⌕',Investigations:'⌗',Watchlist:'☆',Settings:'⚙'};
 const groups=[{label:'WORKSPACE',items:['Overview','Portfolio','Markets']},{label:'INTELLIGENCE',items:['Signals','Research','Investigations']},{label:'PERSONAL',items:['Watchlist','Settings']}];
 let toastTimer;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';requestAnimationFrame(()=>e.classList.add('show'));clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.classList.remove('show');setTimeout(()=>e.style.display='none',260)},3200)}
