@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filingText, classifySection, extract8KSections } from "../api/_lib/news-core.mjs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { filingText, classifySection, extract8KSections } = require("../lib/news-core.cjs");
 test("converts filing HTML into readable text and decodes common entities",()=>{const t=filingText("<p>Revenue &amp; income</p><div>Costs&nbsp;rose</div>");assert.match(t,/Revenue & income/);assert.match(t,/Costs rose/);});
 test("selects substantive 8-K section over shorter table-of-contents occurrence",()=>{const src="Item 2.02 Results of Operations. Item 5.02 Leadership. "+"Item 2.02 Results of Operations and Financial Condition. "+("The company reported revenue, operating income, cash flow and updated guidance. ").repeat(5)+"Item 5.02 Departure of Directors. "+("The company announced the appointment of a new chief executive officer effective immediately. ").repeat(4);const out=extract8KSections(src);const a=out.find(x=>x.item==="2.02"),b=out.find(x=>x.item==="5.02");assert.ok(a?.excerpt.includes("updated guidance"));assert.ok(b?.excerpt.includes("chief executive officer"));});
 test("classifies filing items without inferring direction or materiality",()=>{const c=classifySection("2.06");assert.equal(c.category,"Impairment");assert.equal(c.direction,"not_assessed");assert.equal(c.materiality,"not_assessed");});
