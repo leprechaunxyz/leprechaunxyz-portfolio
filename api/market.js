@@ -26,11 +26,10 @@ export default async function handler(req,res){
       }
       if(wanted.has(quoteAddress)){
         const quotePrice=Number.isFinite(basePrice)&&Number.isFinite(native)&&native>0?basePrice/native:null;
-        const quoteChange=Number.isFinite(change)&&change>-100?((1/(1+change/100))-1)*100:null;
-        pairs.push({...common,address:quoteAddress,symbol:quote.symbol,priceUsd:Number.isFinite(quotePrice)?quotePrice:null,priceChange24h:Number.isFinite(quoteChange)?quoteChange:null,tokenSide:"quote"});
+        pairs.push({...common,address:quoteAddress,symbol:quote.symbol,priceUsd:Number.isFinite(quotePrice)?quotePrice:null,priceChange24h:null,priceChangeBasis:"unavailable_for_quote_side",tokenSide:"quote"});
       }
     }
-    return res.status(200).json({fetchedAt:new Date().toISOString(),requestedAddresses:requested,pairs,source:"DexScreener",note:"A pool is matched against both its base and quote token. Quote-side USD prices and percentage changes are derived from the pool's base-token USD price and native pair ratio. DEX prices and liquidity are market observations, not issuer NAV or guaranteed execution prices."});
+    return res.status(200).json({fetchedAt:new Date().toISOString(),requestedAddresses:requested,pairs,source:"DexScreener",note:"A pool is matched against both its base and quote token. Quote-side USD prices are derived from the pool's base-token USD price and native pair ratio. Quote-side 24-hour percentage change is withheld because the pair-level change cannot safely establish the quote token's USD change. DEX prices and liquidity are market observations, not issuer NAV or guaranteed execution prices."});
   }catch(e){
     return res.status(502).json({error:"Market data unavailable",detail:e.message});
   }
