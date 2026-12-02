@@ -1,20 +1,9 @@
-const { filingText, extract8KSections } = require("../lib/news-core.cjs");
+const { filingText, extract8KSections, isLikelyCompanyNews } = require("../lib/news-core.cjs");
 const companies={
  AAPL:{name:"Apple",cik:"0000320193"},MSFT:{name:"Microsoft",cik:"0000789019"},NVDA:{name:"NVIDIA",cik:"0001045810"},META:{name:"Meta Platforms",cik:"0001326801"},GOOGL:{name:"Alphabet",cik:"0001652044"},AMZN:{name:"Amazon",cik:"0001018724"},TSLA:{name:"Tesla",cik:"0001318605"},MSTR:{name:"Strategy",cik:"0001050446"},COIN:{name:"Coinbase",cik:"0001679788"},CRCL:{name:"Circle",cik:"0001876042"},INTC:{name:"Intel",cik:"0000050863"},ORCL:{name:"Oracle",cik:"0001341439"},SNDK:{name:"SanDisk",cik:"0002023554"},SPCX:{name:"SpaceX",cik:null}
 };
 const SEC_HEADERS={"User-Agent":"PPC Portfolio Intelligence (github.com/leprechaunxyz/leprechaunxyz-portfolio)","Accept":"text/html,application/json"};
-function isLikelyCompanyNews(title,symbol,company){
- const t=String(title||"").toLowerCase(),name=String(company||"").toLowerCase(),ticker=String(symbol||"").toLowerCase();
- const mentionsIssuer=(name.length>3&&t.includes(name))||t.includes(ticker);
- if(!mentionsIssuer)return false;
- if(symbol==="AAPL"){
-  if(/\bapple\s+(river|valley|creek|county|orchard|farm|juice)\b/i.test(title))return false;
-  return /\b(iphone|ipad|mac|app store|tim cook|cupertino|ai|earnings|revenue|shares|stock|investor|market|sell[\s-]?off|guidance|services|buyback|supply chain|antitrust|regulator|lawsuit)\b/i.test(title);
- }
- return /\b(stock|shares|market|earnings|revenue|guidance|investor|company|business|ceo|chief executive|lawsuit|investigation|recall|breach|regulatory|downgrade|impairment|loss|contract|launch|approval|growth|expansion|results|quarter|profit|sales|acquisition|merger|dividend|debt|outlook|product)\b/i.test(title);
-}
 
-function xml(s,tag){const m=s.match(new RegExp("<"+tag+"[^>]*>([\\s\\S]*?)</"+tag+">","i"));return m?m[1].replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").trim():"";}
 async function getFilingSections(cik,accession,document,form){
  if(form!=="8-K"||!accession||!document)return [];
  try{const url="https://www.sec.gov/Archives/edgar/data/"+Number(cik)+"/"+accession.replace(/-/g,"")+"/"+document;const r=await fetch(url,{headers:SEC_HEADERS});if(!r.ok)return [];const html=await r.text();return extract8KSections(filingText(html)).map(x=>({...x,sourceUrl:url}));}catch(e){return []}
