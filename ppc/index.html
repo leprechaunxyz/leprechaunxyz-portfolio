@@ -288,5 +288,26 @@ html[data-theme="light"] .choice,html[data-theme="light"] .accent-choice{backgro
 html[data-theme="light"] .choice.selected{color:#263b25;border-color:var(--accent)}
 html[data-theme="light"] .accent-choice.selected{color:#263b25}
 @media(max-width:720px){.accent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setting-block{gap:12px}}
+
+/* Premium icon and accent finishing pass */
+.icon-svg{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.navicon .icon-svg{width:18px;height:18px;stroke-width:1.7}
+.feedmark{width:32px;height:32px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--accent) 9%,var(--surface2));color:var(--accent);font-size:0;display:grid;place-items:center;flex:0 0 auto}
+.feedmark .icon-svg{width:17px;height:17px}
+.navitem.active{color:var(--accent);box-shadow:inset 2px 0 var(--accent)}
+.navitem.active .navicon{color:var(--accent)}
+.navitem:before{background:var(--accent)}
+.btn.lime,.walletbtn{background:var(--accent)!important;border-color:var(--accent)!important;color:#101820!important}
+.btn.lime:hover,.walletbtn:hover{box-shadow:0 7px 24px color-mix(in srgb,var(--accent) 23%,transparent)}
+.networkdot{background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 55%,transparent)}
+.overline{color:var(--accent)}
+.range button.sel{color:var(--accent);box-shadow:inset 0 -1px var(--accent)}
+.choice.selected{border-color:var(--accent);color:var(--accent)}
+.accent-choice.selected{border-color:var(--swatch);box-shadow:0 0 0 1px color-mix(in srgb,var(--swatch) 18%,transparent)}
+.refresh-btn{display:flex;align-items:center;gap:7px}
+.topactions .search>.icon-svg{flex:0 0 auto;color:var(--dim)}
+.watch-search>.icon-svg{color:var(--accent);flex:0 0 auto}
+.choice .icon-svg{stroke-width:1.8}
+@media(max-width:720px){.refresh-btn span{display:none}.refresh-btn{padding:8px}.topactions{gap:7px}}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Connect detected wallet</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">Mobile QR connection is being added. WalletConnect needs a project configuration before QR pairing can be enabled.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
