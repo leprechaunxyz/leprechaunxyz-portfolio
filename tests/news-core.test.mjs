@@ -18,3 +18,5 @@ test("parses RSS XML fields and decodes entities and CDATA",()=>{const item="<ti
 test("exact phrase matching rejects related sources without the complete phrase",()=>{assert.equal(containsExactPhrase("Apple River investigation continues","Apple Inc"),false);assert.equal(containsExactPhrase("Apple Inc. announces earnings","Apple Inc"),true);assert.equal(containsExactPhrase("The company posts record revenue","Apple Inc"),false);});
 test("exact phrase matching is case and punctuation insensitive but word-boundary safe",()=>{assert.equal(containsExactPhrase("APPLE, INC.: quarterly results","apple inc"),true);assert.equal(containsExactPhrase("MetaData platform update","Meta"),false);});
 test("ticker matching requires a standalone ticker token, not a substring",()=>{assert.equal(isLikelyCompanyNews("metadata tooling updates","META","Meta Platforms"),false);assert.equal(isLikelyCompanyNews("META shares rise after earnings","META","Meta Platforms"),true);});
+
+// CI regression gate: exact phrase matching, RSS CDATA decoding, and issuer context.
