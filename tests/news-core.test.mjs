@@ -19,4 +19,4 @@ test("exact phrase matching rejects related sources without the complete phrase"
 test("exact phrase matching is case and punctuation insensitive but word-boundary safe",()=>{assert.equal(containsExactPhrase("APPLE, INC.: quarterly results","apple inc"),true);assert.equal(containsExactPhrase("MetaData platform update","Meta"),false);});
 test("ticker matching requires a standalone ticker token, not a substring",()=>{assert.equal(isLikelyCompanyNews("metadata tooling updates","META","Meta Platforms"),false);assert.equal(isLikelyCompanyNews("META shares rise after earnings","META","Meta Platforms"),true);});
 
-// CI regression gate: exact phrase matching, RSS CDATA decoding, and issuer context.
+// CI regression gate: exact phrase matching, RSS CDATA decoding, ticker context, and issuer relevance.
