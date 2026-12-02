@@ -554,5 +554,56 @@ tbody tr:hover{background:transparent!important}
 @media(max-width:390px){.ph-demo-top b{font-size:12px}.ph-demo-tabs button{padding:8px 7px}.ph-card-title{font-size:7px}.ph-ranges button{padding:4px 3px}.ph-signal em{display:none}.ph-demo-stat strong{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.ppc-home *,.ppc-home *:before,.ppc-home *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}[data-reveal]{opacity:1;transform:none}.ph-visual{transform:none!important}.ph-risk-bars i:after{transform:scaleX(1)}}
 
+
+/* Landing typography: raise reading sizes across desktop and mobile. */
+.ppc-home{font-size:15px}
+.ppc-home .ph-nav{font-size:13px}
+.ppc-home .ph-brand b{font-size:14px;letter-spacing:.035em}
+.ppc-home .ph-brand small{font-size:10px;letter-spacing:.13em}
+.ppc-home .ph-links a{font-size:13px}
+.ppc-home .ph-launch{font-size:13px}
+.ppc-home .ph-eyebrow{font-size:11px;letter-spacing:.15em}
+.ppc-home .ph-lede{font-size:clamp(16px,1.35vw,18px);line-height:1.75;max-width:590px}
+.ppc-home .ph-assurance{font-size:11px;gap:10px}
+.ppc-home .ph-demo-caption{font-size:10px}
+.ppc-home .ph-proof b{font-size:11px}
+.ppc-home .ph-proof span{font-size:13px;line-height:1.55}
+.ppc-home .ph-section-intro p{font-size:16px;line-height:1.75;max-width:590px}
+.ppc-home .ph-feature-copy p{font-size:14px;line-height:1.75;max-width:48ch}
+.ppc-home .ph-feature-top{font-size:10px}
+.ppc-home .ph-feature-bottom{font-size:11px}
+.ppc-home .ph-process-heading p{font-size:15px;line-height:1.7}
+.ppc-home .ph-steps p{font-size:14px;line-height:1.75}
+.ppc-home .ph-method-copy p{font-size:15px;line-height:1.8}
+.ppc-home .ph-method-list b{font-size:14px}
+.ppc-home .ph-method-list p{font-size:13px;line-height:1.75}
+.ppc-home .ph-final p{font-size:15px;line-height:1.7}
+.ppc-home .ph-final small{font-size:11px}
+.ppc-home .ph-footer{font-size:11px}
+.ppc-home .ph-demo-top small,.ppc-home .ph-demo-stat small,.ppc-home .ph-card-title,.ppc-home .ph-demo-foot,.ppc-home .ph-chart-axis{font-size:9px}
+.ppc-home .ph-demo-stat span,.ppc-home .ph-signal small,.ppc-home .ph-signal em{font-size:10px}
+.ppc-home .ph-demo-tabs button,.ppc-home .ph-ranges button{font-size:10px}
+@media(max-width:700px){
+ .ppc-home{font-size:16px}
+ .ppc-home .ph-brand b{font-size:12px}
+ .ppc-home .ph-brand small{font-size:9px}
+ .ppc-home .ph-copy h1{font-size:clamp(52px,14vw,72px)}
+ .ppc-home .ph-lede{font-size:16px;line-height:1.75}
+ .ppc-home .ph-assurance{font-size:10px;line-height:1.6}
+ .ppc-home .ph-proof span{font-size:12px}
+ .ppc-home .ph-section-intro p{font-size:15px;line-height:1.75}
+ .ppc-home .ph-feature-copy p{font-size:14px;line-height:1.75}
+ .ppc-home .ph-steps p{font-size:14px}
+ .ppc-home .ph-method-copy p{font-size:15px}
+ .ppc-home .ph-method-list b{font-size:14px}
+ .ppc-home .ph-method-list p{font-size:13px}
+ .ppc-home .ph-final p{font-size:15px}
+ .ppc-home .ph-footer{font-size:11px}
+}
+@media(max-width:390px){
+ .ppc-home .ph-lede{font-size:15px}
+ .ppc-home .ph-proof span{font-size:11px}
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
