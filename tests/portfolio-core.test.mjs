@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildHolding } from "../api/_lib/portfolio-core.mjs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { buildHolding } = require("../lib/portfolio-core.cjs");
 const token=(overrides={})=>({contract_address:"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",symbol:"AAPLc",name:"Apple",decimals:6,multiplier:1,nav_price:"200",nav_price_updated_at:"2026-12-02T00:00:00.000Z",icon_url:null,paused_features:[],...overrides});
 const NOW=Date.parse("2026-12-02T01:00:00.000Z");
 test("decodes ERC-20 raw balance using token decimals",()=>{const h=buildHolding(token(), "0x0f4240",NOW);assert.equal(h.balance,1);assert.equal(h.shares,1);assert.equal(h.navPrice,200);assert.equal(h.referenceValue,200);assert.equal(h.navStale,false);});
