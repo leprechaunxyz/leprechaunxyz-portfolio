@@ -1,4 +1,4 @@
-import { buildHolding } from "./_lib/portfolio-core.mjs";
+const { buildHolding } = require("../lib/portfolio-core.cjs");
 const RPC="https://mainnet.base.org";
 async function call(id,to,data){const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id,method:"eth_call",params:[{to,data},"latest"]})});if(!r.ok)throw new Error("Base RPC "+r.status);const j=await r.json();if(j.error)throw new Error(j.error.message||"Base RPC error");if(typeof j.result!=="string"||!/^0x[0-9a-f]+$/i.test(j.result))throw new Error("Invalid eth_call result");return j.result;}
 export default async function handler(req,res){
