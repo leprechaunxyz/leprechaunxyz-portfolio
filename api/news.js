@@ -1,4 +1,4 @@
-const { filingText, extract8KSections, isLikelyCompanyNews, xml } = require("../lib/news-core.cjs");
+const { filingText, extract8KSections, isLikelyCompanyNews, xml, containsExactPhrase } = require("../lib/news-core.cjs");
 const companies={
  AAPL:{name:"Apple",cik:"0000320193"},MSFT:{name:"Microsoft",cik:"0000789019"},NVDA:{name:"NVIDIA",cik:"0001045810"},META:{name:"Meta Platforms",cik:"0001326801"},GOOGL:{name:"Alphabet",cik:"0001652044"},AMZN:{name:"Amazon",cik:"0001018724"},TSLA:{name:"Tesla",cik:"0001318605"},MSTR:{name:"Strategy",cik:"0001050446"},COIN:{name:"Coinbase",cik:"0001679788"},CRCL:{name:"Circle",cik:"0001876042"},INTC:{name:"Intel",cik:"0000050863"},ORCL:{name:"Oracle",cik:"0001341439"},SNDK:{name:"SanDisk",cik:"0002023554"},SPCX:{name:"SpaceX",cik:null}
 };
@@ -12,6 +12,25 @@ module.exports = async function handler(req,res){
  res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Cache-Control","s-maxage=900, stale-while-revalidate=1800");
  if(req.method==="OPTIONS")return res.status(204).end();if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
  const diagnostics={newsFetches:0,newsResponses:0,newsFailures:0,newsCandidates:0,newsFiltered:0,secFetches:0,secResponses:0,secFailures:0,filingDocumentsFetched:0};
+ const rawQuery=String(req.query.q||"").trim();
+ if(rawQuery){
+  const query=rawQuery.slice(0,120);
+  try{
+   const url="https://news.google.com/rss/search?q="+encodeURIComponent('"'+query+'"')+"&hl=en-US&gl=US&ceid=US:en";
+   const response=await fetch(url,{headers:{"User-Agent":"PPC Portfolio Intelligence/1.0"}});
+   if(!response.ok)return res.status(502).json({error:"Search provider unavailable",detail:"Google News returned HTTP "+response.status,items:[],filings:[]});
+   const feed=await response.text(),chunks=feed.match(/<item>[\s\S]*?<\/item>/gi)||[],items=[];
+   for(const item of chunks.slice(0,40)){
+    const title=xml(item,"title"),description=xml(item,"description"),link=xml(item,"link"),published=xml(item,"pubDate"),source=xml(item,"source");
+    const searchable=title+" "+description;
+    if(!title||!link||!containsExactPhrase(searchable,query))continue;
+    items.push({title,url:link,description,publishedAt:published&&!Number.isNaN(Date.parse(published))?new Date(published).toISOString():null,source:source||"Google News discovery",kind:"news",searchQuery:query,exactMatch:true,matchLocation:containsExactPhrase(title,query)?"headline":"description",verification:"Exact phrase found in the returned headline or source description. This is a discovery lead, not verification of the underlying claim."});
+    if(items.length>=12)break;
+   }
+   return res.status(200).json({fetchedAt:new Date().toISOString(),searchQuery:query,exactMatchRequired:true,items,filings:[],diagnostics:{provider:"Google News RSS",candidates:chunks.length,exactMatches:items.length},note:"Only sources whose headline or RSS description contains the exact normalized search phrase are returned. Results are discovery leads; the source page must still be reviewed."});
+  }catch(e){return res.status(502).json({error:"Search unavailable",detail:e.message,items:[],filings:[]});}
+ }
+
  const symbols=String(req.query.symbols||"").split(",").map(x=>x.replace(/c$/i,"").toUpperCase()).filter(x=>/^[A-Z0-9.]{1,12}$/.test(x)).slice(0,8);if(!symbols.length)return res.status(200).json({items:[],filings:[],fetchedAt:new Date().toISOString()});
  try{
   const groups=await Promise.all(symbols.map(async(sym)=>{
