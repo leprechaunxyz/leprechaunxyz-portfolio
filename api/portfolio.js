@@ -1,6 +1,22 @@
 const { buildHolding } = require("../lib/portfolio-core.cjs");
-const RPC="https://mainnet.base.org";
-async function call(id,to,data){const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id,method:"eth_call",params:[{to,data},"latest"]})});if(!r.ok)throw new Error("Base RPC "+r.status);const j=await r.json();if(j.error)throw new Error(j.error.message||"Base RPC error");if(typeof j.result!=="string"||!/^0x[0-9a-f]+$/i.test(j.result))throw new Error("Invalid eth_call result");return j.result;}
+const RPCS=["https://mainnet.base.org","https://base-rpc.publicnode.com"];
+async function callBatch(entries){
+ let lastError;
+ for(const rpc of RPCS){
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const r=await fetch(rpc,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(entries.map(x=>({jsonrpc:"2.0",id:x.id,method:"eth_call",params:[{to:x.to,data:x.data},"latest"]})))});
+    if(r.status===429){lastError=new Error(rpc+" rate limited (429)");await new Promise(resolve=>setTimeout(resolve,250*Math.pow(2,attempt)));continue;}
+    if(!r.ok)throw new Error(rpc+" returned HTTP "+r.status);
+    const body=await r.json();
+    if(!Array.isArray(body))throw new Error(rpc+" does not support JSON-RPC batch responses");
+    const byId=new Map(body.map(x=>[x.id,x]));
+    return entries.map(x=>{const result=byId.get(x.id);if(!result)throw new Error("Missing JSON-RPC batch response for request "+x.id);if(result.error)throw new Error(result.error.message||"Base RPC error");if(typeof result.result!=="string"||!/^0x[0-9a-f]+$/i.test(result.result))throw new Error("Invalid eth_call result");return {id:x.id,result:result.result};});
+   }catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,200*Math.pow(2,attempt)));}
+  }
+ }
+ throw lastError||new Error("Base RPC batch failed");
+}
 export default async function handler(req,res){
  res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Cache-Control","no-store");
  if(req.method==="OPTIONS")return res.status(204).end();if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
@@ -14,17 +30,18 @@ export default async function handler(req,res){
   }
   if(page&&registryPages>=11){registryComplete=false;registryError="Registry pagination limit reached";}
   const padded=address.slice(2).toLowerCase().padStart(64,"0"),results=[],failures=[];let successfulReads=0;
-  for(let start=0;start<tokens.length;start+=12){
-   const batch=await Promise.all(tokens.slice(start,start+12).map(async(t,i)=>{
-    const tokenAddress=String(t.contract_address||"");
-    try{
-     if(!/^0x[a-fA-F0-9]{40}$/.test(tokenAddress))throw new Error("Invalid registry contract address");
-     const raw=await call(start+i+1,tokenAddress,"0x70a08231"+padded);
-     successfulReads++;
-     return buildHolding(t,raw);
-    }catch(e){failures.push({symbol:t.symbol||"Unknown",address:tokenAddress,reason:e.message});return null;}
-   }));
-   results.push(...batch);
+  const validTokens=[];
+  for(const t of tokens){const tokenAddress=String(t.contract_address||"");if(!/^0x[a-fA-F0-9]{40}$/.test(tokenAddress)){failures.push({symbol:t.symbol||"Unknown",address:tokenAddress,reason:"Invalid registry contract address"});continue;}validTokens.push({token:t,address:tokenAddress});}
+  for(let start=0;start<validTokens.length;start+=10){
+   const batch=validTokens.slice(start,start+10),requests=batch.map((x,i)=>({id:start+i+1,to:x.address,data:"0x70a08231"+padded}));
+   let responses;
+   try{responses=await callBatch(requests);}catch(e){for(const x of batch)failures.push({symbol:x.token.symbol||"Unknown",address:x.address,reason:e.message});continue;}
+   const byId=new Map(responses.map(x=>[x.id,x.result]));
+   for(let i=0;i<batch.length;i++){
+    const x=batch[i],raw=byId.get(requests[i].id);
+    try{if(!raw)throw new Error("Missing balance result");successfulReads++;const holding=buildHolding(x.token,raw);if(holding)results.push(holding);}
+    catch(e){failures.push({symbol:x.token.symbol||"Unknown",address:x.address,reason:e.message});}
+   }
   }
   const holdings=results.filter(Boolean),failedReads=failures.length,scanComplete=registryComplete&&failedReads===0&&successfulReads===tokens.length;
   return res.status(200).json({address,chainId:8453,fetchedAt:new Date().toISOString(),registryCount:tokens.length,registryPages,registryComplete,registryError,scanComplete,scanStats:{tokensDiscovered:tokens.length,successfulReads,failedReads,holdingsFound:holdings.length},failures,holdings,source:"Coinbase Tokenized Stocks API + Base eth_call",valuationNote:"NAV is an issuer/Chainlink reference value, not an executable bid or ask. Values are withheld when the NAV timestamp is missing or older than 24 hours. A scan marked incomplete must not be interpreted as a zero-holdings result."});
