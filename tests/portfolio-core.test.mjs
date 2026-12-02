@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildHolding } from "../api/_lib/portfolio-core.mjs";
+const token=(overrides={})=>({contract_address:"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",symbol:"AAPLc",name:"Apple",decimals:6,multiplier:1,nav_price:"200",nav_price_updated_at:"2026-12-02T00:00:00.000Z",icon_url:null,paused_features:[],...overrides});
+const NOW=Date.parse("2026-12-02T01:00:00.000Z");
+test("decodes ERC-20 raw balance using token decimals",()=>{const h=buildHolding(token(), "0x0f4240",NOW);assert.equal(h.balance,1);assert.equal(h.shares,1);assert.equal(h.navPrice,200);assert.equal(h.referenceValue,200);assert.equal(h.navStale,false);});
+test("applies underlying-share multiplier to shares and NAV value",()=>{const h=buildHolding(token({multiplier:5}),"0x0f4240",NOW);assert.equal(h.balance,1);assert.equal(h.shares,5);assert.equal(h.referenceValue,1000);});
+test("withholds NAV value when timestamp is missing, stale or in the future",()=>{for(const nav_price_updated_at of [null,"2026-11-30T00:00:00.000Z","2026-12-03T00:00:00.000Z"]){const h=buildHolding(token({nav_price_updated_at}),"0x0f4240",NOW);assert.equal(h.navStale,true);assert.equal(h.referenceValue,null);}});
+test("returns null for zero balance",()=>{assert.equal(buildHolding(token(),"0x0",NOW),null);});
+test("rejects invalid raw balance and unsupported decimals",()=>{assert.throws(()=>buildHolding(token(),"garbage",NOW),/Invalid token balance/);for(const decimals of [-1,37,1.5])assert.throws(()=>buildHolding(token({decimals}),"0x01",NOW),/Unsupported token decimals/);});
+test("falls back to a safe multiplier and ignores invalid NAV",()=>{const h=buildHolding(token({multiplier:0,nav_price:"NaN"}),"0x0f4240",NOW);assert.equal(h.multiplier,1);assert.equal(h.navPrice,null);assert.equal(h.referenceValue,null);});
