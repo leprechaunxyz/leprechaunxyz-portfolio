@@ -11,7 +11,7 @@ async function callBatch(entries){
     const body=await r.json();
     if(!Array.isArray(body))throw new Error(rpc+" does not support JSON-RPC batch responses");
     const byId=new Map(body.map(x=>[x.id,x]));
-    return entries.map(x=>{const result=byId.get(x.id);if(!result)throw new Error("Missing JSON-RPC batch response for request "+x.id);if(result.error)throw new Error(result.error.message||"Base RPC error");if(typeof result.result!=="string"||!/^0x[0-9a-f]+$/i.test(result.result))throw new Error("Invalid eth_call result");return {id:x.id,result:result.result};});
+    return entries.map(x=>{const result=byId.get(x.id);return {id:x.id,result:result?.result||null,error:result?.error||null};});
    }catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,200*Math.pow(2,attempt)));}
   }
  }
@@ -38,8 +38,8 @@ export default async function handler(req,res){
    try{responses=await callBatch(requests);}catch(e){for(const x of batch)failures.push({symbol:x.token.symbol||"Unknown",address:x.address,reason:e.message});continue;}
    const byId=new Map(responses.map(x=>[x.id,x.result]));
    for(let i=0;i<batch.length;i++){
-    const x=batch[i],raw=byId.get(requests[i].id);
-    try{if(!raw)throw new Error("Missing balance result");successfulReads++;const holding=buildHolding(x.token,raw);if(holding)results.push(holding);}
+    const x=batch[i],response=responses.find(r=>r.id===requests[i].id),raw=response?.result;
+    try{if(response?.error)throw new Error(response.error.message||"Base RPC error");if(typeof raw!=="string"||!/^0x[0-9a-f]+$/i.test(raw))throw new Error("Invalid or missing balance result");successfulReads++;const holding=buildHolding(x.token,raw);if(holding)results.push(holding);}
     catch(e){failures.push({symbol:x.token.symbol||"Unknown",address:x.address,reason:e.message});}
    }
   }
