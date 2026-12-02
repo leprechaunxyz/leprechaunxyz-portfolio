@@ -315,5 +315,17 @@ html[data-theme="light"] .accent-choice.selected{color:#263b25}
 .accent-custom input::-webkit-color-swatch-wrapper{padding:0}
 .accent-custom input::-webkit-color-swatch{border:1px solid var(--line2);border-radius:5px}
 html[data-theme="light"] .accent-custom{background:#f3f6fa;border-color:#d7e0ea;color:#586a80}
+
+/* Navigation and scroll refinement */
+.sidebar{scroll-behavior:auto!important;overflow-anchor:none;}
+.navitem{gap:11px;padding:8px 10px;border-radius:9px;transition:background .18s ease,color .18s ease,transform .18s ease}
+.navicon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 34px;background:color-mix(in srgb,var(--text) 3.5%,transparent);border:1px solid color-mix(in srgb,var(--line) 65%,transparent);color:var(--muted);transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.navicon .icon-svg{width:18px;height:18px;stroke-width:1.8}
+.navitem:hover .navicon{background:color-mix(in srgb,var(--accent) 8%,var(--surface2));border-color:color-mix(in srgb,var(--accent) 18%,var(--line));color:var(--text);transform:translateY(-1px)}
+.navitem.active .navicon{background:color-mix(in srgb,var(--accent) 13%,var(--surface2));border-color:color-mix(in srgb,var(--accent) 30%,var(--line));color:var(--accent)}
+.navitem.active{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-radius:9px}
+html[data-theme="light"] .navicon{background:#e4ebf3;border-color:#d5dfeb;color:#64758b}
+html[data-theme="light"] .navitem.active .navicon{background:color-mix(in srgb,var(--accent) 15%,#fff);border-color:color-mix(in srgb,var(--accent) 35%,#d5dfeb);color:var(--accent)}
+.accent-choice{min-height:39px}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
