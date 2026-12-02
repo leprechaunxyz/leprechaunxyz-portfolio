@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0e0d"><title>PPC — Portfolio Intelligence</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0e0d"><title>PPC — Portfolio Intelligence · Base</title>
 <style>
 :root{--bg:#0b0e0d;--surface:#111614;--surface2:#151b18;--line:#27312b;--line2:#344039;--text:#eef2ec;--muted:#929d94;--dim:#657168;--lime:#c5f27b;--lime2:#a9d866;--red:#ed8d86;--amber:#e8c27c;--blue:#9bb8e9;--side:232px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);border-right:1px solid var(--line);background:#0d110f;padding:22px 15px;display:flex;flex-direction:column;z-index:10}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 27px;border-bottom:1px solid var(--line)}.mark{width:34px;height:34px;background:var(--lime);color:#11170c;display:grid;place-items:center;font-size:17px;font-weight:850;letter-spacing:-1px;border-radius:5px}.brandname{font-size:14px;font-weight:760;letter-spacing:.11em}.brandtag{font-size:9px;color:var(--dim);letter-spacing:.16em;text-transform:uppercase;margin-top:1px}.navgroup{margin-top:25px}.navlabel{font-size:9px;letter-spacing:.17em;color:#68746b;text-transform:uppercase;padding:0 11px 9px;font-weight:750}.navitem{display:flex;align-items:center;gap:12px;padding:10px 11px;color:#9da89f;text-decoration:none;border-radius:4px;margin:2px 0;font-size:12px;transition:.15s}.navitem:hover{background:#171e19;color:var(--text)}.navitem.active{background:#1a241b;color:var(--lime);box-shadow:inset 2px 0 var(--lime)}.navicon{width:15px;text-align:center;font-size:14px;opacity:.9}.sidebarbottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 9px 0}.networktag{font-size:10px;color:#9ca89e;display:flex;align-items:center;gap:8px}.networkdot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px #c5f27766}.sidehint{font-size:10px;color:var(--dim);margin-top:8px;line-height:1.6}
@@ -68,6 +68,134 @@ tbody tr:not(:last-child):hover{background:#ffffff05}
 .feature .num{transition:letter-spacing .25s}
 .feature:hover .num{letter-spacing:.2em}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* PPC / Terminal-grade interface pass */
+:root{
+ --bg:#080d16;--surface:#0f1724;--surface2:#141f30;--line:#202d40;--line2:#34445c;
+ --text:#edf3fc;--muted:#9aa9bc;--dim:#687a91;--lime:#b9e77b;--lime2:#d0f29f;
+ --blue:#8fb5ff;--red:#f08f91;--amber:#e8bd76;--side:248px;
+ --ease-out:cubic-bezier(.16,1,.3,1);
+}
+html{background:var(--bg);scroll-padding-top:82px}
+body{background:radial-gradient(ellipse at 78% -18%,#14223a 0,transparent 36%),var(--bg);color:var(--text)}
+.sidebar{
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;
+ scrollbar-width:thin;scrollbar-color:#34445b transparent;
+ background:#0a111d;border-right:1px solid #26354a;
+ padding:20px 13px 18px;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:#34445b;border:1px solid #0a111d}
+.brand{padding:0 9px 20px;border-color:#26354a;flex-shrink:0}
+.mark{background:var(--lime);color:#10190b;border-radius:2px;box-shadow:0 0 22px #b9e77b12}
+.brandname{letter-spacing:.14em}
+.brandtag{color:#71839b;letter-spacing:.13em}
+.navgroup{margin-top:22px;flex-shrink:0}
+.navlabel{color:#6f829d;letter-spacing:.19em;padding-left:12px}
+.navitem{border-radius:2px;margin:3px 0;padding:10px 12px;color:#a6b4c8;letter-spacing:.005em}
+.navitem:hover{background:#172337;color:#f3f7ff}
+.navitem.active{background:linear-gradient(90deg,#1b2b40,#142132);color:#c9f18d;box-shadow:inset 2px 0 #c9f18d}
+.navitem:before{display:none}
+.navicon{color:#8295b0}
+.sidebarbottom{border-color:#26354a;padding:15px 9px 0;flex-shrink:0;background:#0a111d}
+.networktag{color:#b4c2d4}
+.networkdot{box-shadow:0 0 12px #b9e77b66}
+.sidehint{color:#6f8298}
+.main{background:transparent}
+.topbar{
+ height:70px;padding:0 clamp(18px,3vw,42px);border-color:#243249;
+ background:#080e18eF;backdrop-filter:blur(18px) saturate(145%);
+}
+.topbar.scrolled{box-shadow:0 12px 36px #02060d88;border-color:#3b4d67}
+.crumb{color:#8294ac;letter-spacing:.025em}
+.crumb strong{color:#edf3fc}
+.content{max-width:1740px;padding:34px clamp(18px,3vw,42px) 72px}
+.pagehead{margin-bottom:25px;align-items:center}
+.overline{color:#b9e77b;letter-spacing:.2em;font-size:9px}
+.pagehead h1{font-size:clamp(25px,2.2vw,34px);letter-spacing:-1.25px;font-weight:590}
+.pagehead p{color:#9aa9bc;max-width:720px}
+.headmeta{color:#71839b}
+.panel{background:linear-gradient(145deg,#111b2a,#0e1724);border-color:#26364d;padding:20px}
+.panel:hover{border-color:#405675;box-shadow:0 10px 32px #02060d22}
+.panelhead{margin-bottom:19px}
+.sectiontitle{color:#c5d2e3;letter-spacing:.15em;font-size:9px}
+.sectionmeta{color:#71839b}
+.metricgrid{background:#26364b;border-color:#26364b;gap:1px}
+.metric{background:#0f1826;padding:19px 20px}
+.metric:hover{background:#142135}
+.metriclabel{color:#8194ae;letter-spacing:.14em}
+.metricvalue{font-size:clamp(22px,2vw,29px);font-weight:560;letter-spacing:-1.1px}
+.metricnote{color:#71839b}
+.overviewgrid{gap:16px}
+.chartpanel{min-height:310px}
+.chartempty{height:210px;border-color:#2a3a51;color:#8194ab}
+.chartempty:before{background:repeating-linear-gradient(to bottom,transparent 0,transparent 51px,#202e42 52px,#202e42 53px),repeating-linear-gradient(to right,transparent 0,transparent 11.1%,#1b293b 11.2%,transparent 11.3%)}
+.chartempty:after{background:linear-gradient(90deg,transparent,#a8c8ff0b,transparent)}
+.range button{color:#8194ab;padding:5px 9px}
+.range button.sel{background:#21334a;color:#c9f18d}
+.tablepanel{padding:0}
+.tablehead{padding:20px 21px 15px}
+.tablewrap{scrollbar-width:thin;scrollbar-color:#34445b transparent}
+th{color:#7f92ac;border-color:#26364b;background:#101a29}
+td{color:#c6d2e2;border-color:#202e42}
+tbody tr:hover{background:#18263a!important}
+.emptyrow{color:#8092aa}
+.emptytitle{color:#e4ecf7}
+.badge{border-color:#354861;color:#a7b7cb;background:#111c2a}
+.emptybox{border-color:#34465f;color:#8395ad;background:#0e1724}
+.emptybox b{color:#e4edf8}
+.feedrow{border-color:#26364b}
+.feedrow h3{color:#e5edf8}
+.feedrow p{color:#9aabc0}
+.feedrow small{color:#7487a0}
+.feedmark{background:#1b2a3e;color:#c9f18d}
+.search{background:#111c2b;border-color:#2a3b53;color:#8194ad;height:37px}
+.search:focus-within{border-color:#7898ca;box-shadow:0 0 0 3px #8fb5ff14}
+.search input{color:#edf3fc}
+.btn{background:#172337;border-color:#354861;color:#e2ebf8;border-radius:2px;padding:9px 14px}
+.btn:hover{background:#20324a;border-color:#587298}
+.btn.lime,.walletbtn{background:#c4ed89;color:#10180c;border-color:#c4ed89;border-radius:2px;font-weight:760}
+.walletbtn{padding:10px 15px}
+.walletbtn.connected{background:#182638;color:#c4ed89;border-color:#506a4b}
+.walletbtn:hover,.btn:hover{box-shadow:0 7px 22px #02060d55}
+.searchhero{background:linear-gradient(110deg,#15243a,#101a29);border-color:#2c405a;padding:22px}
+.searchhero input{color:#edf3fc}
+.landing{max-width:1320px}
+.landingnav{border-color:#26364b}
+.landinghero{max-width:1000px}
+.landinghero h1{font-size:clamp(46px,7.2vw,88px);letter-spacing:-.055em;line-height:.99}
+.landinghero p{color:#9aabc0}
+.landingvisual{background:#0e1724;border-color:#293a52}
+.mocktop{border-color:#293a52;color:#8094ad}
+.mockgrid{background:#293a52}
+.mockcell{background:#111c2a}
+.mockcell small{color:#8295ae}
+.mockbottom{background:transparent}
+.feature{background:#0b1320}
+.feature p{color:#9aabc0}
+.landingfoot{border-color:#26364b}
+.dialog{background:#101b2a;border-color:#40516a;border-radius:2px}
+.toast{background:#152337;border-color:#526a4c;color:#eff6e7;border-radius:2px}
+.mobileoverlay{backdrop-filter:blur(2px)}
+.mobilemenu{color:#dce7f7}
+@media(max-width:1050px){:root{--side:224px}.content{padding:28px 24px 60px}}
+@media(max-width:720px){
+ .sidebar{padding-top:18px;width:270px;box-shadow:18px 0 60px #02060d88}
+ .content{padding:24px 15px 50px}
+ .topbar{padding:0 14px}
+ .landinghero h1{font-size:clamp(43px,12vw,64px);letter-spacing:-.06em}
+ .metricgrid{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+ .navitem{transition:background .22s,color .22s,transform .28s var(--ease-out)}
+ .navitem:hover{transform:translateX(3px)}
+ .panel{transition:border-color .25s,box-shadow .3s,transform .3s var(--ease-out)}
+ .panel:hover{transform:translateY(-1px)}
+ .metric{transition:background .25s,box-shadow .25s}
+ .feedrow{transition:background .2s,padding .2s}
+ .feedrow:hover{background:#ffffff04;padding-left:5px;padding-right:5px}
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><h2>Connect your wallet</h2><p>PPC connects to a browser wallet to read your public address and Base network balance. This prototype does not request transaction signatures, token approvals or spending permissions.</p><button class="btn lime" id="connectconfirm">Continue with wallet</button><button class="btn" id="walletcancel">Cancel</button></div></div><div class="toast" id="toast"></div>
 <script>
 const state={account:null,balance:null,route:location.hash.replace('#/','')||'home',holdings:[],assets:[],markets:[],research:null,portfolioLoaded:false};
@@ -125,5 +253,5 @@ window.addEventListener('scroll',()=>document.querySelector('.topbar')?.classLis
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=document.createElement('span');const rect=b.getBoundingClientRect();const size=Math.max(rect.width,rect.height);r.className='ripple';r.style.width=r.style.height=size+'px';r.style.left=(e.clientX-rect.left-size/2)+'px';r.style.top=(e.clientY-rect.top-size/2)+'px';b.appendChild(r);setTimeout(()=>r.remove(),600)});
 document.addEventListener('click',e=>{const range=e.target.closest('.range button');if(range){range.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));range.classList.add('sel')}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='globalsearch'){const q=e.target.value.trim();if(q){go('research');setTimeout(()=>{const i=document.getElementById('researchsearch');if(i){i.value=q;runResearchSearch()}},80)}}if(e.key==='Enter'&&e.target.id==='researchsearch')runResearchSearch()});
-window.ethereum?.on?.('accountsChanged',accounts=>{state.account=accounts?.[0]||null;state.holdings=[];render();toast(state.account?'Wallet account changed':'Wallet disconnected')});window.ethereum?.on?.('chainChanged',chain=>{if(chain!=='0x2105')toast('Switch back to Base to refresh your portfolio')});window.addEventListener('hashchange',render);render();
+window.addEventListener('scroll',()=>{document.querySelector('.topbar')?.classList.toggle('scrolled',window.scrollY>8)},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();document.getElementById('globalsearch')?.focus()}if(e.key==='Escape'){document.getElementById('sidebar')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('show')}});window.ethereum?.on?.('accountsChanged',accounts=>{state.account=accounts?.[0]||null;state.holdings=[];render();toast(state.account?'Wallet account changed':'Wallet disconnected')});window.ethereum?.on?.('chainChanged',chain=>{if(chain!=='0x2105')toast('Switch back to Base to refresh your portfolio')});window.addEventListener('hashchange',render);render();
 </script></body></html>
