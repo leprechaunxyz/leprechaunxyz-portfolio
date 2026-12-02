@@ -58,7 +58,6 @@ function applySignalFilters(){
 function saveFeedback(event){
  event.preventDefault();const type=document.getElementById('feedback-type')?.value||'General feedback',message=(document.getElementById('feedback-message')?.value||'').trim(),email=(document.getElementById('feedback-contact')?.value||'').trim();
  if(message.length<12){toast('Please add a little more detail (at least 12 characters).');return}
- if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){toast('Enter a valid contact email or leave it blank.');return}
  const entries=JSON.parse(localStorage.getItem('ppc-feedback')||'[]');entries.unshift({type,message,email,createdAt:new Date().toISOString()});localStorage.setItem('ppc-feedback',JSON.stringify(entries.slice(0,20)));
  const history=document.getElementById('feedback-history');if(history)history.innerHTML=entries.slice(0,5).map(x=>'<article class="feedback-entry"><div><b>'+esc(x.type)+'</b><span>'+esc(new Date(x.createdAt).toLocaleString())+'</span></div><p>'+esc(x.message)+'</p></article>').join('');
  const confirm=document.getElementById('feedback-confirm');if(confirm)confirm.innerHTML='<div class="feedback-confirm">Saved in this browser. This report has not been sent to the PPC team.</div>';
