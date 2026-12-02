@@ -327,5 +327,18 @@ html[data-theme="light"] .accent-custom{background:#f3f6fa;border-color:#d7e0ea;
 html[data-theme="light"] .navicon{background:#e4ebf3;border-color:#d5dfeb;color:#64758b}
 html[data-theme="light"] .navitem.active .navicon{background:color-mix(in srgb,var(--accent) 15%,#fff);border-color:color-mix(in srgb,var(--accent) 35%,#d5dfeb);color:var(--accent)}
 .accent-choice{min-height:39px}
+
+/* Interaction discipline: only actual controls and links receive hover/press feedback. */
+.panel,.metric,.emptybox,.feedrow,.landingvisual,.feature,.tablepanel,.tablewrap,tr,.intelitem{transform:none!important;box-shadow:none}
+.panel:hover,.metric:hover,.emptybox:hover,.feedrow:hover,.landingvisual:hover,.feature:hover,.tablepanel:hover,.tablewrap:hover,tr:hover,.intelitem:hover{transform:none!important;box-shadow:none!important}
+.panel:hover{border-color:var(--line)!important}
+.metric:hover{background:var(--surface)!important}
+.metric:hover .metricvalue{color:inherit!important}
+.emptybox:hover{border-color:#354139!important;background:transparent!important}
+.feedrow:hover{background:transparent!important;padding-left:0!important;padding-right:0!important}
+.landingvisual:hover{border-color:var(--line)!important}
+.feature:hover{background:var(--bg)!important}
+tbody tr:hover{background:transparent!important}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
