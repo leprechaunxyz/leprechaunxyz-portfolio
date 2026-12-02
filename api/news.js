@@ -8,7 +8,7 @@ async function getFilingSections(cik,accession,document,form){
  if(form!=="8-K"||!accession||!document)return [];
  try{const url="https://www.sec.gov/Archives/edgar/data/"+Number(cik)+"/"+accession.replace(/-/g,"")+"/"+document;const r=await fetch(url,{headers:SEC_HEADERS});if(!r.ok)return [];const html=await r.text();return extract8KSections(filingText(html)).map(x=>({...x,sourceUrl:url}));}catch(e){return []}
 }
-export default async function handler(req,res){
+module.exports = async function handler(req,res){
  res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");res.setHeader("Cache-Control","s-maxage=900, stale-while-revalidate=1800");
  if(req.method==="OPTIONS")return res.status(204).end();if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});
  const diagnostics={newsFetches:0,newsResponses:0,newsFailures:0,newsCandidates:0,newsFiltered:0,secFetches:0,secResponses:0,secFailures:0,filingDocumentsFetched:0};
