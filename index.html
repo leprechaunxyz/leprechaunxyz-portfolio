@@ -340,5 +340,41 @@ html[data-theme="light"] .navitem.active .navicon{background:color-mix(in srgb,v
 .feature:hover{background:var(--bg)!important}
 tbody tr:hover{background:transparent!important}
 
+
+/* Premium interaction contract: only actionable controls respond; navigation tabs animate as complete surfaces. */
+.navitem{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid transparent;
+ transform:translate3d(0,0,0);
+ transition:background .28s cubic-bezier(.2,.75,.25,1),color .24s ease,border-color .28s ease,box-shadow .28s ease,transform .28s cubic-bezier(.2,.75,.25,1);
+}
+.navitem:after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(105deg,transparent 0%,color-mix(in srgb,var(--accent) 10%,transparent) 48%,transparent 100%);
+ transform:translateX(-115%);transition:transform .55s cubic-bezier(.2,.75,.25,1);
+}
+.navitem:hover{
+ transform:translate3d(3px,-1px,0);
+ background:color-mix(in srgb,var(--accent) 8%,var(--surface2));
+ border-color:color-mix(in srgb,var(--accent) 18%,var(--line));
+ box-shadow:0 5px 16px #00000012,inset 0 1px #ffffff08;
+}
+.navitem:hover:after{transform:translateX(115%)}
+.navitem:active{transform:translate3d(1px,0,0) scale(.985);transition-duration:.09s}
+.navitem .navicon{transition:transform .28s cubic-bezier(.2,.75,.25,1),color .24s ease,background .24s ease,border-color .24s ease}
+.navitem:hover .navicon{transform:translate3d(1px,0,0) scale(1.06)}
+.navitem.active{
+ border-color:color-mix(in srgb,var(--accent) 22%,var(--line));
+ background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),color-mix(in srgb,var(--accent) 5%,var(--surface)));
+ box-shadow:inset 2px 0 var(--accent),0 4px 14px #0000000d;
+}
+.navitem.active:after{display:none}
+.range button{transition:none!important;transform:none!important;box-shadow:none}
+.range button:hover,.range button:active{transform:none!important;box-shadow:none!important;background:transparent!important}
+@media(prefers-reduced-motion:reduce){
+ .navitem,.navitem:after,.navitem .navicon{transition:none!important}
+ .navitem:hover,.navitem:active{transform:none!important}
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
