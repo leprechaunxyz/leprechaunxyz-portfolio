@@ -1,17 +1,24 @@
-import { appKit } from './appkit.js';
-
+let appKitInstance = null;
 let appKitProvider = null;
+let appKitPromise = null;
+async function ensureAppKit(){
+ if(!appKitPromise){appKitPromise=import('./appkit.js').then(({appKit})=>{
+  appKitInstance=appKit;
+  appKit.subscribeProviders(providers=>{appKitProvider=providers?.['eip155']||null});
+  appKit.subscribeAccount(account=>{
+   const next=account?.isConnected&&account?.address?account.address:null;
+   if(next===state.account)return;
+   state.account=next;state.balance=null;state.holdings=[];state.portfolioLoaded=false;
+   if(next&&appKitProvider)appKitProvider.request({method:'eth_getBalance',params:[next,'latest']}).then(v=>{state.balance=(Number(BigInt(v))/1e18).toFixed(5)+' ETH'}).catch(()=>{});
+   render();toast(next?'Wallet connected · Scanning verified Base stock tokens':'Wallet disconnected');
+  });
+  appKit.subscribeNetwork(network=>{if(network?.chainId&&Number(network.chainId)!==8453)toast('PPC requires Base Mainnet. Select Base in your wallet.')});
+  return appKit;
+ }).catch(error=>{appKitPromise=null;throw error})}
+ return appKitPromise;
+}
 const state={account:null,balance:null,route:location.hash.replace('#/','')||'home',holdings:[],assets:[],markets:[],research:null,portfolioLoaded:false,portfolioScan:null,theme:localStorage.getItem('ppc-theme')||'dark',accent:localStorage.getItem('ppc-accent')||'#b9e77b',watchlist:JSON.parse(localStorage.getItem('ppc-watchlist')||'[]'),scrollPositions:{},sidebarScroll:Number(sessionStorage.getItem('ppc-sidebar-scroll')||0)};
 
-appKit.subscribeProviders(providers => { appKitProvider = providers?.['eip155'] || null; });
-appKit.subscribeAccount(account => {
- const next = account?.isConnected && account?.address ? account.address : null;
- if (next === state.account) return;
- state.account = next; state.balance = null; state.holdings = []; state.portfolioLoaded = false;
- if (next && appKitProvider) appKitProvider.request({method:'eth_getBalance',params:[next,'latest']}).then(v=>{state.balance=(Number(BigInt(v))/1e18).toFixed(5)+' ETH'}).catch(()=>{});
- render(); toast(next ? 'Wallet connected · Scanning verified Base stock tokens' : 'Wallet disconnected');
-});
-appKit.subscribeNetwork(network => { if(network?.chainId && Number(network.chainId)!==8453) toast('PPC requires Base Mainnet. Select Base in your wallet.'); });
 const iconPaths={Plus:'<path d="M12 5v14M5 12h14"/>',Check:'<path d="m5 12 4 4L19 6"/>',Menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',X:'<path d="m18 6-12 12M6 6l12 12"/>',Moon:'<path d="M20.2 15.4A8.4 8.4 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/>',Sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',Search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',Refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>',ArrowUpRight:'<path d="M7 17 17 7M7 7h10v10"/>',ArrowDownRight:'<path d="M7 7 17 17M7 17h10V7"/>',Minus:'<path d="M5 12h14"/>',Shield:'<path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',File:'<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Z"/><path d="M13 3v7h7M8 15h8M8 18h6"/>',Wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 14h2M6 6V4a1 1 0 0 1 1-1h11"/>',Eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',ArrowLeftRight:'<path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3"/>',Alert:'<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>',Overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',Portfolio:'<path d="M4 19.5V5.8A1.8 1.8 0 0 1 5.8 4h12.4A1.8 1.8 0 0 1 20 5.8v13.7"/><path d="M3 20h18M8 8h8M8 12h5M8 16h8"/>',Markets:'<path d="M3 17 8 12l4 3 8-9"/><path d="M14 6h6v6"/>',Signals:'<path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',Research:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',Investigations:'<path d="M12 3 4 6v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>',Watchlist:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',Settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 1-1.4 2.4-1.5-.5a8 8 0 0 1-1.6.9l-.3 1.6h-2.8l-.3-1.6a8 8 0 0 1-1.6-.9l-1.5.5-1.4-2.4 1.2-1a7 7 0 0 1 0-1.9l-1.2-1 1.4-2.4 1.5.5a8 8 0 0 1 1.6-.9l.3-1.6h2.8l.3 1.6a8 8 0 0 1 1.6.9l1.5-.5 1.4 2.4-1.2 1a7 7 0 0 1-.1 1.9Z"/>'};
 function icon(name,size=18){return '<svg class="icon-svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||'<circle cx="12" cy="12" r="8"/>')+'</svg>'}
 const icons={Overview:icon('Overview'),Portfolio:icon('Portfolio'),Markets:icon('Markets'),Signals:icon('Signals'),Research:icon('Research'),Investigations:icon('Investigations'),Watchlist:icon('Watchlist'),Settings:icon('Settings')};
@@ -44,6 +51,7 @@ function go(r){if(location.hash==='#/'+r)return;const side=document.getElementBy
 function toggleMenu(){document.getElementById('sidebar')?.classList.toggle('open');document.getElementById('overlay')?.classList.toggle('show')}
 document.addEventListener('scroll',e=>{if(e.target?.id==='sidebar'){state.sidebarScroll=e.target.scrollTop;sessionStorage.setItem('ppc-sidebar-scroll',String(state.sidebarScroll))}},true);
 document.addEventListener('click',e=>{const link=e.target.closest('.navitem');if(link){const side=document.getElementById('sidebar');if(side)state.sidebarScroll=side.scrollTop}},true);
+document.addEventListener('click',e=>{const link=e.target.closest('.navitem');if(link){document.getElementById('sidebar')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('show')}},false);
 function render(){const previous=state.route;if(previous&&previous!=='home')state.scrollPositions[previous]=window.scrollY;const oldSidebar=document.getElementById('sidebar');if(oldSidebar)state.sidebarScroll=oldSidebar.scrollTop;const restoreSidebar=state.sidebarScroll;state.route=location.hash.replace('#/','')||'home';if(state.route==='home'){document.getElementById('root').innerHTML=landing();window.scrollTo(0,state.scrollPositions.home||0);return}const pages={overview,portfolio,markets,signals,research,investigations,watchlist,settings};const fn=pages[state.route]||overview;const titles={overview:'Overview',portfolio:'Portfolio',markets:'Markets',signals:'Signals',research:'Research',investigations:'Investigations',watchlist:'Watchlist',settings:'Settings'};document.getElementById('root').innerHTML=shell(fn(),titles[state.route]||'Overview');applyPreferences();const restore=()=>{const side=document.getElementById('sidebar');if(side)side.scrollTop=restoreSidebar;window.scrollTo({top:state.scrollPositions[state.route]||0,left:0,behavior:'auto'})};restore();requestAnimationFrame(restore);hydrate();}
 
 const money=n=>n==null||!Number.isFinite(Number(n))?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Number(n)<1?4:2}).format(Number(n));
@@ -135,9 +143,9 @@ async function hydrate(){const route=state.route;try{
  }else if(route==='investigations'&&!state.account){const host=document.getElementById('investigation-reports');if(host)host.innerHTML='<div class="panelhead"><span class="sectiontitle">Your company update briefing</span><span class="badge">WALLET REQUIRED</span></div><div class="emptybox"><b>Connect your Base wallet to begin</b>PPC needs a read-only view of supported stock-token balances to map company developments to your actual exposure.<div style="margin-top:12px"><button class="btn lime" onclick="openWallet()">Connect wallet</button></div></div>';}else if(route==='research'||route==='signals'){const d=await loadResearch(['AAPLc','MSFTc','NVDAc','GOOGLc','AMZNc']);if(route==='research'){const panels=document.querySelectorAll('.content .twocol .panel');if(panels[0]){const b=panels[0].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.items,d.filings)}if(panels[1]){const b=panels[1].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.filings,[])}}else{const feed=document.querySelector('.content > .panel:last-child');if(feed){const b=feed.querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.items,d.filings)}}}
  }catch(e){toast('Live data issue: '+e.message);console.error(e)}}
 
-function openWallet(){if(state.account){toast('Wallet already connected · '+state.account.slice(0,6)+'…'+state.account.slice(-4));return}appKit.open()}
+async function openWallet(){if(state.account){toast('Wallet already connected · '+state.account.slice(0,6)+'…'+state.account.slice(-4));return}try{const kit=await ensureAppKit();kit.open()}catch(e){console.error('Wallet initialization failed',e);toast('Wallet picker could not load. Check your connection and retry.')}}
 function closeWallet(){const m=document.getElementById('walletmodal');m.classList.remove('show');setTimeout(()=>m.style.display='none',240)}
-function connect(){appKit.open()}
+function connect(){openWallet()}
 document.getElementById('connectconfirm').onclick=connect;document.getElementById('walletcancel').onclick=closeWallet;
 document.getElementById('walletmodal').addEventListener('click',e=>{if(e.target.id==='walletmodal')closeWallet()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWallet();document.getElementById('sidebar')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('show')}if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();document.querySelector('.search input')?.focus()}});
