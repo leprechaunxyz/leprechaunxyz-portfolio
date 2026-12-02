@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeMarketPairs } from "../api/_lib/market-core.mjs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { normalizeMarketPairs } = require("../lib/market-core.cjs");
 const A="0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B="0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 const pair=(overrides={})=>({chainId:"base",baseToken:{address:A,symbol:"WETH"},quoteToken:{address:B,symbol:"STOCK"},priceUsd:"2000",priceNative:"0.001",priceChange:{h24:2.5},liquidity:{usd:100000},volume:{h24:25000},fdv:500000,pairAddress:"0xpair",dexId:"uniswap",url:"https://dex.example/pair",...overrides});
