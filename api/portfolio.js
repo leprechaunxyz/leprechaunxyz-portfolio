@@ -11,6 +11,8 @@ async function callBatch(entries){
     const body=await r.json();
     if(!Array.isArray(body))throw new Error(rpc+" does not support JSON-RPC batch responses");
     const byId=new Map(body.map(x=>[x.id,x]));
+    const limited=body.filter(x=>x.error&&/rate limit|429|too many requests/i.test(x.error.message||""));
+    if(limited.length)throw new Error(rpc+" rate limited "+limited.length+" calls in batch");
     return entries.map(x=>{const result=byId.get(x.id);return {id:x.id,result:result?.result||null,error:result?.error||null};});
    }catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,200*Math.pow(2,attempt)));}
   }
@@ -32,8 +34,9 @@ export default async function handler(req,res){
   const padded=address.slice(2).toLowerCase().padStart(64,"0"),results=[],failures=[];let successfulReads=0;
   const validTokens=[];
   for(const t of tokens){const tokenAddress=String(t.contract_address||"");if(!/^0x[a-fA-F0-9]{40}$/.test(tokenAddress)){failures.push({symbol:t.symbol||"Unknown",address:tokenAddress,reason:"Invalid registry contract address"});continue;}validTokens.push({token:t,address:tokenAddress});}
-  for(let start=0;start<validTokens.length;start+=10){
-   const batch=validTokens.slice(start,start+10),requests=batch.map((x,i)=>({id:start+i+1,to:x.address,data:"0x70a08231"+padded}));
+  for(let start=0;start<validTokens.length;start+=20){
+   if(start>0)await new Promise(resolve=>setTimeout(resolve,800));
+   const batch=validTokens.slice(start,start+20),requests=batch.map((x,i)=>({id:start+i+1,to:x.address,data:"0x70a08231"+padded}));
    let responses;
    try{responses=await callBatch(requests);}catch(e){for(const x of batch)failures.push({symbol:x.token.symbol||"Unknown",address:x.address,reason:e.message});continue;}
    const byId=new Map(responses.map(x=>[x.id,x.result]));
