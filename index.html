@@ -2234,5 +2234,24 @@ img,svg,video,canvas{max-width:100%}
  .sidebar .navitem{min-width:56px;padding-inline:5px;font-size:8px}
  .main{padding-bottom:76px}
 }
+
+/* Keep cloud sync available in the mobile navigation rail */
+@media(max-width:720px){
+ .sidebar>.sidebarbottom{
+  display:flex!important;flex:0 0 auto;align-items:center;justify-content:center;
+  width:auto;margin:0 0 0 auto;padding:0;border:0;background:transparent
+ }
+ .sidebar>.sidebarbottom>.networktag,
+ .sidebar>.sidebarbottom>.sidehint,
+ .sidebar>.sidebarbottom>.theme-toggle{display:none!important}
+ .sidebar>.sidebarbottom>.account-sync-btn{
+  display:inline-flex!important;width:auto!important;min-width:max-content;
+  margin:0!important;padding:9px 11px;font-size:9px;line-height:1;
+  border-radius:999px
+ }
+}
+@media(max-width:380px){
+ .sidebar>.sidebarbottom>.account-sync-btn{padding:8px 9px;font-size:8px}
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
