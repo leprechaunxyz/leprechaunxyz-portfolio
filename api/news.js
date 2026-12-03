@@ -23,7 +23,8 @@ const SEC_HEADERS = { "User-Agent": SEC_USER_AGENT, "Accept": "application/json,
 const NEWS_ANGLES = [
   { suffix: "stock", angle: "general coverage" },
   { suffix: "(lawsuit OR investigation OR recall OR breach OR delay OR regulatory OR downgrade OR impairment OR loss)", angle: "potential downside context" },
-  { suffix: "(guidance OR contract OR launch OR approval OR growth OR expansion OR results)", angle: "potential upside or operating context" },\n  { suffix: "(response OR denies OR denial OR correction OR dismissed OR settlement OR revised OR rebuttal)", angle: "response or counter-evidence search" }
+  { suffix: "(guidance OR contract OR launch OR approval OR growth OR expansion OR results)", angle: "potential upside or operating context" },
+  { suffix: "(response OR denies OR denial OR correction OR dismissed OR settlement OR revised OR rebuttal)", angle: "response or counter-evidence search" }
 ];
 
 function screenEvent(text, sourceKind = "news") {
@@ -121,7 +122,8 @@ async function getCompanyFilings(symbol, company, cik) {
         verification: "Primary regulatory filing", assessment: screenEvent(form + " " + company, "filing"), sections: []
       };
       if (form === "8-K" && filings.filter(item => item.form === "8-K").length < 2) {
-        filing.sections = await getFilingSections(cik, accession, document, form);\n        filing.assessment = filing.sections[0]?.assessment || screenEvent(company + " " + form, "filing");
+        filing.sections = await getFilingSections(cik, accession, document, form);
+        filing.assessment = filing.sections[0]?.assessment || screenEvent(company + " " + form, "filing");
       }
       filings.push(filing);
     }
@@ -203,7 +205,13 @@ export default async function handler(req, res) {
         diagnostics.newsCandidates += result.value.candidates;
         items.push(...result.value.items);
       }
-      const uniqueMap = new Map();\n      for (const item of items) {\n        const prior = uniqueMap.get(item.url);\n        if (!prior) uniqueMap.set(item.url, item);\n        else prior.searchAngles = [...new Set([...(prior.searchAngles || [prior.searchAngle]), item.searchAngle].filter(Boolean))];\n      }\n      const uniqueItems = [...uniqueMap.values()];
+      const uniqueMap = new Map();
+      for (const item of items) {
+        const prior = uniqueMap.get(item.url);
+        if (!prior) uniqueMap.set(item.url, item);
+        else prior.searchAngles = [...new Set([...(prior.searchAngles || [prior.searchAngle]), item.searchAngle].filter(Boolean))];
+      }
+      const uniqueItems = [...uniqueMap.values()];
       diagnostics.newsAccepted += uniqueItems.length;
       diagnostics.secRequests += company.cik ? 1 : 0;
       if (filingResult.secFailure) { diagnostics.secFailures++; diagnostics.secErrors.push({ symbol, error: filingResult.secError }); }
