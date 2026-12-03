@@ -20,7 +20,8 @@ export const appKit = createAppKit({
   themeVariables: {
     '--w3m-accent': '#c5f27b',
     '--w3m-color-mix': '#0b0e0d',
-    '--w3m-color-mix-strength': 24
+    '--w3m-color-mix-strength': 24,
+    '--w3m-border-radius-master': '18px'
   },
   features: { analytics: false, email: false, socials: false }
 });
