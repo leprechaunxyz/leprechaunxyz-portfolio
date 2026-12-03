@@ -2202,5 +2202,37 @@ img,svg,video,canvas{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  #root .content{animation:none!important}
 }
+
+/* Mobile dashboard navigation: compact bottom rail, no hamburger drawer */
+@media(max-width:720px){
+ .mobilemenu,.mobileoverlay{display:none!important}
+ .sidebar{
+  position:fixed;inset:auto 0 0 0!important;top:auto!important;
+  width:100%!important;height:auto;max-height:76px;
+  padding:8px 10px max(8px,env(safe-area-inset-bottom))!important;
+  display:flex;flex-direction:row;align-items:center;gap:8px;
+  overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+  transform:none!important;transition:none!important;
+  border-right:0;border-top:1px solid var(--line);
+  background:rgba(13,17,15,.97);backdrop-filter:blur(16px);
+  z-index:25;overscroll-behavior-x:contain
+ }
+ .sidebar>.brand,.sidebar>.sidebarbottom{display:none!important}
+ .sidebar>.navgroup{display:flex;align-items:center;gap:5px;margin:0;flex:0 0 auto}
+ .sidebar .navlabel{display:none!important}
+ .sidebar .navitem{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;
+  gap:3px;min-width:62px;margin:0;padding:7px 8px;font-size:9px;line-height:1.2;
+  border-radius:7px;text-align:center;white-space:nowrap}
+ .sidebar .navicon{width:auto;font-size:15px}
+ .main{margin-left:0!important;padding-bottom:82px}
+ .topbar{padding-left:13px!important}
+ .crumb{margin-left:0!important}
+ .content{padding-bottom:35px!important}
+}
+@media(max-width:380px){
+ .sidebar{max-height:70px;padding-inline:6px!important}
+ .sidebar .navitem{min-width:56px;padding-inline:5px;font-size:8px}
+ .main{padding-bottom:76px}
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
