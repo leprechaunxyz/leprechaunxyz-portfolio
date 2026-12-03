@@ -90,7 +90,7 @@ async function getFilingSections(cik, accession, document, form) {
   const url = "https://www.sec.gov/Archives/edgar/data/" + Number(cik) + "/" + accession.replace(/-/g, "") + "/" + document;
   try {
     const html = await fetchText(url, SEC_HEADERS, 7000);
-    return extract8KSections(filingText(html)).map(section => ({ ...section, sourceUrl: url }));
+    return extract8KSections(filingText(html)).map(section => ({ ...section, assessment: screenEvent(section.heading + " " + section.excerpt, "filing"), sourceUrl: url }));
   } catch {
     return [];
   }
@@ -121,7 +121,7 @@ async function getCompanyFilings(symbol, company, cik) {
         verification: "Primary regulatory filing", assessment: screenEvent(form + " " + company, "filing"), sections: []
       };
       if (form === "8-K" && filings.filter(item => item.form === "8-K").length < 2) {
-        filing.sections = await getFilingSections(cik, accession, document, form);
+        filing.sections = await getFilingSections(cik, accession, document, form);\n        filing.assessment = filing.sections[0]?.assessment || screenEvent(company + " " + form, "filing");
       }
       filings.push(filing);
     }
