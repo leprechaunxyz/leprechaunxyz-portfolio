@@ -1125,6 +1125,52 @@ html[data-theme="dark"] .ppc-home .ph-footer .theme-toggle{background:#142033;co
 }
 @media(prefers-reduced-motion:reduce){.ppc-home [data-reveal]{opacity:1;transform:none;transition:none}}
 
+
+/* Light theme final overrides — remove legacy neon/pill treatment */
+html[data-theme="light"] .ppc-home{background:#f7f8fa;color:#111827}
+html[data-theme="light"] .ppc-home .ph-eyebrow{display:block;padding:0;border:0;border-radius:0;background:none;color:#2457e6}
+html[data-theme="light"] .ppc-home .ph-copy h1 em,html[data-theme="light"] .ppc-home .ph-section-intro h2 em,html[data-theme="light"] .ppc-home .ph-process-heading h2 em,html[data-theme="light"] .ppc-home .ph-method-copy h2 em,html[data-theme="light"] .ppc-home .ph-final h2 em{color:#2457e6;text-shadow:none}
+html[data-theme="light"] .ppc-home .ph-links a{color:#4b586b}
+html[data-theme="light"] .ppc-home .ph-base-label{color:#526174}
+html[data-theme="light"] .ppc-home .ph-launch{background:#111827;color:#fff;border-color:#111827}
+html[data-theme="light"] .ppc-home .ph-launch:hover{background:#2457e6;color:#fff;border-color:#2457e6}
+html[data-theme="light"] .ppc-home .ph-primary{background:#2457e6;color:#fff;border-color:#2457e6;box-shadow:none}
+html[data-theme="light"] .ppc-home .ph-primary:hover{background:#1745c5;color:#fff;border-color:#1745c5}
+html[data-theme="light"] .ppc-home .ph-secondary{background:none;color:#27364b;border:0;border-radius:0}
+html[data-theme="light"] .ppc-home .ph-visual{background:#fff;border-color:#d2dae5;box-shadow:0 22px 70px rgba(20,39,68,.10)}
+html[data-theme="light"] .ppc-home .ph-windowbar{background:#f5f7fa;border-color:#e1e6ed}
+html[data-theme="light"] .ppc-home .ph-windowbrand{color:#26364b}
+html[data-theme="light"] .ppc-home .ph-demo-top b,html[data-theme="light"] .ppc-home .ph-demo-stat strong,html[data-theme="light"] .ppc-home .ph-card-title{color:#17243a}
+html[data-theme="light"] .ppc-home .ph-demo-stat{background:#fff;border-color:#e0e6ee}
+html[data-theme="light"] .ppc-home .ph-demo-stat.primary{background:#f4f7fc;border-color:#dce5f2}
+html[data-theme="light"] .ppc-home .ph-chartbox,html[data-theme="light"] .ppc-home .ph-signalbox{background:#fff;border-color:#e0e6ee}
+html[data-theme="light"] .ppc-home .ph-proof{background:none;border-color:#d8dee8}
+html[data-theme="light"] .ppc-home .ph-proof>div{border-color:#d8dee8}
+html[data-theme="light"] .ppc-home .ph-proof b{color:#17243a}
+html[data-theme="light"] .ppc-home .ph-proof span{color:#68778b}
+html[data-theme="light"] .ppc-home .ph-feature{background:transparent;border:0;border-top:1px solid #cfd8e4;border-radius:0;box-shadow:none}
+html[data-theme="light"] .ppc-home .ph-feature:hover{transform:none;border-color:#cfd8e4;box-shadow:none}
+html[data-theme="light"] .ppc-home .ph-feature h3{color:#142137}
+html[data-theme="light"] .ppc-home .ph-feature-copy p{color:#5c6b7f}
+html[data-theme="light"] .ppc-home .ph-feature-bottom{border-color:#e1e6ed}
+html[data-theme="light"] .ppc-home .ph-visual-exposure,html[data-theme="light"] .ppc-home .ph-intel-visual,html[data-theme="light"] .ppc-home .ph-risk-visual,html[data-theme="light"] .ppc-home .ph-decision-visual{background:#f0f3f7;border-color:#dce3ec}
+html[data-theme="light"] .ppc-home .ph-process{border-color:#d8dee8}
+html[data-theme="light"] .ppc-home .ph-steps article{border-color:#b9c6d6}
+html[data-theme="light"] .ppc-home .ph-steps h3{color:#17243a}
+html[data-theme="light"] .ppc-home .ph-method{background:#edf2f8}
+html[data-theme="light"] .ppc-home .ph-method-list b{color:#1d2b40}
+html[data-theme="light"] .ppc-home .ph-method-list p{color:#607086}
+html[data-theme="light"] .ppc-home .ph-final{background:#1949c6;border:0;border-radius:2px;box-shadow:none}
+html[data-theme="light"] .ppc-home .ph-final .ph-eyebrow{color:#d6e3ff}
+html[data-theme="light"] .ppc-home .ph-final h2{color:#fff}
+html[data-theme="light"] .ppc-home .ph-final h2 em{color:#c5d8ff}
+html[data-theme="light"] .ppc-home .ph-final p{color:#e0e9ff}
+html[data-theme="light"] .ppc-home .ph-final .ph-primary{background:#fff;color:#1742aa;border-color:#fff}
+html[data-theme="light"] .ppc-home .ph-final .ph-primary:hover{background:#e8efff;color:#1742aa;border-color:#e8efff}
+html[data-theme="light"] .ppc-home .ph-final small{color:#d1ddfa}
+html[data-theme="light"] .ppc-home .ph-footer{border-color:#d8dee8;color:#6b788a}
+html[data-theme="light"] .ppc-home .ph-footer .theme-toggle{background:#fff;color:#34445b;border-color:#d5deea}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
 
