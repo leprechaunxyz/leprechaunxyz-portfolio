@@ -9,6 +9,8 @@ export const appKit = createAppKit({
   adapters: [new EthersAdapter()],
   networks: [base],
   defaultNetwork: base,
+  basic: true,
+  showWallets: true,
   projectId,
   metadata: {
     name: 'PPC — Portfolio Clarity',
@@ -23,5 +25,5 @@ export const appKit = createAppKit({
     '--w3m-color-mix-strength': 24,
     '--w3m-border-radius-master': '18px'
   },
-  features: { analytics: false, email: true, socials: false, emailShowWallets: true }
+  features: { analytics: false, email: true, socials: [], emailShowWallets: true }
 });
