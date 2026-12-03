@@ -2345,5 +2345,24 @@ img,svg,video,canvas{max-width:100%}
  }
  .toast.show{transform:translate(-50%,-50%)!important}
 }
+
+/* Remove scale-based micro-interactions; retain color, opacity and non-scaling feedback. */
+.brand:hover .mark,
+.navitem:hover .navicon,
+.walletbtn:active,.btn:active,
+.navitem:active,
+.ph-rail-item.active,.ph-rail-item:hover,
+.ppc-button:active,
+#root .ppc-button:active,.ppc-home .ppc-button:active{
+ transform:none!important;
+}
+.ripple{display:none!important;animation:none!important}
+.dialog{transform:translateY(12px)!important}
+.modal.show .dialog{transform:translateY(0)!important}
+@keyframes phCenterRise{
+ from{opacity:0;transform:translateY(24px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><button type="button" class="popup-close" id="walletclose" aria-label="Close wallet dialog">×</button><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"><span data-toast-message></span><button type="button" class="toast-close" aria-label="Dismiss notification" data-toast-close>×</button></div>
 <script type="module" src="/src/main.js"></script></body></html>
