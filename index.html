@@ -900,5 +900,21 @@ tbody tr:hover{background:transparent!important}
 .modal{overflow-y:auto;overscroll-behavior:contain;padding: max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
 .dialog{max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;margin:auto;border-radius:14px;box-shadow:0 28px 90px rgba(0,0,0,.55)}
 @media(max-width:480px){.dialog{padding:21px 18px}.toast{font-size:12px}}
+
+/* Wallet connection loading state */
+.wallet-loading{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:rgba(4,10,22,.72);backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .22s ease}
+.wallet-loading.visible{opacity:1;pointer-events:auto}
+.wallet-loading-card{width:min(360px,100%);padding:30px 28px 26px;text-align:center;border:1px solid rgba(111,151,220,.28);border-radius:18px;background:linear-gradient(155deg,#142544 0%,#0b1427 100%);box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06)}
+.wallet-loader{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:18px}
+.wallet-loader i{display:block;width:6px;height:20px;border-radius:8px;background:#c5f27b;animation:wallet-pulse .9s ease-in-out infinite}
+.wallet-loader i:nth-child(2){height:32px;animation-delay:.14s}.wallet-loader i:nth-child(3){animation-delay:.28s}
+.wallet-loading-title{font-size:15px;font-weight:650;letter-spacing:-.02em;color:#f3f6ff}
+.wallet-loading-copy{margin-top:8px;font-size:12px;line-height:1.6;color:#a8b8d2}
+.wallet-loading-track{height:2px;margin:22px 2px 0;overflow:hidden;border-radius:4px;background:rgba(255,255,255,.1)}
+.wallet-loading-track span{display:block;width:38%;height:100%;border-radius:4px;background:#c5f27b;animation:wallet-progress 1.35s ease-in-out infinite}
+@keyframes wallet-pulse{0%,100%{transform:scaleY(.58);opacity:.58}50%{transform:scaleY(1);opacity:1}}
+@keyframes wallet-progress{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){.wallet-loader i,.wallet-loading-track span{animation:none}.wallet-loader i{height:22px}.wallet-loading-track span{width:100%}}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
