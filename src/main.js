@@ -8,9 +8,11 @@ async function ensureAppKit(){
   appKit.subscribeAccount(account=>{
    const next=account?.isConnected&&account?.address?account.address:null;
    if(next===state.account)return;
-   state.account=next;state.balance=null;state.holdings=[];state.portfolioLoaded=false;
+   state.account=next;state.balance=null;state.holdings=[];state.portfolioLoaded=false;state.portfolioScan=null;state.markets=[];state.research=null;
    if(next&&appKitProvider)appKitProvider.request({method:'eth_getBalance',params:[next,'latest']}).then(v=>{state.balance=(Number(BigInt(v))/1e18).toFixed(5)+' ETH'}).catch(()=>{});
-   render();toast(next?'Wallet connected · Scanning verified Base Mainnet stock tokens':'Wallet disconnected');
+   render();
+   if(next)toast('Wallet session restored · Scanning verified Base Mainnet stock tokens');
+   else if(account?.isConnected===false)toast('Wallet disconnected');
   });
   appKit.subscribeNetwork(network=>{if(network?.chainId&&Number(network.chainId)!==8453)toast('PPC requires Base Mainnet. Switch your wallet network to Base Mainnet.')});
   return appKit;
@@ -145,6 +147,20 @@ const money=n=>n==null||!Number.isFinite(Number(n))?'—':new Intl.NumberFormat(
 const compact=n=>n==null?'—':new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(Number(n));
 const changeHTML=n=>{if(n==null||!Number.isFinite(Number(n)))return '—';const v=Number(n),kind=v>0?'positive':v<0?'negative':'neutral';return '<span class="value-change is-'+kind+'">'+(v>0?'+':'')+v.toFixed(2)+'%</span>'};
 const stamp=x=>x?new Date(x).toLocaleString():'Timestamp unavailable';
+function describeError(error){
+ if(error==null)return 'Unknown error';
+ if(typeof error==='string')return error;
+ if(error instanceof Error)return error.message||error.name||'Unknown error';
+ if(typeof error==='object'){
+  for(const key of ['message','detail','error','shortMessage','reason']){
+   const value=error[key];
+   if(typeof value==='string'&&value.trim())return value;
+   if(value&&typeof value==='object'){const nested=describeError(value);if(nested&&nested!=='Unknown error')return nested}
+  }
+  try{return JSON.stringify(error)}catch(_){return 'An unexpected data-service error occurred'}
+ }
+ return String(error);
+}
 async function getJSON(url){
  const r=await fetch(url,{headers:{Accept:'application/json'}});
  const raw=await r.text();let j;
@@ -153,7 +169,7 @@ async function getJSON(url){
   const kind=/^\s*</.test(raw)?'HTML page':raw.trim()?'plain-text response':'empty response';
   throw new Error('Expected JSON from '+url+' but received '+kind+' (HTTP '+r.status+', '+type+'). The service may be temporarily unavailable or the endpoint may be misrouted.');
  }
- if(!r.ok)throw new Error(j?.detail||j?.error||('Request failed (HTTP '+r.status+')'));
+ if(!r.ok){const reason=j?.detail??j?.error??j?.message??('Request failed (HTTP '+r.status+')');throw new Error(describeError(reason))}
  if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('Invalid data format returned by '+url);
  return j;
 }
@@ -249,7 +265,7 @@ async function hydrate(){const route=state.route;try{
  if(route==='overview'){const panel=document.querySelector('.overviewgrid section.panel:nth-child(2)');if(panel){const box=panel.querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items?.slice(0,3)||[],research?.filings?.slice(0,3)||[])}}
  if(route==='signals'||route==='research'){const panels=document.querySelectorAll('.content .twocol .panel');if(route==='signals'){const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(research?.items||[],research?.filings||[]);applySignalFilters()}else if(route==='research'&&panels.length){const box=panels[0].querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items||[],research?.filings||[]);const box2=panels[1].querySelector('.emptybox');if(box2)box2.outerHTML=feedHTML(research?.filings||[],[])}}
  }else if(route==='investigations'&&!state.account){const host=document.getElementById('investigation-reports');if(host)host.innerHTML='<div class="panelhead"><span class="sectiontitle">Your company update briefing</span><span class="badge">WALLET REQUIRED</span></div><div class="emptybox"><b>Connect a wallet on Base Mainnet to begin</b>PPC needs a read-only view of supported stock-token balances to map company developments to your actual exposure.<div style="margin-top:12px"><button class="btn lime" onclick="openWallet()">Connect wallet</button></div></div>';}else if(route==='research'||route==='signals'){const d=await loadResearch(['AAPLc','MSFTc','NVDAc','GOOGLc','AMZNc']);if(route==='research'){const panels=document.querySelectorAll('.content .twocol .panel');if(panels[0]){const b=panels[0].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.items,d.filings)}if(panels[1]){const b=panels[1].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.filings,[])}}else{const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(d.items,d.filings);applySignalFilters()}}
- }catch(e){toast('Live data issue: '+e.message);console.error(e)}}
+ }catch(e){const detail=describeError(e);console.error('PPC live data request failed',e);toast('Live data issue: '+detail)}}
 
 let walletOpening=false;
 function walletLoading(show){
@@ -290,3 +306,5 @@ window.addEventListener('storage',e=>{if(e.key==='ppc-theme'&&['light','dark'].i
 // Inline controls in the rendered shell call these handlers by name. ES modules do not expose declarations on window.
 Object.assign(window,{go,toggleMenu,hydrate,openWallet,runResearchSearch});
 applyPreferences();render();
+// Rehydrate Reown's persisted session on every page load before the user opens the wallet picker.
+ensureAppKit().catch(error=>{console.error('Wallet session restore failed',error);toast('Wallet session could not be restored: '+describeError(error))});
