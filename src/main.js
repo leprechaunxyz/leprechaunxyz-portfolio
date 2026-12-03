@@ -307,7 +307,34 @@ function renderInvestigation(data){
   const news=items.filter(x=>(x.symbol||'').replace(/c$/i,'').toUpperCase()===sym);
   const forms=filings.filter(x=>(x.symbol||'').replace(/c$/i,'').toUpperCase()===sym);
   const all=[...forms,...news].sort((a,b)=>new Date(b.filedAt||b.publishedAt||0)-new Date(a.filedAt||a.publishedAt||0));
-  const timeline=all.slice(0,12).map((x,index)=>{
+  const eventWords=value=>[...new Set((String(value||'').toLowerCase().match(/[a-z][a-z0-9-]{3,}/g)||[]).filter(w=>!new Set(['company','shares','stock','today','says','said','will','from','with','after','over','into','more','this','that','their','about','report','reports','update','updates','quarter','quarterly']).has(w)))];
+  const eventGroups=[];
+  for(const item of all){
+   const title=item.title||item.form||'Public company filing';
+   const assessment=item.assessment||item.sections?.[0]?.assessment||{};
+   const words=eventWords(title),dateValue=item.filedAt||item.publishedAt,ts=dateValue?new Date(dateValue).getTime():0;
+   let match=null,best=0;
+   for(const group of eventGroups){
+    const first=group.items[0],firstAssessment=first.assessment||first.sections?.[0]?.assessment||{};
+    const firstDate=first.filedAt||first.publishedAt,firstTs=firstDate?new Date(firstDate).getTime():0;
+    if(assessment.eventType&&firstAssessment.eventType&&assessment.eventType!==firstAssessment.eventType)continue;
+    if(ts&&firstTs&&Math.abs(ts-firstTs)>14*86400000)continue;
+    const base=group.words,overlap=words.filter(w=>base.has(w)).length;
+    const score=overlap/Math.max(1,Math.min(words.length,base.size));
+    if(overlap>=2&&score>=.55&&score>best){match=group;best=score}
+   }
+   if(match){match.items.push(item);words.forEach(w=>match.words.add(w))}
+   else eventGroups.push({items:[item],words:new Set(words)});
+  }
+  const timeline=eventGroups.slice(0,12).map((group,index)=>{
+   const x=group.items[0],assessment=x.assessment||x.sections?.[0]?.assessment||{};
+   const dates=group.items.map(item=>item.filedAt||item.publishedAt).filter(Boolean).sort();
+   const dateLabel=dates.length?stamp(dates[dates.length-1]):'Date unavailable';
+   const sourceTypes=[...new Set(group.items.map(item=>item.kind==='filing'?'PRIMARY FILING':'NEWS DISCOVERY'))];
+   const sources=group.items.map(item=>'<div style="margin-top:7px"><a target="_blank" rel="noreferrer" href="'+esc(item.url)+'" style="color:var(--text);font-size:11px;line-height:1.5;text-decoration:underline;text-underline-offset:3px">'+esc(item.title||item.form||'Open source')+'</a><span class="sectionmeta"> · '+esc(item.source||item.form||'Public source')+'</span></div>').join('');
+   return '<details style="padding:11px 0;border-top:1px solid var(--line)"'+(index===0?' open':'')+'><summary style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;cursor:pointer;list-style:none"><span><span class="sectionmeta">'+esc(dateLabel)+'</span><span class="badge" style="display:inline-block;margin-top:5px">'+group.items.length+' source'+(group.items.length===1?'':'s')+'</span></span><span style="min-width:0"><span class="sectionmeta">'+esc(assessment.eventType||'Unclassified development')+' · '+esc(assessment.reviewPriority||'Unassessed')+'</span><span style="display:block;color:var(--text);font-size:12px;font-weight:650;line-height:1.5;margin-top:4px">'+esc(x.title||x.form||'Public company filing')+'</span><span class="sectionmeta">'+sourceTypes.join(' + ')+'</span></span></summary><div style="padding:8px 0 2px 116px"><div class="sectionmeta">'+group.items.length+' related source record'+(group.items.length===1?'':'s')+' grouped by headline similarity and timing. This is a research grouping only—not confirmation, corroboration or proof of one event.</div>'+sources+'</div></details>';
+  }).join('');
+
    const assessment=x.assessment||x.sections?.[0]?.assessment||{};
    const date=x.filedAt||x.publishedAt;
    const dateLabel=date?stamp(date):'Date unavailable';
@@ -315,7 +342,7 @@ function renderInvestigation(data){
    const eventType=assessment.eventType||'Unclassified development';
    return '<div style="display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)"><div><div class="sectionmeta">'+esc(dateLabel)+'</div><span class="badge" style="margin-top:5px">'+sourceType+'</span></div><div style="min-width:0"><div class="sectionmeta">'+esc(eventType)+' · '+esc(assessment.reviewPriority||'Unassessed')+'</div><a target="_blank" rel="noreferrer" href="'+esc(x.url)+'" style="display:block;color:var(--text);font-size:12px;font-weight:650;line-height:1.5;margin-top:4px;text-decoration:none">'+esc(x.title)+'</a><div class="sectionmeta" style="margin-top:4px">'+esc(x.source||x.form||'Public source')+' · '+(x.kind==='filing'?'Regulatory record':'Discovery lead')+'</div></div></div>';
   }).join('');
-  const timelineHTML='<div style="margin:15px 0 18px;padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)"><div class="panelhead"><span class="sectiontitle">Issuer event timeline</span><span class="badge">'+all.length+' records · newest first</span></div><p class="sectionmeta" style="line-height:1.6;margin:0 0 7px">Chronological public-source developments mapped to this issuer and your verified token position. Filing records are primary regulatory sources; news items are discovery leads. Similar coverage is not treated as independent confirmation.</p>'+(timeline||'<div class="emptybox"><b>No timeline entries yet</b>No issuer-specific source records were returned in this refresh.</div>')+'</div>';
+  const timelineHTML='<div style="margin:15px 0 18px;padding:14px 15px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)"><div class="panelhead"><span class="sectiontitle">Issuer event timeline</span><span class="badge">'+eventGroups.length+' groups · '+all.length+' records</span></div><p class="sectionmeta" style="line-height:1.6;margin:0 0 7px">Chronological public-source developments mapped to this issuer and your verified token position. Filing records are primary regulatory sources; news items are discovery leads. Related headlines are grouped using conservative text similarity and a 14-day window; grouping does not establish a shared event or independent confirmation.</p>'+(timeline||'<div class="emptybox"><b>No timeline entries yet</b>No issuer-specific source records were returned in this refresh.</div>')+'</div>';
   const cards=positions.map(h=>{
    const m=state.markets.find(x=>x.address?.toLowerCase()===h.address.toLowerCase());
    const px=m?.priceUsd??(!h.navStale?h.navPrice:null),val=px!=null?h.shares*px:null;
