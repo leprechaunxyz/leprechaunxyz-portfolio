@@ -249,7 +249,29 @@ async function hydrate(){const route=state.route;try{
  }else if(route==='investigations'&&!state.account){const host=document.getElementById('investigation-reports');if(host)host.innerHTML='<div class="panelhead"><span class="sectiontitle">Your company update briefing</span><span class="badge">WALLET REQUIRED</span></div><div class="emptybox"><b>Connect your Base wallet to begin</b>PPC needs a read-only view of supported stock-token balances to map company developments to your actual exposure.<div style="margin-top:12px"><button class="btn lime" onclick="openWallet()">Connect wallet</button></div></div>';}else if(route==='research'||route==='signals'){const d=await loadResearch(['AAPLc','MSFTc','NVDAc','GOOGLc','AMZNc']);if(route==='research'){const panels=document.querySelectorAll('.content .twocol .panel');if(panels[0]){const b=panels[0].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.items,d.filings)}if(panels[1]){const b=panels[1].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.filings,[])}}else{const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(d.items,d.filings);applySignalFilters()}}
  }catch(e){toast('Live data issue: '+e.message);console.error(e)}}
 
-async function openWallet(){if(state.account){toast('Wallet already connected · '+state.account.slice(0,6)+'…'+state.account.slice(-4));return}try{const kit=await ensureAppKit();kit.open()}catch(e){console.error('Wallet initialization failed',e);toast('Wallet picker could not load. Check your connection and retry.')}}
+let walletOpening=false;
+function walletLoading(show){
+ let el=document.getElementById('wallet-loading');
+ if(show){
+  if(!el){el=document.createElement('div');el.id='wallet-loading';el.className='wallet-loading';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.innerHTML='<div class="wallet-loading-card"><div class="wallet-loader" aria-hidden="true"><i></i><i></i><i></i></div><div class="wallet-loading-title">Preparing secure connection</div><div class="wallet-loading-copy">Loading wallet options… this can take a few seconds.</div><div class="wallet-loading-track"><span></span></div></div>';document.body.appendChild(el)}
+  requestAnimationFrame(()=>el.classList.add('visible'));
+ }else if(el){el.classList.remove('visible');setTimeout(()=>el?.remove(),220)}
+}
+async function openWallet(){
+ if(state.account){toast('Wallet already connected · '+state.account.slice(0,6)+'…'+state.account.slice(-4));return}
+ if(walletOpening)return;
+ walletOpening=true;walletLoading(true);
+ try{
+  const kit=await ensureAppKit();
+  kit.open();
+  requestAnimationFrame(()=>walletLoading(false));
+ }catch(e){
+  console.error('Wallet initialization failed',e);
+  walletLoading(false);
+  const message=e?.message||e?.shortMessage||(typeof e==='string'?e:'Unknown wallet initialization error');
+  toast('Wallet picker could not load: '+message);
+ }finally{walletOpening=false}
+}
 function closeWallet(){const m=document.getElementById('walletmodal');m.classList.remove('show');setTimeout(()=>m.style.display='none',240)}
 function connect(){openWallet()}
 document.getElementById('connectconfirm').onclick=connect;document.getElementById('walletcancel').onclick=closeWallet;
