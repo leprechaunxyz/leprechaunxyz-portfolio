@@ -885,6 +885,14 @@ tbody tr:hover{background:transparent!important}
 .feedback-entry p{font-size:11px;line-height:1.65;color:var(--muted);margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.allocation-layout{grid-template-columns:1fr}.allocation-ring{width:165px}.feedback-grid{grid-template-columns:1fr}.signal-filters{grid-template-columns:1fr}.feedback-meta{flex-direction:column;gap:4px}}
 
+/* Consistent soft-focus backdrop for every system popup */
+.modal.show{backdrop-filter:blur(6px) saturate(.82)}
+body:has(.toast.show)::before{
+ content:"";position:fixed;inset:0;z-index:39;pointer-events:none;
+ background:rgba(4,10,20,.2);backdrop-filter:blur(6px) saturate(.82);
+}
+.toast{z-index:60}
+
 /* Centered system notices and viewport-safe dialogs */
 .toast{
  position:fixed;top:50%;left:50%;right:auto;bottom:auto;
