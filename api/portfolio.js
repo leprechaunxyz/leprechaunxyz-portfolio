@@ -1,5 +1,7 @@
-const { buildHolding } = require("../lib/portfolio-core.cjs");
-const { MULTICALL3, encodeAggregate3, decodeAggregate3 } = require("../lib/multicall.cjs");
+import portfolioCore from "../lib/portfolio-core.cjs";
+import multicall from "../lib/multicall.cjs";
+const { buildHolding } = portfolioCore;
+const { MULTICALL3, encodeAggregate3, decodeAggregate3 } = multicall;
 const RPCS=["https://mainnet.base.org","https://base-rpc.publicnode.com"];
 async function readBalances(calls){
  let lastError;
