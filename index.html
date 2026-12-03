@@ -2025,6 +2025,24 @@ html[data-theme="dark"]{
 
 
 
+
+/* Editorial headline accent: remove stale blue theme overrides. */
+.ppc-home .ph-copy h1 em,
+.ppc-home .ph-section-intro h2 em,
+.ppc-home .ph-process-heading h2 em,
+.ppc-home .ph-method-copy h2 em,
+.ppc-home .ph-final h2 em{
+  color:#9acb62!important;
+  text-shadow:none!important;
+  font-style:normal!important;
+}
+html[data-theme="light"] .ppc-home .ph-copy h1 em,
+html[data-theme="light"] .ppc-home .ph-section-intro h2 em,
+html[data-theme="light"] .ppc-home .ph-process-heading h2 em,
+html[data-theme="light"] .ppc-home .ph-method-copy h2 em,
+html[data-theme="light"] .ppc-home .ph-final h2 em{
+  color:#527b32!important;
+}
 /* Shared PPC action component — exact dashboard Connect Wallet control styling. */
 :root{--ppc-action-bg:var(--lime);--ppc-action-fg:#10160b;--ppc-action-border:#536244}
 html[data-theme="light"]{--ppc-action-bg:#b9e77b;--ppc-action-fg:#10160b;--ppc-action-border:#a4d36a}
