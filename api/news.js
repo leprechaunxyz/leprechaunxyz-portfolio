@@ -95,8 +95,8 @@ async function getCompanyFilings(symbol, company, cik) {
       filings.push(filing);
     }
     return { filings, secFailure: false };
-  } catch {
-    return { filings: [], secFailure: true };
+  } catch (error) {
+    return { filings: [], secFailure: true, secError: error?.message || "SEC submissions request failed" };
   }
 }
 
@@ -149,7 +149,7 @@ export default async function handler(req, res) {
   const diagnostics = {
     symbolsRequested: symbols.length, newsRequests: 0, newsResponses: 0,
     newsFailures: 0, newsCandidates: 0, newsAccepted: 0,
-    secRequests: 0, secResponses: 0, secFailures: 0, filingDocumentsFetched: 0
+    secRequests: 0, secResponses: 0, secFailures: 0, secErrors: [], filingDocumentsFetched: 0
   };
 
   try {
@@ -175,7 +175,7 @@ export default async function handler(req, res) {
       const uniqueItems = [...new Map(items.map(item => [item.url, item])).values()];
       diagnostics.newsAccepted += uniqueItems.length;
       diagnostics.secRequests += company.cik ? 1 : 0;
-      if (filingResult.secFailure) diagnostics.secFailures++;
+      if (filingResult.secFailure) { diagnostics.secFailures++; diagnostics.secErrors.push({ symbol, error: filingResult.secError }); }
       else if (company.cik) diagnostics.secResponses++;
       diagnostics.filingDocumentsFetched += filingResult.filings.length;
       return { items: uniqueItems, filings: filingResult.filings };
