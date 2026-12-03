@@ -1,4 +1,5 @@
-const { normalizeMarketPairs } = require("../lib/market-core.cjs");
+import marketCore from "../lib/market-core.cjs";
+const { normalizeMarketPairs } = marketCore;
 export default async function handler(req,res){
   res.setHeader("Access-Control-Allow-Origin","*");
   res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");
