@@ -2253,5 +2253,28 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:380px){
  .sidebar>.sidebarbottom>.account-sync-btn{padding:8px 9px;font-size:8px}
 }
+
+/* Mobile cloud sync is a first-class header action, not hidden in the nav rail */
+.mobile-cloud-sync{display:none}
+@media(max-width:720px){
+ .mobile-cloud-sync{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  flex:0 0 auto;min-width:max-content;height:32px;padding:0 11px!important;
+  border-radius:999px!important;font-size:9px!important;font-weight:750;
+  background:#b9e77b!important;color:#14200f!important;border:1px solid #a4d36a!important
+ }
+ .sidebar>.sidebarbottom{display:none!important}
+ .topactions{display:flex;align-items:center;gap:7px;min-width:0}
+ .topactions .refresh-btn{width:32px;height:32px;padding:0!important;justify-content:center;flex:0 0 32px}
+ .topactions .refresh-btn span{display:none}
+ .topactions .search{flex:0 0 30px;width:30px}
+ .topactions .walletbtn{flex:0 0 auto;min-width:0;padding:8px 9px!important;font-size:9px!important}
+}
+@media(max-width:380px){
+ .topbar{padding-inline:9px!important}
+ .topactions{gap:5px}
+ .mobile-cloud-sync{padding-inline:8px!important;font-size:8px!important}
+ .topactions .walletbtn{padding-inline:7px!important}
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
