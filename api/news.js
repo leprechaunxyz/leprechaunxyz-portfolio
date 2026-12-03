@@ -18,7 +18,7 @@ const companies = {
   SPCX: { name: "SpaceX", cik: null }
 };
 const NEWS_HEADERS = { "User-Agent": "PPC Portfolio Intelligence/1.0", "Accept": "application/rss+xml, application/xml, text/xml" };
-const SEC_HEADERS = { "User-Agent": "PPC Portfolio Intelligence (contact: support@ppc-portfolio-clarity.vercel.app)", "Accept": "application/json, text/html" };
+const SEC_HEADERS = { "User-Agent": "PPC Portfolio Intelligence (github.com/leprechaunxyz/leprechaunxyz-portfolio)", "Accept": "application/json, text/html" };
 const NEWS_ANGLES = [
   { suffix: "stock", angle: "general coverage" },
   { suffix: "(lawsuit OR investigation OR recall OR breach OR delay OR regulatory OR downgrade OR impairment OR loss)", angle: "potential downside context" },
