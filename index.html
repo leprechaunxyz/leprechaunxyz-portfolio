@@ -2284,5 +2284,48 @@ img,svg,video,canvas{max-width:100%}
  .mobilemenu,.mobileoverlay{display:none!important}
  .sidebar.open{transform:none!important}
 }
-</style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
+
+/* Larger, readable notifications and consistent dismiss controls */
+.toast{
+ display:none;align-items:flex-start;gap:18px;
+ width:min(460px,calc(100vw - 32px));min-height:64px;
+ padding:17px 17px 17px 20px!important;
+ border:1px solid #668052!important;border-radius:14px!important;
+ background:#142017!important;color:#f4f8ef!important;
+ box-shadow:0 16px 48px rgba(0,0,0,.24)!important;
+ font:500 14px/1.6 Inter,ui-sans-serif,system-ui,sans-serif!important;
+ letter-spacing:0!important;white-space:normal!important;
+ opacity:0;transform:translateY(8px);
+ transition:opacity .2s ease,transform .2s ease;
+}
+.toast.show{display:flex!important;opacity:1;transform:translateY(0)}
+.toast [data-toast-message]{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast-close,.popup-close,.cloud-sign-close{
+ appearance:none;border:0;display:grid;place-items:center;
+ width:34px;height:34px;min-width:34px;border-radius:999px;
+ background:rgba(255,255,255,.1);color:inherit;
+ font:400 24px/1 Arial,sans-serif;cursor:pointer;
+}
+.toast-close{margin:-5px -5px 0 0;flex:0 0 34px}
+.toast-close:hover,.popup-close:hover,.cloud-sign-close:hover{background:rgba(255,255,255,.2)}
+.popup-close{position:absolute;right:15px;top:15px;color:#edf4e9;background:rgba(255,255,255,.08)}
+#root .dialog{position:relative;padding:34px!important;border-radius:18px!important;max-width:480px!important}
+#root .dialog h2{font-size:25px!important;line-height:1.2!important}
+#root .dialog p{font-size:14px!important;line-height:1.7!important;color:#c5d0c4!important}
+#root .dialog .btn{min-height:44px!important;font-size:13px!important}
+.cloud-sign-card{position:relative!important;padding:34px!important;border-radius:20px!important}
+.cloud-sign-card h2{font-size:clamp(25px,4vw,30px)!important;line-height:1.15!important;padding-right:22px}
+.cloud-sign-card>p{font-size:15px!important;line-height:1.7!important}
+.cloud-sign-detail{padding:19px!important;gap:16px!important}
+.cloud-sign-detail b{font-size:14px!important}
+.cloud-sign-detail span{font-size:14px!important;line-height:1.6!important}
+.cloud-sign-warning{font-size:13px!important;line-height:1.65!important;padding:15px 16px!important}
+.cloud-sign-close{position:absolute;right:17px;top:17px;color:var(--text,#172018);background:rgba(100,120,100,.12)}
+@media(max-width:720px){
+ .toast{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:auto;min-height:62px;font-size:14px!important;padding:15px 15px 15px 17px!important}
+ #root .dialog{padding:27px 22px!important}
+ .cloud-sign-card{padding:27px 22px!important}
+ .cloud-sign-card h2{font-size:24px!important}
+}
+</style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><button type="button" class="popup-close" id="walletclose" aria-label="Close wallet dialog">×</button><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"><span data-toast-message></span><button type="button" class="toast-close" aria-label="Dismiss notification" onclick="closeToast()">×</button></div>
 <script type="module" src="/src/main.js"></script></body></html>
