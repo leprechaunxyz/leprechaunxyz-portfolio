@@ -2276,5 +2276,13 @@ img,svg,video,canvas{max-width:100%}
  .mobile-cloud-sync{padding-inline:8px!important;font-size:8px!important}
  .topactions .walletbtn{padding-inline:7px!important}
 }
+
+/* The dashboard no longer uses a hamburger or slide-out mobile drawer */
+.mobilemenu,.mobileoverlay{display:none!important}
+.sidebar.open{transform:none!important}
+@media(max-width:720px){
+ .mobilemenu,.mobileoverlay{display:none!important}
+ .sidebar.open{transform:none!important}
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
