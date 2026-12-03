@@ -81,7 +81,7 @@ export default async function handler(req, res) {
       const host = hostOf(req), nonce = randomBytes(16).toString("hex");
       const issuedAt = new Date().toISOString(), expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
       await worker("/challenge", "POST", { address, nonce, expiresAt: Date.parse(expiresAt) });
-      return send(res, 200, { message: messageFor(address, host, nonce, issuedAt, expiresAt), nonce });
+      return send(res, 200, { message: messageFor(address, host, nonce, issuedAt, expiresAt), nonce, issuedAt, expiresAt });
     }
     if (req.method === "POST" && action === "verify") {
       const address = String(req.body?.address || "").toLowerCase();
