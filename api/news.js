@@ -18,7 +18,8 @@ const companies = {
   SPCX: { name: "SpaceX", cik: null }
 };
 const NEWS_HEADERS = { "User-Agent": "PPC Portfolio Intelligence/1.0", "Accept": "application/rss+xml, application/xml, text/xml" };
-const SEC_HEADERS = { "User-Agent": "PPC Portfolio Intelligence (github.com/leprechaunxyz/leprechaunxyz-portfolio)", "Accept": "application/json, text/html" };
+const SEC_USER_AGENT = String(process.env.SEC_USER_AGENT || "").trim();
+const SEC_HEADERS = { "User-Agent": SEC_USER_AGENT, "Accept": "application/json, text/html" };
 const NEWS_ANGLES = [
   { suffix: "stock", angle: "general coverage" },
   { suffix: "(lawsuit OR investigation OR recall OR breach OR delay OR regulatory OR downgrade OR impairment OR loss)", angle: "potential downside context" },
@@ -70,6 +71,9 @@ async function getFilingSections(cik, accession, document, form) {
 
 async function getCompanyFilings(symbol, company, cik) {
   if (!cik) return { filings: [], secFailure: false };
+  if (!SEC_USER_AGENT || !/\S+\s+[^\s@]+@[^\s@]+\.[^\s@]+/.test(SEC_USER_AGENT)) {
+    return { filings: [], secFailure: true, secError: "Configure SEC_USER_AGENT in Vercel as: PPC Portfolio Clarity contact@your-domain.com" };
+  }
   const url = "https://data.sec.gov/submissions/CIK" + cik + ".json";
   try {
     const raw = await fetchText(url, SEC_HEADERS, 9000);
