@@ -2327,5 +2327,23 @@ img,svg,video,canvas{max-width:100%}
  .cloud-sign-card{padding:27px 22px!important}
  .cloud-sign-card h2{font-size:24px!important}
 }
+
+/* Final toast placement: true viewport center on desktop and mobile */
+.toast{
+ position:fixed!important;top:50%!important;left:50%!important;
+ right:auto!important;bottom:auto!important;
+ width:min(460px,calc(100vw - 32px))!important;
+ margin:0!important;
+ transform:translate(-50%,calc(-50% + 10px))!important;
+}
+.toast.show{transform:translate(-50%,-50%)!important}
+@media(max-width:720px){
+ .toast{
+  top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+  width:min(460px,calc(100vw - 32px))!important;
+  transform:translate(-50%,calc(-50% + 10px))!important;
+ }
+ .toast.show{transform:translate(-50%,-50%)!important}
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><button type="button" class="popup-close" id="walletclose" aria-label="Close wallet dialog">×</button><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"><span data-toast-message></span><button type="button" class="toast-close" aria-label="Dismiss notification" data-toast-close>×</button></div>
 <script type="module" src="/src/main.js"></script></body></html>
