@@ -413,7 +413,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='globa
 window.addEventListener('scroll',()=>{document.querySelector('.topbar')?.classList.toggle('scrolled',window.scrollY>8)},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();document.getElementById('globalsearch')?.focus()}if(e.key==='Escape'){document.getElementById('sidebar')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('show')}});window.addEventListener('hashchange',render);;
 window.addEventListener('storage',e=>{if(e.key==='ppc-theme'&&['light','dark'].includes(e.newValue)){state.theme=e.newValue;applyPreferences()}if(e.key==='ppc-accent'&&/^#[0-9a-f]{6}$/i.test(e.newValue||'')){state.accent=e.newValue;applyPreferences()}});
 // Inline controls in the rendered shell call these handlers by name. ES modules do not expose declarations on window.
-Object.assign(window,{go,toggleMenu,hydrate,openWallet,runResearchSearch});
+Object.assign(window,{go,hydrate,openWallet,runResearchSearch});
 // One shared button component system. Every rendered control is normalized into the same base + semantic variant.
 function syncPPCButtons(root=document){
  const nodes=root.querySelectorAll('button, a.btn, a.ph-secondary');
