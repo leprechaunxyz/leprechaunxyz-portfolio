@@ -2380,5 +2380,46 @@ img,svg,video,canvas{max-width:100%}
 #root .sidebar .navitem:before{
  transition:none!important;
 }
+
+/* Dashboard sidebar: remove every hover/active scale and slide effect */
+.sidebar .navitem,
+.sidebar .navitem:hover,
+.sidebar .navitem:active,
+.sidebar .navitem:focus-visible,
+.sidebar .navitem .navicon,
+.sidebar .navitem:hover .navicon,
+.sidebar .navitem:active .navicon {
+  transform: none !important;
+  filter: none !important;
+}
+.sidebar .navitem {
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease !important;
+}
+.sidebar .navitem:before {
+  transition: none !important;
+}
+.sidebar .navitem:hover {
+  background-color: #1b2920 !important;
+  color: #f4f8f2 !important;
+}
+.sidebar .navitem.active {
+  background-color: #203629 !important;
+  color: #b9e77b !important;
+  box-shadow: inset 2px 0 #b9e77b !important;
+}
+.sidebar .navitem:hover .navicon,
+.sidebar .navitem.active .navicon {
+  color: #b9e77b !important;
+}
+/* Positive and negative market values must remain legible on dark surfaces */
+.value-change.is-positive,
+.metricvalue[data-value-state="positive"] {
+  color: #55e889 !important;
+}
+.value-change.is-negative,
+.metricvalue[data-value-state="negative"] {
+  color: #ff6875 !important;
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><button type="button" class="popup-close" id="walletclose" aria-label="Close wallet dialog">×</button><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="ppc-button ppc-button--primary btn lime" id="connectconfirm">Open wallet picker</button><a class="ppc-button ppc-button--secondary btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="ppc-button ppc-button--secondary btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="ppc-button ppc-button--secondary btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"><span data-toast-message></span><button type="button" class="toast-close" aria-label="Dismiss notification" data-toast-close>×</button></div>
 <script type="module" src="/src/main.js"></script></body></html>
