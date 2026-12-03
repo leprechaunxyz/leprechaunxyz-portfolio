@@ -25,6 +25,33 @@ const NEWS_ANGLES = [
   { suffix: "(lawsuit OR investigation OR recall OR breach OR delay OR regulatory OR downgrade OR impairment OR loss)", angle: "potential downside context" },
   { suffix: "(guidance OR contract OR launch OR approval OR growth OR expansion OR results)", angle: "potential upside or operating context" }
 ];
+
+function screenEvent(text, sourceKind = "news") {
+  const value = String(text || "");
+  const rules = [
+    { type: "Regulatory or legal", key: "regulatory_legal", patterns: [/\b(lawsuit|litigation|antitrust|antitrust|regulator|regulatory|probe|investigation|subpoena|settlement|fine|sanction|court|appeal|compliance|consent decree)\b/i], questions: ["What authority, court or counterparty is involved?", "Is this an allegation, investigation, ruling or final resolution?", "What is the stated financial or operating consequence?"], watch: ["Official regulator or court updates", "Company response and any appeal", "Final remedy, settlement or dismissal"] },
+    { type: "Cybersecurity or data incident", key: "cybersecurity", patterns: [/\b(cyber|ransomware|hack(?:ed|ing)?|data breach|security breach|data leak|unauthorized access|outage)\b/i], questions: ["What systems, customers or data are affected?", "Is the incident contained and independently confirmed?", "Are costs, legal exposure or service disruption disclosed?"], watch: ["Company incident updates", "Regulatory notifications or customer impact", "Service restoration and disclosed costs"] },
+    { type: "Financial results", key: "financial_results", patterns: [/\b(earnings|quarterly results|annual results|revenue|profit|loss|margin|cash flow|results of operations|financial results)\b/i], questions: ["Which reporting period and metric changed?", "How does the result compare with prior guidance and the same period last year?", "Are figures GAAP, non-GAAP, preliminary or audited?"], watch: ["Full earnings release and filing", "Guidance reconciliation", "Cash flow, margins and segment detail"] },
+    { type: "Guidance or outlook", key: "guidance_outlook", patterns: [/\b(guidance|forecast|outlook|raises? (?:its )?forecast|cuts? (?:its )?forecast|expects? .* revenue|revises? .* outlook)\b/i], questions: ["Was guidance raised, lowered, withdrawn or reaffirmed?", "Which period and assumptions does it cover?", "What changed versus the previous outlook?"], watch: ["Updated guidance in the original release", "Management explanation and assumptions", "Subsequent revisions or results"] },
+    { type: "Capital, debt or liquidity", key: "capital_liquidity", patterns: [/\b(debt|bond|credit facility|loan|liquidity|refinanc|default|covenant|offering|share sale|buyback|repurchase|dividend|bankruptcy|going concern|impairment|write[- ]?down)\b/i], questions: ["What amount, maturity or asset is involved?", "Does this change leverage, liquidity, dilution or covenants?", "Is the charge cash, non-cash, recurring or one-off?"], watch: ["Full terms and maturity schedule", "Cash and covenant disclosures", "Subsequent financing or impairment updates"] },
+    { type: "Leadership or governance", key: "leadership_governance", patterns: [/\b(ceo|chief executive|cfo|chief financial officer|chairman|chairwoman|director|board|resign(?:s|ed|ation)?|appointed|succession|executive departure)\b/i], questions: ["Which role changed and when does it take effect?", "Was a reason disclosed?", "Is an interim or permanent successor named?"], watch: ["Official appointment or departure filing", "Succession plan", "Related governance or compensation disclosures"] },
+    { type: "Product or operations", key: "product_operations", patterns: [/\b(product|launch|recall|production|factory|manufactur|shipment|supply chain|capacity|service|customer|contract|orders?|delivery|approval|clinical trial)\b/i], questions: ["Is the development announced, shipped, approved or only planned?", "Which products, geographies or customers are affected?", "Is there a quantified revenue, cost or timing impact?"], watch: ["Operational milestones", "Regulatory or customer confirmation", "Delivery, production or adoption data"] },
+    { type: "Corporate transaction", key: "corporate_transaction", patterns: [/\b(acquisition|acquires|merger|merges|takeover|divest|spin[- ]?off|joint venture|strategic investment|asset sale)\b/i], questions: ["Is the transaction proposed, signed, approved or completed?", "What are the consideration, conditions and closing timeline?", "What approvals or financing remain outstanding?"], watch: ["Definitive agreement and conditions", "Regulatory/shareholder approvals", "Closing or termination announcement"] }
+  ];
+  const matches = rules.filter(rule => rule.patterns.some(pattern => pattern.test(value)));
+  const chosen = matches[0] || { type: "General company development", key: "general", questions: ["What exactly changed, and what is confirmed by the original source?", "Does the development affect operations, financials or strategy?", "What follow-up disclosure would establish its significance?"], watch: ["Original company announcement or filing", "Follow-up disclosures", "Independent reporting"] };
+  const reviewPriority = ["Regulatory or legal", "Cybersecurity or data incident", "Capital, debt or liquidity"].includes(chosen.type) ? "Elevated review focus" : "Standard review";
+  return {
+    eventType: chosen.type, eventKey: chosen.key, matchedRules: matches.map(rule => rule.key),
+    reviewPriority, priorityBasis: "Deterministic headline/filing-text screening; not a risk rating or prediction",
+    sourceClass: sourceKind === "filing" ? "Primary regulatory record" : "Secondary discovery lead",
+    reviewQuestions: chosen.questions, watchFor: chosen.watch,
+    direction: "not_assessed", materiality: "not_assessed",
+    holdingImpact: "not_assessed", corroboration: "not_assessed",
+    limitations: "Automated classification is a triage aid. Read the linked source; event direction, materiality and portfolio impact have not been determined."
+  };
+}
+
 const now = () => new Date().toISOString();
 const parsedDate = value => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toISOString() : null;
 
@@ -50,7 +77,7 @@ async function searchNews(company, symbol, angle) {
     items.push({
       symbol, company, title, description, url: link,
       publishedAt: parsedDate(published), source: source || "Google News discovery",
-      kind: "news", searchAngle: angle.angle, evidenceRole: "unassessed",
+      kind: "news", searchAngle: angle.angle, evidenceRole: "unassessed", assessment: screenEvent(title + " " + description, "news"),
       verification: "Discovery lead only. The source page must be reviewed before treating the headline as evidence."
     });
     if (items.length >= 4) break;
@@ -91,7 +118,7 @@ async function getCompanyFilings(symbol, company, cik) {
         symbol, company, title: company + " — " + form + " filing",
         form, filedAt: recent.filingDate?.[i] || null, url: filingUrl,
         accession, source: "U.S. SEC EDGAR", kind: "filing",
-        verification: "Primary regulatory filing", sections: []
+        verification: "Primary regulatory filing", assessment: screenEvent(form + " " + company, "filing"), sections: []
       };
       if (form === "8-K" && filings.filter(item => item.form === "8-K").length < 2) {
         filing.sections = await getFilingSections(cik, accession, document, form);
@@ -131,7 +158,7 @@ export default async function handler(req, res) {
           source: source || "Google News discovery", kind: "news",
           searchQuery: query, exactMatch: true,
           matchLocation: containsExactPhrase(title, query) ? "headline" : "description",
-          verification: "Exact phrase found in the returned headline or source description. This is a discovery lead, not verification of the underlying claim."
+          verification: "Exact phrase found in the returned headline or source description. This is a discovery lead, not verification of the underlying claim.", assessment: screenEvent(title + " " + description, "news")
         });
         if (items.length >= 12) break;
       }
