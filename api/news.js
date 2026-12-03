@@ -23,7 +23,7 @@ const SEC_HEADERS = { "User-Agent": SEC_USER_AGENT, "Accept": "application/json,
 const NEWS_ANGLES = [
   { suffix: "stock", angle: "general coverage" },
   { suffix: "(lawsuit OR investigation OR recall OR breach OR delay OR regulatory OR downgrade OR impairment OR loss)", angle: "potential downside context" },
-  { suffix: "(guidance OR contract OR launch OR approval OR growth OR expansion OR results)", angle: "potential upside or operating context" }
+  { suffix: "(guidance OR contract OR launch OR approval OR growth OR expansion OR results)", angle: "potential upside or operating context" },\n  { suffix: "(response OR denies OR denial OR correction OR dismissed OR settlement OR revised OR rebuttal)", angle: "response or counter-evidence search" }
 ];
 
 function screenEvent(text, sourceKind = "news") {
@@ -77,7 +77,7 @@ async function searchNews(company, symbol, angle) {
     items.push({
       symbol, company, title, description, url: link,
       publishedAt: parsedDate(published), source: source || "Google News discovery",
-      kind: "news", searchAngle: angle.angle, evidenceRole: "unassessed", assessment: screenEvent(title + " " + description, "news"),
+      kind: "news", searchAngle: angle.angle, searchAngles: [angle.angle], evidenceRole: "unassessed", assessment: screenEvent(title + " " + description, "news"),
       verification: "Discovery lead only. The source page must be reviewed before treating the headline as evidence."
     });
     if (items.length >= 4) break;
@@ -203,7 +203,7 @@ export default async function handler(req, res) {
         diagnostics.newsCandidates += result.value.candidates;
         items.push(...result.value.items);
       }
-      const uniqueItems = [...new Map(items.map(item => [item.url, item])).values()];
+      const uniqueMap = new Map();\n      for (const item of items) {\n        const prior = uniqueMap.get(item.url);\n        if (!prior) uniqueMap.set(item.url, item);\n        else prior.searchAngles = [...new Set([...(prior.searchAngles || [prior.searchAngle]), item.searchAngle].filter(Boolean))];\n      }\n      const uniqueItems = [...uniqueMap.values()];
       diagnostics.newsAccepted += uniqueItems.length;
       diagnostics.secRequests += company.cik ? 1 : 0;
       if (filingResult.secFailure) { diagnostics.secFailures++; diagnostics.secErrors.push({ symbol, error: filingResult.secError }); }
