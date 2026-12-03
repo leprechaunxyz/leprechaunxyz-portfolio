@@ -46,10 +46,21 @@ function screenEvent(text, sourceKind = "news") {
     eventType: chosen.type, eventKey: chosen.key, matchedRules: matches.map(rule => rule.key),
     reviewPriority, priorityBasis: "Deterministic headline/filing-text screening; not a risk rating or prediction",
     sourceClass: sourceKind === "filing" ? "Primary regulatory record" : "Secondary discovery lead",
+    exposurePathway: ({
+      regulatory_legal: "Regulatory access, legal costs, remedies or operating constraints",
+      cybersecurity: "Service continuity, incident response costs, customer trust or regulatory exposure",
+      financial_results: "Revenue, margins, cash generation and reported financial condition",
+      guidance_outlook: "Management expectations, operating assumptions and forward outlook",
+      capital_liquidity: "Funding access, leverage, refinancing, dilution or balance-sheet flexibility",
+      leadership_governance: "Management continuity, execution oversight and governance",
+      product_operations: "Product adoption, delivery, capacity, supply chain and operating costs",
+      corporate_transaction: "Transaction terms, financing, approvals, integration and closing conditions",
+      general: "Issuer strategy, operations and financial disclosures"
+    })[chosen.key],
     reviewQuestions: chosen.questions, watchFor: chosen.watch,
     direction: "not_assessed", materiality: "not_assessed",
     holdingImpact: "not_assessed", corroboration: "not_assessed",
-    limitations: "Automated classification is a triage aid. Read the linked source; event direction, materiality and portfolio impact have not been determined."
+    limitations: "This is an issuer-level pathway for reviewing a company held through a supported token. It does not establish causation, materiality, share ownership rights, event direction or price impact."
   };
 }
 
