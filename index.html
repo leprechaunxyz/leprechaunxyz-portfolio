@@ -1171,6 +1171,63 @@ html[data-theme="light"] .ppc-home .ph-final small{color:#d1ddfa}
 html[data-theme="light"] .ppc-home .ph-footer{border-color:#d8dee8;color:#6b788a}
 html[data-theme="light"] .ppc-home .ph-footer .theme-toggle{background:#fff;color:#34445b;border-color:#d5deea}
 
+
+/* Readability correction: accessible contrast for the light marketing theme */
+html[data-theme="light"] .ppc-home .ph-lede,
+html[data-theme="light"] .ppc-home .ph-section-intro p,
+html[data-theme="light"] .ppc-home .ph-process-heading p,
+html[data-theme="light"] .ppc-home .ph-method-copy p,
+html[data-theme="light"] .ppc-home .ph-feature-copy p,
+html[data-theme="light"] .ppc-home .ph-steps p,
+html[data-theme="light"] .ppc-home .ph-method-list p {
+  color:#344256 !important;
+}
+html[data-theme="light"] .ppc-home .ph-assurance,
+html[data-theme="light"] .ppc-home .ph-demo-caption,
+html[data-theme="light"] .ppc-home .ph-live,
+html[data-theme="light"] .ppc-home .ph-footer,
+html[data-theme="light"] .ppc-home .ph-proof span,
+html[data-theme="light"] .ppc-home .ph-demo-top small,
+html[data-theme="light"] .ppc-home .ph-demo-stat small,
+html[data-theme="light"] .ppc-home .ph-demo-stat span,
+html[data-theme="light"] .ppc-home .ph-card-title span,
+html[data-theme="light"] .ppc-home .ph-signal small,
+html[data-theme="light"] .ppc-home .ph-signal em,
+html[data-theme="light"] .ppc-home .ph-chart-axis {
+  color:#526174 !important;
+}
+html[data-theme="light"] .ppc-home .ph-links a,
+html[data-theme="light"] .ppc-home .ph-base-label,
+html[data-theme="light"] .ppc-home .ph-brand small,
+html[data-theme="light"] .ppc-home .ph-feature-top,
+html[data-theme="light"] .ppc-home .ph-feature-index,
+html[data-theme="light"] .ppc-home .ph-feature-bottom {
+  color:#475569 !important;
+}
+html[data-theme="light"] .ppc-home .ph-proof b,
+html[data-theme="light"] .ppc-home .ph-feature h3,
+html[data-theme="light"] .ppc-home .ph-steps h3,
+html[data-theme="light"] .ppc-home .ph-method-list b,
+html[data-theme="light"] .ppc-home .ph-demo-top b,
+html[data-theme="light"] .ppc-home .ph-demo-stat strong,
+html[data-theme="light"] .ppc-home .ph-card-title,
+html[data-theme="light"] .ppc-home .ph-signal b {
+  color:#17243a !important;
+}
+html[data-theme="light"] .ppc-home .ph-lede {font-size:18px;line-height:1.8}
+html[data-theme="light"] .ppc-home .ph-section-intro p,
+html[data-theme="light"] .ppc-home .ph-process-heading p,
+html[data-theme="light"] .ppc-home .ph-method-copy p {font-size:16px;line-height:1.8}
+html[data-theme="light"] .ppc-home .ph-feature-copy p,
+html[data-theme="light"] .ppc-home .ph-steps p {font-size:15px;line-height:1.8}
+html[data-theme="light"] .ppc-home .ph-method-list p {font-size:14px;line-height:1.75}
+html[data-theme="light"] .ppc-home .ph-proof span {font-size:13px}
+html[data-theme="light"] .ppc-home .ph-demo-top small,
+html[data-theme="light"] .ppc-home .ph-demo-stat small,
+html[data-theme="light"] .ppc-home .ph-demo-stat span,
+html[data-theme="light"] .ppc-home .ph-signal small,
+html[data-theme="light"] .ppc-home .ph-signal em {font-size:11px}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
 
