@@ -2026,6 +2026,26 @@ html[data-theme="dark"]{
 
 
 
+
+/* Unified icon language: consistent optical weight, alignment and restrained surfaces. */
+.icon-svg{display:block;flex:0 0 auto;overflow:visible}
+.navicon{width:22px;height:22px;display:grid;place-items:center;flex:0 0 22px;color:currentColor;opacity:.92}
+.navicon .icon-svg{width:18px;height:18px}
+.navitem.active .navicon{color:var(--lime)}
+.feedmark{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--lime) 12%,var(--surface));color:var(--lime)}
+.feedmark .icon-svg{width:16px;height:16px}
+.icon-action{border-radius:7px;display:inline-grid;place-items:center}
+.icon-action .icon-svg{width:16px;height:16px}
+.ph-step-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.ph-step-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ph-lime) 38%,transparent);border-radius:12px;background:color-mix(in srgb,var(--ph-lime) 9%,transparent);color:var(--ph-lime)}
+.ph-step-icon .icon-svg{width:20px;height:20px}
+.ph-step-number{font-size:10px!important;letter-spacing:.16em!important;color:var(--ph-muted)!important}
+.ph-steps article{padding-top:0!important;border-top:0!important}
+.ph-steps article:before{content:"";display:block;height:1px;background:var(--ph-border);margin-bottom:18px}
+.ph-steps article h3{margin-top:0}
+html[data-theme="light"] .ph-step-icon{background:#eff5e7;border-color:#d8e5c8;color:#547a35}
+html[data-theme="light"] .ph-step-number{color:#687568!important}
+@media(max-width:760px){.ph-step-heading{margin-bottom:17px}}
 /* Editorial headline accent: remove stale blue theme overrides. */
 .ppc-home .ph-copy h1 em,
 .ppc-home .ph-section-intro h2 em,
