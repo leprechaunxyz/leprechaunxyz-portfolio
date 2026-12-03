@@ -246,26 +246,101 @@ function renderInvestigation(data){
  }).join('');
  host.innerHTML='<div class="panelhead"><span class="sectiontitle">Your company update briefing</span><span class="badge">SOURCES INCLUDED · NOT A BUY OR SELL SIGNAL</span></div>'+rows+'<div class="sectionmeta" style="padding-top:12px;border-top:1px solid var(--line)">Briefing updated '+esc(stamp(data?.fetchedAt))+' · Company filings are official records. News stories are leads that still need checking. Possible outcomes are not predictions or price targets.</div>';
 }
-async function hydrate(){const route=state.route;try{
- if(route==='watchlist'){if(!state.assets.length)try{await loadWatchRegistry()}catch(e){}return}
- if(route==='feedback'){return}
- if(route==='markets'){const reg=await getJSON('/api/assets');state.assets=reg.tokens||[];await loadMarket(state.assets.slice(0,30).map(x=>x.address));const tbody=document.querySelector('.tablepanel tbody');if(tbody){tbody.innerHTML=state.assets.slice(0,30).map(t=>{const m=state.markets.find(x=>x.address?.toLowerCase()===t.address.toLowerCase());return '<tr><td>'+t.name+'</td><td><b>'+t.symbol+'</b></td><td>'+(m?.priceUsd?money(m.priceUsd):'—')+'</td><td>'+(m?.priceChange24h!=null?changeHTML(m.priceChange24h):'—')+'</td><td>'+(m?.liquidityUsd?money(m.liquidityUsd):'—')+'</td><td>'+(m?.volume24h?money(m.volume24h):'—')+'</td><td>'+stamp(reg.fetchedAt)+'</td></tr>'}).join('')}setMetrics([[state.assets.length,'Coinbase registry · Base Mainnet'],[state.markets.length,'Tokens with observed DEX pools'],[compact(state.markets.reduce((a,x)=>a+(x.liquidityUsd||0),0)),'Observed pool liquidity'],[stamp(reg.fetchedAt),'Registry refresh time']]);return}
- if(state.account&&(route==='overview'||route==='portfolio'||route==='signals'||route==='research'||route==='investigations')){const data=await loadPortfolio();await loadMarket(state.holdings.map(x=>x.address));const priced=state.holdings.map(h=>{const m=state.markets.find(x=>x.address?.toLowerCase()===h.address.toLowerCase());return {...h,market:m}});const value=priced.reduce((a,h)=>a+(h.market?.priceUsd?h.shares*h.market.priceUsd:(!h.navStale&&h.navPrice?h.shares*h.navPrice:0)),0);const unpriced=priced.filter(h=>!h.market?.priceUsd&&(h.navStale||!h.navPrice)).length;const symbols=[...new Set(state.holdings.map(x=>x.symbol))];const research=await loadResearch(symbols);if(route==='investigations')renderInvestigation(research);
- if(route==='overview'){
-  const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
-  const weighted=priced.reduce((a,h)=>a+(h.market?.priceChange24h!=null&&value>0?(h.shares*(h.market.priceUsd||0)/value)*h.market.priceChange24h:0),0);
-  setMetrics([[value>0?money(value):verifiedEmpty?money(0):'—',value>0?'DEX spot / fresh NAV reference':verifiedEmpty?'No supported stock holdings detected':'No fresh valuation available'],[value>0&&priced.some(h=>h.market?.priceChange24h!=null)?(weighted>0?'+':'')+weighted.toFixed(2)+'%':'—','Weighted DEX 24h change',value>0&&priced.some(h=>h.market?.priceChange24h!=null)?(weighted>0?'positive':weighted<0?'negative':'neutral'):null],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[String((research?.items?.length||0)+(research?.filings?.length||0)),'Recent research items · not trade signals']]);
- }else if(route==='portfolio'){
-  const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
-  const largest=priced.slice().sort((a,b)=>(b.shares*(b.market?.priceUsd||b.navPrice||0))-(a.shares*(a.market?.priceUsd||a.navPrice||0)))[0];
-  setMetrics([[value>0?money(value):verifiedEmpty?money(0):'—',value>0?'DEX spot / fresh NAV reference':verifiedEmpty?'No supported stock holdings detected':'No fresh valuation available'],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[largest?.symbol||(verifiedEmpty?'None':'—'),'Largest holding by estimated value'],[String(unpriced),'Holdings without current reference price']]);
+function showServiceNotice(id,title,detail){
+ const content=document.querySelector('.content');if(!content)return;
+ document.getElementById(id)?.remove();
+ const notice=document.createElement('div');notice.id=id;notice.className='data-service-warning';
+ notice.style.cssText='margin:-8px 0 18px;padding:12px 14px;border:1px solid #765b31;background:#211d16;color:#e6d3ad;font-size:11px;line-height:1.65';
+ notice.innerHTML='<b style="color:#f0c778">'+esc(title)+'</b><div style="margin-top:3px;color:#c8b995">'+esc(detail)+'</div>';
+ const head=content.querySelector('.pagehead');if(head)head.insertAdjacentElement('afterend',notice);else content.insertAdjacentElement('afterbegin',notice);
+}
+async function hydrate(){
+ const route=state.route;
+ document.querySelectorAll('.data-service-warning').forEach(node=>node.remove());
+ try{
+  if(route==='watchlist'){if(!state.assets.length)try{await loadWatchRegistry()}catch(e){showServiceNotice('watchlist-service-warning','Watchlist data unavailable',e.message)}return}
+  if(route==='feedback')return;
+
+  if(route==='markets'){
+   const reg=await getJSON('/api/assets');state.assets=reg.tokens||[];
+   let marketError=null;
+   try{await loadMarket(state.assets.slice(0,30).map(x=>x.address))}
+   catch(e){marketError=e;console.error('PPC market feed failed',e)}
+   const tbody=document.querySelector('.tablepanel tbody');
+   if(tbody)tbody.innerHTML=state.assets.slice(0,30).map(t=>{
+    const m=state.markets.find(x=>x.address?.toLowerCase()===t.address.toLowerCase());
+    return '<tr><td>'+esc(t.name)+'</td><td><b>'+esc(t.symbol)+'</b></td><td>'+(m?.priceUsd?money(m.priceUsd):'—')+'</td><td>'+(m?.priceChange24h!=null?changeHTML(m.priceChange24h):'—')+'</td><td>'+(m?.liquidityUsd?money(m.liquidityUsd):'—')+'</td><td>'+(m?.volume24h?money(m.volume24h):'—')+'</td><td>'+stamp(reg.fetchedAt)+'</td></tr>'
+   }).join('');
+   setMetrics([[state.assets.length,'Coinbase registry · Base Mainnet'],[state.markets.length,'Tokens with observed DEX pools'],[compact(state.markets.reduce((a,x)=>a+(x.liquidityUsd||0),0)),'Observed pool liquidity'],[stamp(reg.fetchedAt),'Registry refresh time']]);
+   if(marketError)showServiceNotice('market-service-warning','Market observations unavailable','Verified token registry data is still available. DEX pricing and liquidity could not be refreshed: '+marketError.message);
+   return;
+  }
+
+  if(state.account&&(route==='overview'||route==='portfolio'||route==='signals'||route==='research'||route==='investigations')){
+   let portfolioError=null;
+   try{await loadPortfolio()}catch(e){portfolioError=e;console.error('PPC portfolio scan failed',e)}
+   if(portfolioError&&!state.portfolioLoaded){
+    showServiceNotice('portfolio-service-warning','Wallet scan unavailable','PPC could not verify token balances. No zero-holdings conclusion has been made. Try refreshing shortly. '+portfolioError.message);
+    return;
+   }
+   let marketError=null;
+   try{await loadMarket(state.holdings.map(x=>x.address))}
+   catch(e){marketError=e;console.error('PPC market feed failed',e)}
+   const priced=state.holdings.map(h=>{
+    const m=state.markets.find(x=>x.address?.toLowerCase()===h.address.toLowerCase());
+    return {...h,market:m};
+   });
+   const value=priced.reduce((a,h)=>a+(h.market?.priceUsd?h.shares*h.market.priceUsd:(!h.navStale&&h.navPrice?h.shares*h.navPrice:0)),0);
+   const unpriced=priced.filter(h=>!h.market?.priceUsd&&(h.navStale||!h.navPrice)).length;
+   const symbols=[...new Set(state.holdings.map(x=>x.symbol))];
+   let research=null,researchError=null;
+   try{research=await loadResearch(symbols)}
+   catch(e){researchError=e;console.error('PPC company research failed',e);research={items:[],filings:[],fetchedAt:null}}
+   if(route==='investigations')renderInvestigation(research);
+   if(route==='overview'){
+    const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
+    const weighted=priced.reduce((a,h)=>a+(h.market?.priceChange24h!=null&&value>0?(h.shares*(h.market.priceUsd||0)/value)*h.market.priceChange24h:0),0);
+    setMetrics([[value>0?money(value):verifiedEmpty?money(0):'—',value>0?'DEX spot / fresh NAV reference':verifiedEmpty?'No supported stock holdings detected':'No fresh valuation available'],[value>0&&priced.some(h=>h.market?.priceChange24h!=null)?(weighted>0?'+':'')+weighted.toFixed(2)+'%':'—','Weighted DEX 24h change',value>0&&priced.some(h=>h.market?.priceChange24h!=null)?(weighted>0?'positive':weighted<0?'negative':'neutral'):null],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[String((research?.items?.length||0)+(research?.filings?.length||0)),'Recent research items · not trade signals']]);
+   }else if(route==='portfolio'){
+    const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
+    const largest=priced.slice().sort((a,b)=>(b.shares*(b.market?.priceUsd||b.navPrice||0))-(a.shares*(a.market?.priceUsd||a.navPrice||0)))[0];
+    setMetrics([[value>0?money(value):verifiedEmpty?money(0):'—',value>0?'DEX spot / fresh NAV reference':verifiedEmpty?'No supported stock holdings detected':'No fresh valuation available'],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[largest?.symbol||(verifiedEmpty?'None':'—'),'Largest holding by estimated value'],[String(unpriced),'Holdings without current reference price']]);
+   }
+   const table=document.querySelector('.tablepanel tbody');if(table)table.innerHTML=holdingsTable(priced,route);
+   if(route==='portfolio')renderPortfolioBreakdown(priced);
+   if(route==='overview'){
+    const panel=document.querySelector('.overviewgrid section.panel:nth-child(2)');
+    if(panel){const box=panel.querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items?.slice(0,3)||[],research?.filings?.slice(0,3)||[])}
+   }
+   if(route==='signals'||route==='research'){
+    const panels=document.querySelectorAll('.content .twocol .panel');
+    if(route==='signals'){const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(research?.items||[],research?.filings||[]);applySignalFilters()}
+    else if(panels.length){const box=panels[0].querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items||[],research?.filings||[]);const box2=panels[1].querySelector('.emptybox');if(box2)box2.outerHTML=feedHTML(research?.filings||[],[])}
+   }
+   if(marketError)showServiceNotice('market-service-warning','Market observations unavailable','Your verified holdings remain visible. DEX pricing and liquidity could not be refreshed: '+marketError.message);
+   if(researchError)showServiceNotice('research-service-warning','Company research temporarily unavailable','Wallet balances and market observations remain available. News and SEC filing feeds could not be refreshed: '+researchError.message);
+   if(portfolioError)showServiceNotice('portfolio-service-warning','Showing last verified wallet scan','The latest refresh failed, so the holdings below may be stale. '+portfolioError.message);
+   return;
+  }
+
+  if(route==='investigations'&&!state.account){
+   const host=document.getElementById('investigation-reports');
+   if(host)host.innerHTML='<div class="panelhead"><span class="sectiontitle">Your company update briefing</span><span class="badge">WALLET REQUIRED</span></div><div class="emptybox"><b>Connect a wallet on Base Mainnet to begin</b>PPC needs a read-only view of supported stock-token balances to map company developments to your actual exposure.<div style="margin-top:12px"><button class="ppc-button ppc-button--primary btn lime" onclick="openWallet()">Connect wallet</button></div></div>';
+  }else if(route==='research'||route==='signals'){
+   let data;
+   try{data=await loadResearch(['AAPLc','MSFTc','NVDAc','GOOGLc','AMZNc'])}
+   catch(e){showServiceNotice('research-service-warning','Company research temporarily unavailable','The workspace remains usable, but news and SEC filing feeds could not be refreshed: '+e.message);data={items:[],filings:[]}}
+   if(route==='research'){
+    const panels=document.querySelectorAll('.content .twocol .panel');
+    if(panels[0]){const b=panels[0].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(data.items,data.filings)}
+    if(panels[1]){const b=panels[1].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(data.filings,[])}
+   }else{const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(data.items,data.filings);applySignalFilters()}
+  }
+ }catch(e){
+  const detail=describeError(e);console.error('PPC workspace request failed',e);
+  showServiceNotice('workspace-service-warning','Some workspace data could not be loaded',detail);
  }
- const table=document.querySelector('.tablepanel tbody');if(table)table.innerHTML=holdingsTable(priced,route);if(route==='portfolio')renderPortfolioBreakdown(priced);
- 
- if(route==='overview'){const panel=document.querySelector('.overviewgrid section.panel:nth-child(2)');if(panel){const box=panel.querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items?.slice(0,3)||[],research?.filings?.slice(0,3)||[])}}
- if(route==='signals'||route==='research'){const panels=document.querySelectorAll('.content .twocol .panel');if(route==='signals'){const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(research?.items||[],research?.filings||[]);applySignalFilters()}else if(route==='research'&&panels.length){const box=panels[0].querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items||[],research?.filings||[]);const box2=panels[1].querySelector('.emptybox');if(box2)box2.outerHTML=feedHTML(research?.filings||[],[])}}
- }else if(route==='investigations'&&!state.account){const host=document.getElementById('investigation-reports');if(host)host.innerHTML='<div class="panelhead"><span class="sectiontitle">Your company update briefing</span><span class="badge">WALLET REQUIRED</span></div><div class="emptybox"><b>Connect a wallet on Base Mainnet to begin</b>PPC needs a read-only view of supported stock-token balances to map company developments to your actual exposure.<div style="margin-top:12px"><button class="ppc-button ppc-button--primary btn lime" onclick="openWallet()">Connect wallet</button></div></div>';}else if(route==='research'||route==='signals'){const d=await loadResearch(['AAPLc','MSFTc','NVDAc','GOOGLc','AMZNc']);if(route==='research'){const panels=document.querySelectorAll('.content .twocol .panel');if(panels[0]){const b=panels[0].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.items,d.filings)}if(panels[1]){const b=panels[1].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(d.filings,[])}}else{const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(d.items,d.filings);applySignalFilters()}}
- }catch(e){const detail=describeError(e);console.error('PPC live data request failed',e);toast('Live data issue: '+detail)}}
+}
 
 let walletOpening=false;
 function walletLoading(show){
