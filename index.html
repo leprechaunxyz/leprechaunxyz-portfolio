@@ -1276,5 +1276,54 @@ html[data-theme="light"] .ppc-home .ph-final p{color:#596c84}html[data-theme="li
 html[data-theme="light"] .ppc-home .ph-footer{border-color:#dce5ef;color:#6b7c91}html[data-theme="light"] .ppc-home .ph-footer .theme-toggle{background:#fff;color:#2b405d;border-color:#cbd8e8}html[data-theme="light"] .ppc-home .ph-footer .theme-toggle:hover{background:#edf3fb;border-color:#91acd4}
 @media(max-width:720px){.ph-footer-tools{width:100%;justify-content:center}.ppc-home .ph-footer-tools .theme-toggle{width:min(100%,300px)}}
 
+
+/* Unified rounded geometry — consistent across marketing, workspace and dialogs */
+:root{
+ --radius-control:10px;
+ --radius-card:14px;
+ --radius-panel:16px;
+ --radius-modal:22px;
+}
+.panel,.metric,.emptybox,.chartempty,.allocation-ring,.allocation-legend,
+.watch-row,.watch-result,.feedback-entry,.signal-filters,
+.searchhero,.search,.range button,.badge,.network-badge,.networktag,
+.btn,.walletbtn,.theme-toggle,.navitem,.key,.icon-action,
+input,select,textarea,.search input{
+ border-radius:var(--radius-control);
+}
+.panel,.tablepanel{border-radius:var(--radius-panel);overflow:hidden}
+.metricgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:transparent;border:0}
+.metric{border:1px solid var(--line);border-radius:var(--radius-card);padding:18px 19px}
+.emptybox{border-style:dashed;border-radius:12px}
+.tablepanel{border:1px solid var(--line)}
+.tablewrap{border-radius:0 0 var(--radius-panel) var(--radius-panel)}
+.panelhead,.tablehead{border-radius:inherit}
+.btn,.walletbtn,.theme-toggle{border-radius:10px}
+.badge,.network-badge{border-radius:999px;padding:5px 9px}
+.navitem{border-radius:9px}
+.search,.searchhero{border-radius:11px}
+input,select,textarea{border:1px solid var(--line2);border-radius:10px}
+.modal{backdrop-filter:blur(7px)}
+.dialog,.wallet-loading-card{border-radius:var(--radius-modal);overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.28)}
+.toast{border-radius:12px;box-shadow:0 12px 38px rgba(0,0,0,.2)}
+/* Keep tables crisp while softening their container edges */
+.tablepanel table{border-collapse:separate;border-spacing:0}
+.tablepanel thead th:first-child{border-top-left-radius:0}
+.tablepanel thead th:last-child{border-top-right-radius:0}
+/* Carry the same geometry through the editorial landing preview */
+.ppc-home .ph-visual,.ppc-home .ph-demo-stat,.ppc-home .ph-chartbox,
+.ppc-home .ph-signalbox,.ppc-home .ph-feature,.ppc-home .ph-final,
+.ppc-home .ph-visual-exposure,.ppc-home .ph-intel-visual,
+.ppc-home .ph-risk-visual,.ppc-home .ph-decision-visual{
+ border-radius:16px;
+}
+.ppc-home .ph-windowbar{border-radius:12px}
+.ppc-home .ph-feature{border:1px solid var(--ph-border);padding:26px}
+.ppc-home .ph-final{border-radius:22px}
+@media(max-width:720px){
+ .metricgrid{grid-template-columns:1fr 1fr}
+ .ppc-home .ph-feature{padding:22px}
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
