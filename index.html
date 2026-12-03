@@ -1753,5 +1753,153 @@ html[data-theme="dark"] #root .app .walletbtn{background:#b9e77b!important;borde
  #root .metricgrid{grid-template-columns:1fr 1fr}
 }
 
+
+/* Spacing + radius correction: landing cards and dashboard must have real interior breathing room */
+.ppc-home{padding-inline:clamp(24px,6.2vw,104px)!important}
+.ppc-home .ph-nav{min-height:88px;height:auto;padding:16px 0!important}
+.ppc-home .ph-mark{border-radius:11px!important}
+.ppc-home .ph-hero{padding:104px 0 92px!important;gap:clamp(38px,5.5vw,88px)!important}
+.ppc-home .ph-copy{padding:8px 0!important}
+.ppc-home .ph-copy h1{margin:28px 0 26px!important}
+.ppc-home .ph-lede{max-width:54ch!important;line-height:1.85!important}
+.ppc-home .ph-actions{gap:16px!important;margin-top:30px!important}
+.ppc-home .ph-primary,.ppc-home .ph-launch{min-height:48px!important;padding:14px 22px!important;border-radius:13px!important}
+.ppc-home .ph-secondary{padding:12px 4px!important}
+.ppc-home .ph-visual{
+ padding:26px!important;border-radius:25px!important;overflow:hidden;
+ box-shadow:0 28px 70px rgba(0,0,0,.13)!important;
+}
+.ppc-home .ph-windowbar{padding:0 0 18px!important;margin-bottom:3px}
+.ppc-home .ph-demo-body{grid-template-columns:36px minmax(0,1fr)!important;gap:17px!important;padding-top:18px!important}
+.ppc-home .ph-demo-main{padding:2px 3px 4px!important}
+.ppc-home .ph-demo-top{padding:5px 2px 9px!important}
+.ppc-home .ph-demo-tabs{margin:15px 0 13px!important;gap:8px!important}
+.ppc-home .ph-demo-tabs button{padding:10px 13px!important;border-radius:10px 10px 0 0!important}
+.ppc-home .ph-demo-stats{gap:10px!important}
+.ppc-home .ph-demo-stat{padding:15px 14px!important;min-height:88px!important;border-radius:14px!important}
+.ppc-home .ph-demo-lower{gap:12px!important;margin-top:12px!important}
+.ppc-home .ph-chartbox,.ppc-home .ph-signalbox{padding:16px!important;border-radius:15px!important}
+.ppc-home .ph-signal{padding:13px 0!important}
+.ppc-home .ph-demo-caption{padding:12px 8px 0!important}
+.ppc-home .ph-proof{padding:28px 0!important;gap:20px!important}
+.ppc-home .ph-proof>div{padding:8px 20px!important}
+.ppc-home .ph-proof>div:first-child{padding-left:0!important}
+.ppc-home .ph-section{padding:132px 0 124px!important}
+.ppc-home .ph-section-intro{column-gap:clamp(28px,5vw,72px)!important;margin-bottom:48px!important}
+.ppc-home .ph-section-intro p{font-size:15px!important;line-height:1.85!important;max-width:48ch!important}
+.ppc-home .ph-feature-grid{gap:20px!important}
+.ppc-home .ph-feature{
+ min-height:0!important;padding:30px 32px!important;border-radius:25px!important;
+ display:flex!important;flex-direction:column!important;gap:20px!important;
+ box-shadow:0 12px 35px rgba(0,0,0,.045)!important;
+}
+.ppc-home .ph-feature-top{padding-bottom:2px!important}
+.ppc-home .ph-feature-copy{padding:3px 0 2px!important}
+.ppc-home .ph-feature-copy h3{margin:0 0 13px!important;font-size:clamp(27px,2.5vw,35px)!important;line-height:1.08!important}
+.ppc-home .ph-feature-copy p{font-size:15px!important;line-height:1.8!important;max-width:46ch!important}
+.ppc-home .ph-visual-exposure,
+.ppc-home .ph-intel-visual,
+.ppc-home .ph-risk-visual,
+.ppc-home .ph-decision-visual{
+ min-height:228px!important;padding:20px!important;margin:0!important;
+ border-radius:19px!important;gap:13px!important;
+}
+.ppc-home .ph-visual-exposure{padding:22px!important;gap:12px!important}
+.ppc-home .ph-node{padding:12px 14px!important;border-radius:12px!important}
+.ppc-home .ph-map-center{width:96px!important;height:96px!important;border-radius:50%!important}
+.ppc-home .ph-intel-track{padding:14px 15px!important;border-radius:13px!important}
+.ppc-home .ph-risk-gauge{gap:17px!important}
+.ppc-home .ph-risk-bars{gap:14px!important}
+.ppc-home .ph-scenario-row{padding:13px 14px!important;border-radius:13px!important}
+.ppc-home .ph-feature-bottom{padding-top:17px!important;margin-top:auto!important;min-height:38px}
+.ppc-home .ph-process{padding:88px 0 94px!important;gap:clamp(36px,6vw,90px)!important}
+.ppc-home .ph-steps{gap:20px!important}
+.ppc-home .ph-steps article{padding:20px 14px 8px 0!important}
+.ppc-home .ph-steps h3{font-size:19px!important;margin:19px 0 10px!important}
+.ppc-home .ph-steps p{font-size:14px!important;line-height:1.8!important}
+.ppc-home .ph-method{padding:132px 0!important;gap:clamp(40px,7vw,112px)!important}
+.ppc-home .ph-method-copy p{font-size:15px!important;line-height:1.85!important}
+.ppc-home .ph-method-list>div{padding:23px 22px!important;border-radius:15px!important}
+.ppc-home .ph-final{padding:104px 32px 96px!important;border-radius:28px!important}
+.ppc-home .ph-final p{max-width:54ch;margin:20px auto 28px!important}
+.ppc-home .ph-final .ph-primary{margin-top:6px!important}
+.ppc-home .ph-footer{padding:36px 0 42px!important;gap:28px!important}
+.ppc-home .ph-footer .ph-brand{padding:7px 0!important}
+.ppc-home .ph-feature,.ppc-home .ph-visual,.ppc-home .ph-visual-exposure,
+.ppc-home .ph-intel-visual,.ppc-home .ph-risk-visual,.ppc-home .ph-decision-visual,
+.ppc-home .ph-chartbox,.ppc-home .ph-signalbox,.ppc-home .ph-demo-stat,
+.ppc-home .ph-node,.ppc-home .ph-intel-track,.ppc-home .ph-scenario-row,
+.ppc-home .ph-final{overflow:hidden}
+.ppc-home .ph-feature,.ppc-home .ph-visual,.ppc-home .ph-visual-exposure,
+.ppc-home .ph-intel-visual,.ppc-home .ph-risk-visual,.ppc-home .ph-decision-visual,
+.ppc-home .ph-chartbox,.ppc-home .ph-signalbox,.ppc-home .ph-demo-stat,
+.ppc-home .ph-node,.ppc-home .ph-intel-track,.ppc-home .ph-scenario-row,
+.ppc-home .ph-final{border-radius:var(--radius,20px)!important}
+.ppc-home .ph-feature{--radius:25px}
+.ppc-home .ph-visual{--radius:25px}
+.ppc-home .ph-visual-exposure,.ppc-home .ph-intel-visual,.ppc-home .ph-risk-visual,.ppc-home .ph-decision-visual{--radius:19px}
+.ppc-home .ph-chartbox,.ppc-home .ph-signalbox{--radius:15px}
+.ppc-home .ph-demo-stat,.ppc-home .ph-node,.ppc-home .ph-intel-track,.ppc-home .ph-scenario-row{--radius:13px}
+.ppc-home .ph-final{--radius:28px}
+/* Dashboard workspace: larger page gutters and internal card padding */
+#root .content{padding:42px clamp(28px,3.4vw,54px) 76px!important}
+#root .pagehead{margin-bottom:32px!important;gap:28px!important}
+#root .pagehead h1{margin:10px 0 8px!important}
+#root .pagehead p{font-size:13px!important;line-height:1.75!important}
+#root .panel{padding:24px 25px!important;border-radius:20px!important}
+#root .tablepanel{padding:0!important;border-radius:20px!important}
+#root .tablehead{padding:23px 25px 17px!important}
+#root th{padding:14px 20px!important}
+#root td{padding:17px 20px!important}
+#root .metric{padding:21px 22px!important;border-radius:17px!important}
+#root .metricgrid{gap:12px!important;margin-bottom:19px!important}
+#root .overviewgrid,#root .dashboardgrid,#root .researchgrid{gap:18px!important;margin-bottom:18px!important}
+#root .feedrow{padding:19px 0!important;gap:16px!important}
+#root .feedmark{width:34px!important;height:34px!important;border-radius:11px!important}
+#root .emptybox{padding:27px 25px!important;border-radius:17px!important}
+#root .searchhero{padding:28px!important;border-radius:20px!important;gap:18px!important}
+#root .signal-filters{padding:18px!important;border-radius:17px!important;gap:13px!important}
+#root input,#root select,#root textarea{padding:12px 14px!important;border-radius:12px!important}
+#root .btn,#root .walletbtn{padding:11px 16px!important;border-radius:12px!important;min-height:39px}
+#root .topbar{padding-inline:clamp(20px,3vw,42px)!important}
+#root .sidebar{padding:24px 17px!important}
+#root .navitem{padding:12px 13px!important;border-radius:12px!important;margin:2px 0!important}
+#root .dialog,#root .wallet-loading-card{padding:28px!important;border-radius:25px!important}
+@media(max-width:1050px){
+ .ppc-home{padding-inline:30px!important}
+ .ppc-home .ph-hero{padding:76px 0 70px!important}
+ .ppc-home .ph-section,.ppc-home .ph-method{padding:88px 0!important}
+ .ppc-home .ph-feature{padding:25px!important}
+ #root .content{padding:30px 25px 60px!important}
+}
+@media(max-width:680px){
+ .ppc-home{padding-inline:19px!important}
+ .ppc-home .ph-nav{min-height:72px!important}
+ .ppc-home .ph-hero{padding:60px 0 55px!important}
+ .ppc-home .ph-visual{padding:16px!important;border-radius:20px!important}
+ .ppc-home .ph-demo-body{grid-template-columns:1fr!important}
+ .ppc-home .ph-demo-rail{display:none!important}
+ .ppc-home .ph-demo-stat{padding:12px 10px!important}
+ .ppc-home .ph-section{padding:76px 0!important}
+ .ppc-home .ph-feature-grid{grid-template-columns:1fr!important;gap:15px!important}
+ .ppc-home .ph-feature{padding:23px!important;border-radius:21px!important}
+ .ppc-home .ph-visual-exposure,.ppc-home .ph-intel-visual,.ppc-home .ph-risk-visual,.ppc-home .ph-decision-visual{min-height:210px!important;padding:15px!important}
+ .ppc-home .ph-proof{grid-template-columns:1fr 1fr!important;gap:16px!important}
+ .ppc-home .ph-proof>div{padding:8px 12px!important}
+ .ppc-home .ph-process{padding:65px 0!important}
+ .ppc-home .ph-steps{grid-template-columns:1fr!important;gap:18px!important}
+ .ppc-home .ph-steps article{padding:17px 0 4px!important}
+ .ppc-home .ph-method{padding:78px 0!important}
+ .ppc-home .ph-method-list>div{padding:18px 14px!important}
+ .ppc-home .ph-final{padding:68px 20px!important;border-radius:22px!important}
+ .ppc-home .ph-footer{align-items:flex-start!important;flex-direction:column!important;gap:16px!important;padding:28px 0!important}
+ #root .content{padding:24px 16px 48px!important}
+ #root .panel{padding:18px!important}
+ #root .tablehead{padding:17px!important}
+ #root th,#root td{padding:12px 13px!important}
+ #root .metric{padding:15px!important}
+ #root .pagehead{align-items:flex-start!important;flex-direction:column!important}
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
