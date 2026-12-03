@@ -1325,5 +1325,433 @@ input,select,textarea{border:1px solid var(--line2);border-radius:10px}
  .ppc-home .ph-feature{padding:22px}
 }
 
+
+/* PPC identity and contrast system — one green brand across landing + workspace */
+:root{
+ --ppc-green:#b9e77b;
+ --ppc-green-deep:#28643a;
+ --ppc-ink:#17251c;
+ --ppc-copy:#405247;
+ --ppc-muted:#52645a;
+ --ppc-border:#d6e0d7;
+ --radius-control:11px;
+ --radius-card:16px;
+ --radius-panel:19px;
+ --radius-modal:24px;
+}
+html[data-theme="light"]{
+ --accent:#28643a!important;
+ --lime:#28643a!important;
+ --bg:#f5f7f3!important;
+ --surface:#ffffff!important;
+ --surface2:#edf2eb!important;
+ --line:#d8e1d6!important;
+ --line2:#c3d0c1!important;
+ --text:#17251c!important;
+ --muted:#405247!important;
+ --dim:#52645a!important;
+ --blue:#28643a!important;
+ color-scheme:light;
+}
+html[data-theme="dark"]{
+ --accent:#b9e77b!important;
+ --lime:#b9e77b!important;
+ --bg:#0b110d!important;
+ --surface:#121a14!important;
+ --surface2:#19231b!important;
+ --line:#2b392e!important;
+ --line2:#3a4b3d!important;
+ --text:#f0f6ef!important;
+ --muted:#c0cec1!important;
+ --dim:#a4b3a5!important;
+ --blue:#b9e77b!important;
+ color-scheme:dark;
+}
+/* Remove the blue-tinted marketing theme and bring all landing surfaces into the brand */
+html[data-theme="light"] .ppc-home{
+ --ph-bg:#f5f7f3!important;
+ --ph-panel:#fff!important;
+ --ph-panel2:#edf2eb!important;
+ --ph-border:#d6e0d7!important;
+ --ph-text:#17251c!important;
+ --ph-muted:#405247!important;
+ --ph-dim:#52645a!important;
+ --ph-lime:#28643a!important;
+ --ph-blue:#28643a!important;
+ color:#17251c!important;
+ background:linear-gradient(180deg,#f8faf6 0%,#f2f6ef 100%)!important;
+}
+html[data-theme="dark"] .ppc-home{
+ --ph-bg:#0b110d!important;
+ --ph-panel:#121a14!important;
+ --ph-panel2:#19231b!important;
+ --ph-border:#2b392e!important;
+ --ph-text:#f0f6ef!important;
+ --ph-muted:#c0cec1!important;
+ --ph-dim:#a4b3a5!important;
+ --ph-lime:#b9e77b!important;
+ --ph-blue:#b9e77b!important;
+ color:#f0f6ef!important;
+ background:linear-gradient(180deg,#0d1510 0%,#0b110d 100%)!important;
+}
+html[data-theme="light"] .ppc-home .ph-copy h1 em,
+html[data-theme="light"] .ppc-home .ph-section-intro h2 em,
+html[data-theme="light"] .ppc-home .ph-process-heading h2 em,
+html[data-theme="light"] .ppc-home .ph-method-copy h2 em,
+html[data-theme="light"] .ppc-home .ph-final h2 em,
+html[data-theme="light"] .ppc-home .ph-feature-bottom span:last-child,
+html[data-theme="light"] .ppc-home .ph-steps article>span,
+html[data-theme="light"] .ppc-home .ph-method-list>div>span,
+html[data-theme="light"] .ppc-home .ph-text-link{color:#28643a!important;text-shadow:none!important}
+html[data-theme="dark"] .ppc-home .ph-copy h1 em,
+html[data-theme="dark"] .ppc-home .ph-section-intro h2 em,
+html[data-theme="dark"] .ppc-home .ph-process-heading h2 em,
+html[data-theme="dark"] .ppc-home .ph-method-copy h2 em,
+html[data-theme="dark"] .ppc-home .ph-final h2 em,
+html[data-theme="dark"] .ppc-home .ph-feature-bottom span:last-child,
+html[data-theme="dark"] .ppc-home .ph-steps article>span,
+html[data-theme="dark"] .ppc-home .ph-method-list>div>span,
+html[data-theme="dark"] .ppc-home .ph-text-link{color:#b9e77b!important;text-shadow:none!important}
+html[data-theme="light"] .ppc-home .ph-nav{border-color:#d6e0d7!important}
+html[data-theme="light"] .ppc-home .ph-brand,
+html[data-theme="light"] .ppc-home .ph-brand b,
+html[data-theme="light"] .ppc-home .ph-feature h3,
+html[data-theme="light"] .ppc-home .ph-steps h3,
+html[data-theme="light"] .ppc-home .ph-proof b{color:#17251c!important}
+html[data-theme="light"] .ppc-home .ph-brand small,
+html[data-theme="light"] .ppc-home .ph-links a,
+html[data-theme="light"] .ppc-home .ph-base-label,
+html[data-theme="light"] .ppc-home .ph-lede,
+html[data-theme="light"] .ppc-home .ph-section-intro p,
+html[data-theme="light"] .ppc-home .ph-process-heading p,
+html[data-theme="light"] .ppc-home .ph-method-copy p,
+html[data-theme="light"] .ppc-home .ph-feature-copy p,
+html[data-theme="light"] .ppc-home .ph-steps p,
+html[data-theme="light"] .ppc-home .ph-method-list p,
+html[data-theme="light"] .ppc-home .ph-final p{color:#405247!important}
+html[data-theme="light"] .ppc-home .ph-assurance,
+html[data-theme="light"] .ppc-home .ph-demo-caption,
+html[data-theme="light"] .ppc-home .ph-windowbrand,
+html[data-theme="light"] .ppc-home .ph-live,
+html[data-theme="light"] .ppc-home .ph-proof span,
+html[data-theme="light"] .ppc-home .ph-feature-top,
+html[data-theme="light"] .ppc-home .ph-feature-index,
+html[data-theme="light"] .ppc-home .ph-final small{color:#52645a!important}
+html[data-theme="light"] .ppc-home .ph-launch,
+html[data-theme="light"] .ppc-home .ph-primary{background:#28643a!important;border-color:#28643a!important;color:#fff!important}
+html[data-theme="light"] .ppc-home .ph-launch:hover,
+html[data-theme="light"] .ppc-home .ph-primary:hover{background:#1e512e!important;border-color:#1e512e!important}
+html[data-theme="light"] .ppc-home .ph-secondary{color:#263c2d!important}
+html[data-theme="light"] .ppc-home .ph-eyebrow{background:#e6eee2!important;border-color:#cbdac7!important;color:#315b39!important}
+html[data-theme="light"] .ppc-home .ph-visual,
+html[data-theme="light"] .ppc-home .ph-feature,
+html[data-theme="light"] .ppc-home .ph-final{background:#fff!important;border-color:#d6e0d7!important;box-shadow:0 18px 48px rgba(27,54,32,.07)!important}
+html[data-theme="light"] .ppc-home .ph-windowbar,
+html[data-theme="light"] .ppc-home .ph-demo-stat,
+html[data-theme="light"] .ppc-home .ph-chartbox,
+html[data-theme="light"] .ppc-home .ph-signalbox,
+html[data-theme="light"] .ppc-home .ph-visual-exposure,
+html[data-theme="light"] .ppc-home .ph-intel-visual,
+html[data-theme="light"] .ppc-home .ph-risk-visual,
+html[data-theme="light"] .ppc-home .ph-decision-visual{background:#f7faf5!important;border-color:#d6e0d7!important}
+html[data-theme="light"] .ppc-home .ph-demo-top b,
+html[data-theme="light"] .ppc-home .ph-demo-stat strong,
+html[data-theme="light"] .ppc-home .ph-card-title,
+html[data-theme="light"] .ppc-home .ph-signal b,
+html[data-theme="light"] .ppc-home .ph-node b,
+html[data-theme="light"] .ppc-home .ph-map-center,
+html[data-theme="light"] .ppc-home .ph-intel-track b,
+html[data-theme="light"] .ppc-home .ph-risk-gauge b,
+html[data-theme="light"] .ppc-home .ph-risk-bars b,
+html[data-theme="light"] .ppc-home .ph-scenario-row b{color:#17251c!important}
+html[data-theme="light"] .ppc-home .ph-demo-top small,
+html[data-theme="light"] .ppc-home .ph-demo-stat small,
+html[data-theme="light"] .ppc-home .ph-demo-stat span,
+html[data-theme="light"] .ppc-home .ph-card-title span,
+html[data-theme="light"] .ppc-home .ph-signal small,
+html[data-theme="light"] .ppc-home .ph-signal em,
+html[data-theme="light"] .ppc-home .ph-node small,
+html[data-theme="light"] .ppc-home .ph-intel-track small,
+html[data-theme="light"] .ppc-home .ph-intel-track em,
+html[data-theme="light"] .ppc-home .ph-risk-gauge small,
+html[data-theme="light"] .ppc-home .ph-risk-bars em,
+html[data-theme="light"] .ppc-home .ph-scenario-row small{color:#52645a!important}
+html[data-theme="light"] .ppc-home .ph-demo-tabs button{color:#405247!important}
+html[data-theme="light"] .ppc-home .ph-demo-tabs button.active{background:#e6eee2!important;color:#245832!important}
+html[data-theme="light"] .ppc-home .ph-proof{background:#edf3e9!important;border-color:#d6e0d7!important}
+html[data-theme="light"] .ppc-home .ph-feature-bottom,
+html[data-theme="light"] .ppc-home .ph-signal,
+html[data-theme="light"] .ppc-home .ph-steps article,
+html[data-theme="light"] .ppc-home .ph-method-list>div{border-color:#d6e0d7!important}
+html[data-theme="light"] .ppc-home .ph-intel-dot,
+html[data-theme="light"] .ppc-home .ph-intel-dot.blue,
+html[data-theme="light"] .ppc-home .ph-map-center:before{background:#4b8a4d!important}
+html[data-theme="light"] .ppc-home .ph-risk-bars i{background:linear-gradient(90deg,#4d8a50,#a9c68c)!important}
+html[data-theme="light"] .ppc-home .ph-gauge-ring{border-color:#8cae7d!important}
+html[data-theme="light"] .ppc-home .ph-scenario-row i.up{background:#4a8b50!important}
+html[data-theme="light"] .ppc-home .ph-scenario-row i.flat{background:#9aa99b!important}
+html[data-theme="light"] .ppc-home .ph-scenario-row i.down{background:#b96a61!important}
+html[data-theme="dark"] .ppc-home .ph-brand,
+html[data-theme="dark"] .ppc-home .ph-brand b,
+html[data-theme="dark"] .ppc-home .ph-feature h3,
+html[data-theme="dark"] .ppc-home .ph-steps h3,
+html[data-theme="dark"] .ppc-home .ph-proof b{color:#f0f6ef!important}
+html[data-theme="dark"] .ppc-home .ph-brand small,
+html[data-theme="dark"] .ppc-home .ph-links a,
+html[data-theme="dark"] .ppc-home .ph-base-label,
+html[data-theme="dark"] .ppc-home .ph-lede,
+html[data-theme="dark"] .ppc-home .ph-section-intro p,
+html[data-theme="dark"] .ppc-home .ph-process-heading p,
+html[data-theme="dark"] .ppc-home .ph-method-copy p,
+html[data-theme="dark"] .ppc-home .ph-feature-copy p,
+html[data-theme="dark"] .ppc-home .ph-steps p,
+html[data-theme="dark"] .ppc-home .ph-method-list p,
+html[data-theme="dark"] .ppc-home .ph-final p{color:#c0cec1!important}
+html[data-theme="dark"] .ppc-home .ph-assurance,
+html[data-theme="dark"] .ppc-home .ph-demo-caption,
+html[data-theme="dark"] .ppc-home .ph-windowbrand,
+html[data-theme="dark"] .ppc-home .ph-live,
+html[data-theme="dark"] .ppc-home .ph-proof span,
+html[data-theme="dark"] .ppc-home .ph-feature-top,
+html[data-theme="dark"] .ppc-home .ph-feature-index,
+html[data-theme="dark"] .ppc-home .ph-final small{color:#a4b3a5!important}
+html[data-theme="dark"] .ppc-home .ph-launch,
+html[data-theme="dark"] .ppc-home .ph-primary{background:#b9e77b!important;border-color:#b9e77b!important;color:#152018!important}
+html[data-theme="dark"] .ppc-home .ph-launch:hover,
+html[data-theme="dark"] .ppc-home .ph-primary:hover{background:#a6d866!important;border-color:#a6d866!important}
+html[data-theme="dark"] .ppc-home .ph-secondary{color:#e3ece3!important}
+html[data-theme="dark"] .ppc-home .ph-eyebrow{background:#1c2b1f!important;border-color:#334c35!important;color:#c6e6b0!important}
+html[data-theme="dark"] .ppc-home .ph-visual,
+html[data-theme="dark"] .ppc-home .ph-feature,
+html[data-theme="dark"] .ppc-home .ph-final{background:#121a14!important;border-color:#2b392e!important;box-shadow:0 18px 48px rgba(0,0,0,.22)!important}
+html[data-theme="dark"] .ppc-home .ph-windowbar,
+html[data-theme="dark"] .ppc-home .ph-demo-stat,
+html[data-theme="dark"] .ppc-home .ph-chartbox,
+html[data-theme="dark"] .ppc-home .ph-signalbox,
+html[data-theme="dark"] .ppc-home .ph-visual-exposure,
+html[data-theme="dark"] .ppc-home .ph-intel-visual,
+html[data-theme="dark"] .ppc-home .ph-risk-visual,
+html[data-theme="dark"] .ppc-home .ph-decision-visual{background:#17221a!important;border-color:#2b392e!important}
+html[data-theme="dark"] .ppc-home .ph-demo-top b,
+html[data-theme="dark"] .ppc-home .ph-demo-stat strong,
+html[data-theme="dark"] .ppc-home .ph-card-title,
+html[data-theme="dark"] .ppc-home .ph-signal b,
+html[data-theme="dark"] .ppc-home .ph-node b,
+html[data-theme="dark"] .ppc-home .ph-map-center,
+html[data-theme="dark"] .ppc-home .ph-intel-track b,
+html[data-theme="dark"] .ppc-home .ph-risk-gauge b,
+html[data-theme="dark"] .ppc-home .ph-risk-bars b,
+html[data-theme="dark"] .ppc-home .ph-scenario-row b{color:#f0f6ef!important}
+html[data-theme="dark"] .ppc-home .ph-demo-top small,
+html[data-theme="dark"] .ppc-home .ph-demo-stat small,
+html[data-theme="dark"] .ppc-home .ph-demo-stat span,
+html[data-theme="dark"] .ppc-home .ph-card-title span,
+html[data-theme="dark"] .ppc-home .ph-signal small,
+html[data-theme="dark"] .ppc-home .ph-signal em,
+html[data-theme="dark"] .ppc-home .ph-node small,
+html[data-theme="dark"] .ppc-home .ph-intel-track small,
+html[data-theme="dark"] .ppc-home .ph-intel-track em,
+html[data-theme="dark"] .ppc-home .ph-risk-gauge small,
+html[data-theme="dark"] .ppc-home .ph-risk-bars em,
+html[data-theme="dark"] .ppc-home .ph-scenario-row small{color:#aebdaf!important}
+html[data-theme="dark"] .ppc-home .ph-demo-tabs button{color:#b9c8ba!important}
+html[data-theme="dark"] .ppc-home .ph-demo-tabs button.active{background:#243528!important;color:#d0edba!important}
+html[data-theme="dark"] .ppc-home .ph-proof{background:#18251b!important;border-color:#2b392e!important}
+html[data-theme="dark"] .ppc-home .ph-feature-bottom,
+html[data-theme="dark"] .ppc-home .ph-signal,
+html[data-theme="dark"] .ppc-home .ph-steps article,
+html[data-theme="dark"] .ppc-home .ph-method-list>div{border-color:#2b392e!important}
+html[data-theme="dark"] .ppc-home .ph-intel-dot,
+html[data-theme="dark"] .ppc-home .ph-intel-dot.blue,
+html[data-theme="dark"] .ppc-home .ph-map-center:before{background:#b9e77b!important}
+html[data-theme="dark"] .ppc-home .ph-risk-bars i{background:linear-gradient(90deg,#6f9f59,#b9e77b)!important}
+html[data-theme="dark"] .ppc-home .ph-gauge-ring{border-color:#739a61!important}
+/* Redraw the four landing feature illustrations as coherent product widgets */
+.ppc-home .ph-feature-grid{gap:16px!important}
+.ppc-home .ph-feature{border-radius:19px!important;padding:25px!important;display:flex;flex-direction:column;gap:18px}
+.ppc-home .ph-feature-copy{min-height:0!important}
+.ppc-home .ph-feature-copy h3{letter-spacing:-.045em;line-height:1.04}
+.ppc-home .ph-feature-copy p{font-size:14px;line-height:1.75;max-width:42ch}
+.ppc-home .ph-visual-exposure,
+.ppc-home .ph-intel-visual,
+.ppc-home .ph-risk-visual,
+.ppc-home .ph-decision-visual{
+ position:relative;min-height:205px;padding:17px!important;border:1px solid var(--ph-border)!important;border-radius:15px!important;
+ display:flex;flex-direction:column;justify-content:center;gap:12px;overflow:hidden;
+}
+.ppc-home .ph-visual-exposure{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:10px;padding:20px!important}
+.ppc-home .ph-map-lines{position:absolute;inset:0;opacity:.22;pointer-events:none}
+.ppc-home .ph-map-lines i{position:absolute;left:50%;top:50%;width:43%;height:1px;background:var(--ph-lime);transform-origin:left center}
+.ppc-home .ph-map-lines i:nth-child(1){transform:rotate(205deg)}
+.ppc-home .ph-map-lines i:nth-child(2){transform:rotate(335deg)}
+.ppc-home .ph-map-lines i:nth-child(3){transform:rotate(25deg)}
+.ppc-home .ph-map-lines i:nth-child(4){transform:rotate(155deg)}
+.ppc-home .ph-map-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:9px;font-weight:800;letter-spacing:.1em;background:var(--ph-panel)!important;border:1px solid var(--ph-border);box-shadow:0 0 0 8px color-mix(in srgb,var(--ph-lime) 10%,transparent)}
+.ppc-home .ph-node{position:relative;z-index:3;display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:10px;border:1px solid var(--ph-border);background:var(--ph-panel)!important;min-width:0}
+.ppc-home .ph-node b{font-size:10px;letter-spacing:.06em}
+.ppc-home .ph-node small{font-size:9px}
+.ppc-home .ph-node.n1{grid-column:1;grid-row:1}
+.ppc-home .ph-node.n2{grid-column:2;grid-row:1}
+.ppc-home .ph-node.n3{grid-column:1;grid-row:2}
+.ppc-home .ph-node.n4{grid-column:2;grid-row:2;border-style:dashed}
+.ppc-home .ph-visual-label{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:.12em;white-space:nowrap;opacity:.8}
+.ppc-home .ph-intel-track{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;padding:11px 12px;border:1px solid var(--ph-border);border-radius:11px;background:var(--ph-panel)!important}
+.ppc-home .ph-intel-track>div{display:grid;gap:4px}
+.ppc-home .ph-intel-dot{width:8px;height:8px;margin-top:4px;border-radius:50%;background:var(--ph-lime)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ph-lime) 14%,transparent)}
+.ppc-home .ph-intel-dot.blue{background:var(--ph-lime)!important}
+.ppc-home .ph-intel-dot.muted{background:#8d9b8f!important;box-shadow:none}
+.ppc-home .ph-risk-gauge{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:center}
+.ppc-home .ph-gauge-ring{width:60px;height:60px;border:5px solid #86a977;border-right-color:transparent;border-radius:50%;display:grid;place-items:center}
+.ppc-home .ph-gauge-ring>span{font-size:15px;font-weight:800}
+.ppc-home .ph-gauge-ring small{display:block;font-size:6px;letter-spacing:.08em}
+.ppc-home .ph-risk-bars{display:grid;gap:11px}
+.ppc-home .ph-risk-bars>span{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.ppc-home .ph-risk-bars i{grid-column:1/-1;display:block;position:relative;height:7px;border-radius:99px;background:color-mix(in srgb,var(--ph-lime) 15%,transparent)!important;overflow:hidden}
+.ppc-home .ph-risk-bars i:after{content:"";display:block;width:var(--bar);height:100%;border-radius:inherit;background:linear-gradient(90deg,#5e8c50,var(--ph-lime))}
+.ppc-home .ph-risk-bars b,.ppc-home .ph-scenario-row b{font-size:10px}
+.ppc-home .ph-risk-bars em,.ppc-home .ph-scenario-row small{font-size:9px;font-style:normal}
+.ppc-home .ph-decision-head{display:flex;justify-content:space-between;gap:10px;font-size:8px;font-weight:800;letter-spacing:.1em;padding-bottom:9px;border-bottom:1px solid var(--ph-border)}
+.ppc-home .ph-scenario-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--ph-border);border-radius:10px;background:var(--ph-panel)!important}
+.ppc-home .ph-scenario-row>span{display:grid;gap:3px}
+.ppc-home .ph-scenario-row i{width:7px;height:7px;border-radius:50%}
+.ppc-home .ph-scenario-row i.up{background:#5c9859}
+.ppc-home .ph-scenario-row i.flat{background:#99a99b}
+.ppc-home .ph-scenario-row i.down{background:#bd756b}
+.ppc-home .ph-scenario-row em{font-size:9px;font-style:normal;white-space:nowrap}
+.ppc-home .ph-feature-bottom{margin-top:auto;padding-top:14px!important}
+.ppc-home .ph-visual-exposure .ph-visual-label{bottom:5px}
+.ppc-home .ph-final{border-radius:24px!important}
+/* Dashboard: higher-contrast text, quieter surfaces, green semantic identity */
+html[data-theme="light"] body:not(:has(.ppc-home)){
+ background:#f5f7f3!important;color:#17251c!important;
+}
+html[data-theme="light"] #root .app{color:#17251c!important}
+html[data-theme="light"] #root .app h1,
+html[data-theme="light"] #root .app h2,
+html[data-theme="light"] #root .app h3,
+html[data-theme="light"] #root .app h4,
+html[data-theme="light"] #root .app .panelhead,
+html[data-theme="light"] #root .app .metricvalue,
+html[data-theme="light"] #root .app .emptytitle,
+html[data-theme="light"] #root .app .emptybox b,
+html[data-theme="light"] #root .app .feedrow h3,
+html[data-theme="light"] #root .app .watch-token b,
+html[data-theme="light"] #root .app .sectiontitle{color:#17251c!important}
+html[data-theme="light"] #root .app p,
+html[data-theme="light"] #root .app small,
+html[data-theme="light"] #root .app label,
+html[data-theme="light"] #root .app th,
+html[data-theme="light"] #root .app td,
+html[data-theme="light"] #root .app .sectionmeta,
+html[data-theme="light"] #root .app .sectiontitle,
+html[data-theme="light"] #root .app .metriclabel,
+html[data-theme="light"] #root .app .metricnote,
+html[data-theme="light"] #root .app .crumb,
+html[data-theme="light"] #root .app .navlabel,
+html[data-theme="light"] #root .app .brandtag,
+html[data-theme="light"] #root .app .sidehint,
+html[data-theme="light"] #root .app .feedrow p,
+html[data-theme="light"] #root .app .feedrow small,
+html[data-theme="light"] #root .app .emptyrow,
+html[data-theme="light"] #root .app .emptybox,
+html[data-theme="light"] #root .app .privacy-note p,
+html[data-theme="light"] #root .app .setting-block p,
+html[data-theme="light"] #root .app .watch-token small,
+html[data-theme="light"] #root .app .watch-search,
+html[data-theme="light"] #root .app .saved-label,
+html[data-theme="light"] #root .app .tablehead,
+html[data-theme="light"] #root .app .badge{color:#405247!important}
+html[data-theme="light"] #root .app .navitem{color:#34483a!important}
+html[data-theme="light"] #root .app .navitem.active{color:#214d2d!important}
+html[data-theme="light"] #root .app .sidebar,
+html[data-theme="light"] #root .app .sidebarbottom{background:#edf2eb!important;border-color:#d6e0d7!important}
+html[data-theme="light"] #root .app .topbar{background:rgba(248,250,246,.96)!important;border-color:#d6e0d7!important}
+html[data-theme="light"] #root .app .panel,
+html[data-theme="light"] #root .app .metric,
+html[data-theme="light"] #root .app .tablepanel,
+html[data-theme="light"] #root .app .watch-result,
+html[data-theme="light"] #root .app .watch-row,
+html[data-theme="light"] #root .app .feedback-entry{background:#fff!important;border-color:#d6e0d7!important;box-shadow:0 5px 20px rgba(26,48,29,.035)!important}
+html[data-theme="light"] #root .app .metricgrid{background:transparent!important;border:0!important;gap:11px!important}
+html[data-theme="light"] #root .app .metric{padding:17px 18px!important;border-radius:16px!important}
+html[data-theme="light"] #root .app .sectiontitle{color:#405247!important}
+html[data-theme="light"] #root .app .badge{background:#edf3e9!important;border-color:#d2dfcf!important}
+html[data-theme="light"] #root .app th{background:#f0f4ed!important;color:#405247!important;border-color:#dce5d9!important}
+html[data-theme="light"] #root .app td{color:#293d30!important;border-color:#e2e9df!important}
+html[data-theme="light"] #root .app .emptybox{background:#f8faf6!important;border-color:#cbd9c8!important}
+html[data-theme="light"] #root .app .feedmark{background:#e7efe2!important;color:#285b35!important}
+html[data-theme="light"] #root .app .btn.lime,
+html[data-theme="light"] #root .app .walletbtn{background:#28643a!important;border-color:#28643a!important;color:#fff!important}
+html[data-theme="light"] #root .app .btn{border-radius:11px!important}
+html[data-theme="dark"] #root .app{color:#f0f6ef!important}
+html[data-theme="dark"] #root .app h1,
+html[data-theme="dark"] #root .app h2,
+html[data-theme="dark"] #root .app h3,
+html[data-theme="dark"] #root .app h4,
+html[data-theme="dark"] #root .app .panelhead,
+html[data-theme="dark"] #root .app .metricvalue,
+html[data-theme="dark"] #root .app .emptytitle,
+html[data-theme="dark"] #root .app .emptybox b{color:#f0f6ef!important}
+html[data-theme="dark"] #root .app p,
+html[data-theme="dark"] #root .app small,
+html[data-theme="dark"] #root .app label,
+html[data-theme="dark"] #root .app th,
+html[data-theme="dark"] #root .app td,
+html[data-theme="dark"] #root .app .sectionmeta,
+html[data-theme="dark"] #root .app .metriclabel,
+html[data-theme="dark"] #root .app .metricnote,
+html[data-theme="dark"] #root .app .crumb,
+html[data-theme="dark"] #root .app .navlabel,
+html[data-theme="dark"] #root .app .brandtag,
+html[data-theme="dark"] #root .app .sidehint,
+html[data-theme="dark"] #root .app .feedrow p,
+html[data-theme="dark"] #root .app .feedrow small,
+html[data-theme="dark"] #root .app .emptyrow,
+html[data-theme="dark"] #root .app .emptybox,
+html[data-theme="dark"] #root .app .privacy-note p,
+html[data-theme="dark"] #root .app .setting-block p,
+html[data-theme="dark"] #root .app .watch-token small,
+html[data-theme="dark"] #root .app .badge{color:#c0cec1!important}
+html[data-theme="dark"] #root .app .navitem{color:#c0cec1!important}
+html[data-theme="dark"] #root .app .navitem.active{color:#d9f0ca!important}
+html[data-theme="dark"] #root .app .panel,
+html[data-theme="dark"] #root .app .metric,
+html[data-theme="dark"] #root .app .tablepanel,
+html[data-theme="dark"] #root .app .watch-result,
+html[data-theme="dark"] #root .app .watch-row,
+html[data-theme="dark"] #root .app .feedback-entry{background:#121a14!important;border-color:#2b392e!important}
+html[data-theme="dark"] #root .app .sidebar,
+html[data-theme="dark"] #root .app .sidebarbottom{background:#0d1510!important;border-color:#2b392e!important}
+html[data-theme="dark"] #root .app .topbar{background:rgba(13,21,16,.96)!important;border-color:#2b392e!important}
+html[data-theme="dark"] #root .app th{background:#19251b!important;color:#c0cec1!important}
+html[data-theme="dark"] #root .app td{color:#d3ded3!important;border-color:#2b392e!important}
+html[data-theme="dark"] #root .app .btn.lime,
+html[data-theme="dark"] #root .app .walletbtn{background:#b9e77b!important;border-color:#b9e77b!important;color:#172018!important}
+/* Consistent rounded geometry for every product surface and control */
+#root .panel,#root .metric,#root .tablepanel,#root .search,#root .searchhero,
+#root .watch-row,#root .watch-result,#root .feedback-entry,#root .signal-filters,
+#root .emptybox,#root .chartempty,#root .allocation-ring,#root .allocation-legend,
+#root input,#root select,#root textarea,#root .btn,#root .walletbtn,
+#root .theme-toggle,#root .navitem,#root .choice,#root .accent-choice,
+#root .icon-action,#root .watch-search{border-radius:12px}
+#root .panel,#root .tablepanel{border-radius:19px;overflow:hidden}
+#root .metric{border-radius:16px}
+#root .dialog,#root .wallet-loading-card{border-radius:24px;overflow:hidden}
+#root .toast{border-radius:14px}
+#root .panelhead,#root .tablehead{border-radius:inherit}
+#root .ph-visual,#root .ph-feature,#root .ph-final{border-radius:20px}
+#root .ph-visual-exposure,#root .ph-intel-visual,#root .ph-risk-visual,#root .ph-decision-visual{border-radius:15px}
+.brand-colour-lock{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);max-width:310px}
+.brand-colour-lock>i{width:27px;height:27px;border-radius:9px;background:var(--ppc-green);box-shadow:inset 0 0 0 1px #6e944d}
+.brand-colour-lock>span{display:grid;gap:2px}
+.brand-colour-lock>span b{font-size:11px;color:var(--text)}
+.brand-colour-lock>span small{font-size:9px;color:var(--muted)}
+.brand-colour-lock>strong{margin-left:auto;font-size:8px;letter-spacing:.12em;color:var(--accent)}
+@media(max-width:720px){
+ .ppc-home .ph-feature{padding:20px!important}
+ .ppc-home .ph-visual-exposure,.ppc-home .ph-intel-visual,.ppc-home .ph-risk-visual,.ppc-home .ph-decision-visual{min-height:190px}
+ #root .metricgrid{grid-template-columns:1fr 1fr}
+}
+
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
