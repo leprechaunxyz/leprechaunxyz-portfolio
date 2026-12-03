@@ -9,7 +9,6 @@ export const appKit = createAppKit({
   adapters: [new EthersAdapter()],
   networks: [base],
   defaultNetwork: base,
-  basic: true,
   showWallets: true,
   projectId,
   metadata: {
