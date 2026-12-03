@@ -1901,5 +1901,29 @@ html[data-theme="dark"] #root .app .walletbtn{background:#b9e77b!important;borde
  #root .pagehead{align-items:flex-start!important;flex-direction:column!important}
 }
 
+
+/* Landing-page control geometry: match Base's capsule-shaped CTA language.
+   Cards remain softly rounded; interactive button frames use a consistent pill radius. */
+.ppc-home button,
+.ppc-home .ph-launch,
+.ppc-home .ph-primary,
+.ppc-home .ph-footer .theme-toggle {
+  border-radius:999px!important;
+}
+.ppc-home .ph-launch,
+.ppc-home .ph-primary,
+.ppc-home .ph-footer .theme-toggle {
+  min-height:48px;
+  padding:0 24px!important;
+}
+.ppc-home .ph-demo-tabs button {
+  border-radius:999px!important;
+  border-bottom:0!important;
+  padding:9px 15px!important;
+}
+.ppc-home .ph-ranges button {
+  border-radius:999px!important;
+  padding:5px 11px!important;
+}
 </style></head><body><div id="root"></div><div class="modal" id="walletmodal"><div class="dialog"><div class="overline">SECURE WALLET CONNECTION</div><h2>Choose a wallet</h2><p id="walletmessage">Connect a wallet to read your public Base address and supported stock-token balances. PPC is read-only: no signatures, approvals or transactions.</p><button class="btn lime" id="connectconfirm">Open wallet picker</button><a class="btn" href="https://metamask.io/download/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get MetaMask</a><a class="btn" href="https://www.coinbase.com/wallet/downloads" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin-top:9px">Get Coinbase Wallet</a><button class="btn" id="walletcancel">Close</button><p style="font-size:10px;margin-top:13px">On mobile, scan the wallet picker QR code or open a compatible wallet app. PPC only reads public wallet information.</p></div></div><div class="toast" id="toast"></div>
 <script type="module" src="/src/main.js"></script></body></html>
