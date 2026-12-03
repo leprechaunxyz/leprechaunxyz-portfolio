@@ -23,5 +23,5 @@ export const appKit = createAppKit({
     '--w3m-color-mix-strength': 24,
     '--w3m-border-radius-master': '18px'
   },
-  features: { analytics: false, email: false, socials: false }
+  features: { analytics: false, email: true, socials: false, emailShowWallets: true }
 });
