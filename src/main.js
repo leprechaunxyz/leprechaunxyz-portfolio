@@ -291,12 +291,12 @@ function renderInvestigation(data){
    const px=m?.priceUsd??(!h.navStale?h.navPrice:null),val=px!=null?h.shares*px:null;
    return '<div style="padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)"><div class="sectionmeta">VERIFIED WALLET POSITION</div><div style="font-size:14px;font-weight:650;margin-top:4px">'+esc(h.name)+' · '+esc(h.symbol)+'</div><div class="sectionmeta" style="margin-top:5px">'+esc(h.balance.toLocaleString(undefined,{maximumFractionDigits:6}))+' tokens · '+(val==null?'Current valuation unavailable':money(val)+' estimated value')+'</div><div class="sectionmeta" style="margin-top:3px">'+(m?'DEX pool observation':'Issuer NAV reference')+' · '+(m?.liquidityUsd!=null?'Pool liquidity '+money(m.liquidityUsd):'Liquidity unavailable')+' · '+(m?.observedAt?'Observed '+stamp(m.observedAt):h.navUpdatedAt?'NAV updated '+stamp(h.navUpdatedAt):'Price timestamp unavailable')+'</div></div>';
   }).join('');
-  const records=all.slice(0,8).map(x=>{
+  const records=all.slice(0,20).map(x=>{
    const kind=x.kind==='filing'?'OFFICIAL SEC FILING':'NEWS DISCOVERY LEAD';
    const sourceLine=x.kind==='filing'?(x.form||'SEC filing'):(x.source||'News discovery');
    const responseLane=(x.searchAngles||[x.searchAngle||'']).some(angle=>/counter-evidence|response/i.test(angle));
    const sections=(x.sections||[]).map(sec=>'<div style="margin-top:11px;padding:12px;border-left:2px solid var(--lime);background:var(--surface2)"><div class="sectionmeta">SEC ITEM '+esc(sec.item)+' · '+esc(sec.heading)+'</div><p style="font-size:12px;line-height:1.6;margin:8px 0">'+esc(sec.excerpt)+'</p>'+assessmentHTML(sec.assessment)+'<a href="'+esc(sec.sourceUrl||x.url)+'" target="_blank" rel="noreferrer" class="sectionmeta">Open exact SEC document ↗</a></div>').join('');
-   return '<article class="feedrow" style="align-items:flex-start"><div class="feedmark">'+(x.kind==='filing'?icon('File',16):icon('Search',16))+'</div><div style="min-width:0;flex:1"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><span class="badge">'+kind+'</span>'+(responseLane?'<span class="badge">RESPONSE SEARCH LEAD · NOT CORROBORATION</span>':'')+'</div><h3 style="margin-top:7px"><a target="_blank" rel="noreferrer" href="'+esc(x.url)+'" style="color:inherit;text-decoration:none">'+esc(x.title)+'</a></h3><p>'+esc(x.company||'')+' · '+esc(sourceLine)+'</p>'+(x.description?'<p class="sectionmeta" style="line-height:1.6">'+esc(String(x.description).slice(0,360))+'</p>':'')+'<small>'+esc(x.filedAt||stamp(x.publishedAt))+' · '+esc(x.verification||'Discovery lead; original source review required')+'</small>'+assessmentHTML(x.assessment)+sections+'</div></article>';
+   return '<article class="feedrow" style="align-items:flex-start"><div class="feedmark">'+(x.kind==='filing'?icon('File',16):icon('Search',16))+'</div><div style="min-width:0;flex:1"><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><span class="badge">'+kind+'</span>'+(responseLane?'<span class="badge">RESPONSE SEARCH LEAD · NOT CORROBORATION</span>':'')+'</div><h3 style="margin-top:7px"><a target="_blank" rel="noreferrer" href="'+esc(x.url)+'" style="color:inherit;text-decoration:none">'+esc(x.title)+'</a></h3><p>'+esc(x.company||'')+' · '+esc(sourceLine)+'</p>'+(x.description?'<p class="sectionmeta" style="line-height:1.6">'+esc(String(x.description))+'</p>':'')+'<small>'+esc(x.filedAt||stamp(x.publishedAt))+' · '+esc(x.verification||'Discovery lead; original source review required')+'</small>'+assessmentHTML(x.assessment)+sections+'</div></article>';
   }).join('');
   const ledger=evidenceLedgerFor(sym,news,forms);
   const reviews=loadEvidenceReviews();
@@ -393,7 +393,6 @@ async function hydrate(){
    let research=null,researchError=null;
    try{research=await loadResearch(symbols)}
    catch(e){researchError=e;console.error('PPC company research failed',e);research={items:[],filings:[],fetchedAt:null}}
-   if(route==='portfolio')renderInvestigation(research);
    if(route==='overview'){
     const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
     const weighted=priced.reduce((a,h)=>a+(h.market?.priceChange24h!=null&&value>0?(h.shares*(h.market.priceUsd||0)/value)*h.market.priceChange24h:0),0);
@@ -476,7 +475,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='globa
 window.addEventListener('scroll',()=>{document.querySelector('.topbar')?.classList.toggle('scrolled',window.scrollY>8)},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();document.getElementById('globalsearch')?.focus()}if(e.key==='Escape'){document.getElementById('sidebar')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('show')}});window.addEventListener('hashchange',render);;
 window.addEventListener('storage',e=>{if(e.key==='ppc-theme'&&['light','dark'].includes(e.newValue)){state.theme=e.newValue;applyPreferences()}if(e.key==='ppc-accent'&&/^#[0-9a-f]{6}$/i.test(e.newValue||'')){state.accent=e.newValue;applyPreferences()}});
 // Inline controls in the rendered shell call these handlers by name. ES modules do not expose declarations on window.
-Object.assign(window,{go,hydrate,openWallet,runResearchSearch,toggleDemoMode});
+Object.assign(window,{go,hydrate,openWallet,runResearchSearch,runGeneralInvestigationSearch,toggleDemoMode});
 // One shared button component system. Every rendered control is normalized into the same base + semantic variant.
 function syncPPCButtons(root=document){
  const nodes=root.querySelectorAll('button, a.btn, a.ph-secondary');
