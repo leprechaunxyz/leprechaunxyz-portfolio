@@ -421,7 +421,7 @@ async function openWallet(){
 }
 function closeWallet(){const m=document.getElementById('walletmodal');m.classList.remove('show');setTimeout(()=>m.style.display='none',240)}
 function connect(){openWallet()}
-document.getElementById('connectconfirm').onclick=connect;document.getElementById('walletcancel').onclick=closeWallet;
+document.getElementById('connectconfirm').onclick=connect;document.getElementById('walletcancel').onclick=closeWallet;document.getElementById('walletclose')?.addEventListener('click',closeWallet);
 document.getElementById('walletmodal').addEventListener('click',e=>{if(e.target.id==='walletmodal')closeWallet()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){closeWallet();document.getElementById('sidebar')?.classList.remove('open');document.getElementById('overlay')?.classList.remove('show')}if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();document.querySelector('.search input')?.focus()}});
 window.addEventListener('scroll',()=>document.querySelector('.topbar')?.classList.toggle('scrolled',window.scrollY>8),{passive:true});
