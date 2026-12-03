@@ -1,5 +1,30 @@
-import newsCore from "../lib/news-core.cjs";
-const { filingText, extract8KSections, isLikelyCompanyNews, xml, containsExactPhrase } = newsCore;
+function decode(value){return String(value||"").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCharCode(Number(n))).replace(/&#x([a-f\\d]+);/gi,(_,n)=>String.fromCharCode(parseInt(n,16)));}
+function filingText(html){return decode(String(html||"").replace(/<script[\\s\\S]*?<\\/script>|<style[\\s\\S]*?<\\/style>/gi," ").replace(/<\\/(p|div|tr|h[1-6]|li|br|table)>/gi,"\\n").replace(/<[^>]+>/g," ").replace(/[\\t\\f\\r ]+/g," ").replace(/\\n[ \\t]+/g,"\\n")).replace(/\\n{3,}/g,"\\n\\n").trim();}
+function classifySection(item){
+ const map={"1.01":"Material agreement","1.02":"Agreement termination","2.02":"Financial results or update","2.03":"Financial obligation","2.05":"Restructuring or exit costs","2.06":"Impairment","5.02":"Leadership or governance change","7.01":"Regulation FD disclosure","8.01":"Other event","9.01":"Exhibits or financial statements"};
+ const description={"1.01":"A material definitive agreement is reported. Review counterparties, obligations, conditions and termination clauses.","1.02":"A material definitive agreement termination is reported. Determine whether termination is expected, disputed or completed.","2.02":"Results of operations or financial condition are reported. Compare the filing with prior guidance and reported periods.","2.03":"A direct financial obligation is reported. Review size, maturity, covenants and recourse.","2.05":"Exit or disposal costs are reported. Review expected charges, cash costs and execution timeline.","2.06":"A material impairment charge is reported. Review affected assets, assumptions and cash-flow implications.","5.02":"A director or certain officer departure, election or appointment is reported. Review role, timing and stated reason.","7.01":"Information is furnished under Regulation FD. The item heading alone does not establish whether the information is material.","8.01":"An other event is reported. The section requires direct reading; the item number does not indicate direction or materiality.","9.01":"Exhibits or financial statements are listed. Review the linked exhibits for substantive evidence."};
+ return map[item]?{category:map[item],description:description[item],classificationMethod:"SEC item-number taxonomy",direction:"not_assessed",materiality:"not_assessed"}:{category:"Unclassified filing section",description:"Read the original source; no classification rule matched.",classificationMethod:"none",direction:"not_assessed",materiality:"not_assessed"};
+}
+function extract8KSections(text){
+ const labels={"1.01":"Entry into a Material Definitive Agreement","1.02":"Termination of a Material Definitive Agreement","2.02":"Results of Operations and Financial Condition","2.03":"Creation of a Direct Financial Obligation","2.05":"Costs Associated with Exit or Disposal Activities","2.06":"Material Impairments","5.02":"Departure or Election of Directors or Certain Officers","7.01":"Regulation FD Disclosure","8.01":"Other Events","9.01":"Financial Statements and Exhibits"};
+ const matches=[...String(text||"").matchAll(/\\bItem\\s+(1\\.01|1\\.02|2\\.02|2\\.03|2\\.05|2\\.06|5\\.02|7\\.01|8\\.01|9\\.01)\\b/gi)],chosen=new Map();
+ for(let i=0;i<matches.length;i++){const m=matches[i],code=m[1],start=m.index,end=matches[i+1]?.index??Math.min(text.length,start+9000);let excerpt=text.slice(start,end).replace(/\\s+/g," ").trim();if(excerpt.length>1800)excerpt=excerpt.slice(0,1800).trim()+"…";if(excerpt.length<=100)continue;const current=chosen.get(code);if(!current||excerpt.length>current.excerpt.length)chosen.set(code,{item:code,heading:labels[code],excerpt,...classifySection(code),extraction:"SEC filing text excerpt; automated section-boundary extraction, not an interpretation",_position:start});}
+ return [...chosen.values()].sort((a,b)=>a._position-b._position).slice(0,6).map(({_position,...item})=>item);
+}
+function normalizeSearchText(value){return String(value||"").normalize("NFKC").toLowerCase().replace(/&amp;/g,"&").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");}
+function containsExactPhrase(text,query){const haystack=normalizeSearchText(text),needle=normalizeSearchText(query);if(!needle)return false;return (" "+haystack+" ").includes(" "+needle+" ");}
+function isLikelyCompanyNews(title,symbol,company){
+ const t=String(title||"").toLowerCase(),name=String(company||"").toLowerCase(),ticker=String(symbol||"").toLowerCase();
+ const mentionsIssuer=(name.length>3&&containsExactPhrase(t,name))||new RegExp("(^|[^a-z0-9])"+ticker.replace(/\\./g,"\\\\.")+"([^a-z0-9]|$)","i").test(t);
+ if(!mentionsIssuer)return false;
+ if(symbol==="AAPL"&&/\\bapple\\s+(river|valley|creek|county|orchard|farm|juice)\\b/i.test(title))return false;
+ return /\\b(stock|shares|market|sell[\\s-]?off|iphone|ipad|mac|app store|tim cook|cupertino|ai|earnings|revenue|guidance|investor|company|business|ceo|chief executive|lawsuit|investigation|recall|breach|regulatory|downgrade|impairment|loss|contract|launch|approval|growth|expansion|results|quarter|profit|sales|acquisition|merger|dividend|debt|outlook|product|antitrust|regulator|services|buyback|supply chain)\\b/i.test(title);
+}
+function xml(s,tag){
+ const m=String(s||"").match(new RegExp("<"+tag+"[^>]*>([\\s\\S]*?)</"+tag+">","i"));
+ if(!m)return "";
+ return decode(decode(m[1].replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1"))).replace(/<[^>]+>/g," ").replace(/\\s+/g," ").trim();
+}
 const companies={
  AAPL:{name:"Apple",cik:"0000320193"},MSFT:{name:"Microsoft",cik:"0000789019"},NVDA:{name:"NVIDIA",cik:"0001045810"},META:{name:"Meta Platforms",cik:"0001326801"},GOOGL:{name:"Alphabet",cik:"0001652044"},AMZN:{name:"Amazon",cik:"0001018724"},TSLA:{name:"Tesla",cik:"0001318605"},MSTR:{name:"Strategy",cik:"0001050446"},COIN:{name:"Coinbase",cik:"0001679788"},CRCL:{name:"Circle",cik:"0001876042"},INTC:{name:"Intel",cik:"0000050863"},ORCL:{name:"Oracle",cik:"0001341439"},SNDK:{name:"SanDisk",cik:"0002023554"},SPCX:{name:"SpaceX",cik:null}
 };
