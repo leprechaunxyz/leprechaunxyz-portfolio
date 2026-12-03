@@ -44,7 +44,19 @@ function renderPortfolioBreakdown(rows){
  const palette=['#c5f27b','#7298ff','#a99aff','#63cbb2','#e9bd69','#65c6df','#df8fc0','#8da8c8'];
  const valued=rows.map(h=>{const m=state.markets.find(x=>x.address?.toLowerCase()===h.address.toLowerCase()),price=m?.priceUsd??(!h.navStale?h.navPrice:null);return {...h,market:m,price,value:price!=null&&Number.isFinite(h.shares*price)?h.shares*price:null}}).filter(h=>h.value!=null&&h.value>0).sort((a,b)=>b.value-a.value);
  const total=valued.reduce((s,h)=>s+h.value,0),unpriced=rows.length-valued.length;
- if(!valued.length){ring.innerHTML='<span>—</span>';ring.style.background='conic-gradient(var(--line) 0 100%)';legend.innerHTML='<div class="emptybox"><b>No priced holdings</b>Allocation requires a positive balance and a current DEX spot or fresh NAV reference. We will not estimate missing prices.</div>';exposure.innerHTML='<div class="emptybox"><b>Exposure unavailable</b>There are no holdings with a usable reference price yet.</div>';return}
+ if(!valued.length){
+  ring.style.background='conic-gradient(var(--line) 0 100%)';
+  if(rows.length===0&&state.portfolioScan?.scanComplete===true){
+   ring.innerHTML='<span><b>$0.00</b><small>no supported holdings</small></span>';
+   legend.innerHTML='<div class="emptybox"><b>No supported stock holdings</b>Your Base wallet scan completed successfully. There are no supported stock-token balances to allocate.</div>';
+   exposure.innerHTML='<div class="emptybox"><b>No stock exposure detected</b>Your verified scan found no supported stock-token holdings.</div>';
+  }else{
+   ring.innerHTML='<span>—</span>';
+   legend.innerHTML='<div class="emptybox"><b>No priced holdings</b>Allocation requires a positive balance and a current DEX spot or fresh NAV reference. We will not estimate missing prices.</div>';
+   exposure.innerHTML='<div class="emptybox"><b>Exposure unavailable</b>There are no holdings with a usable reference price yet.</div>';
+  }
+  return;
+ }
  let cursor=0;const stops=valued.map((h,i)=>{const start=cursor;cursor+=h.value/total*100;return palette[i%palette.length]+' '+start.toFixed(2)+'% '+cursor.toFixed(2)+'%'}).join(',');
  ring.style.background='conic-gradient('+stops+')';ring.innerHTML='<span><b>'+money(total)+'</b><small>priced exposure</small></span>';
  legend.innerHTML=valued.map((h,i)=>'<div class="allocation-row"><i style="--allocation-color:'+palette[i%palette.length]+'"></i><span><b>'+esc(h.symbol)+'</b><small>'+esc(h.name)+'</small></span><strong>'+((h.value/total)*100).toFixed(1)+'%</strong></div>').join('')+(unpriced?'<p class="sectionmeta">'+unpriced+' holding(s) excluded because no current reference price was available.</p>':'');
@@ -131,7 +143,18 @@ function render(){const previous=state.route;if(previous&&previous!=='home')stat
 const money=n=>n==null||!Number.isFinite(Number(n))?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:Number(n)<1?4:2}).format(Number(n));
 const compact=n=>n==null?'—':new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(Number(n));
 const stamp=x=>x?new Date(x).toLocaleString():'Timestamp unavailable';
-async function getJSON(url){const r=await fetch(url);const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j}
+async function getJSON(url){
+ const r=await fetch(url,{headers:{Accept:'application/json'}});
+ const raw=await r.text();let j;
+ try{j=JSON.parse(raw)}catch(e){
+  const type=r.headers.get('content-type')||'unknown';
+  const kind=/^\s*</.test(raw)?'HTML page':raw.trim()?'plain-text response':'empty response';
+  throw new Error('Expected JSON from '+url+' but received '+kind+' (HTTP '+r.status+', '+type+'). The service may be temporarily unavailable or the endpoint may be misrouted.');
+ }
+ if(!r.ok)throw new Error(j?.detail||j?.error||('Request failed (HTTP '+r.status+')'));
+ if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('Invalid data format returned by '+url);
+ return j;
+}
 function setMetrics(vals){document.querySelectorAll('.metric').forEach((el,i)=>{if(vals[i]){const v=el.querySelector('.metricvalue'),n=el.querySelector('.metricnote');if(v)v.textContent=vals[i][0];if(n)n.textContent=vals[i][1]}})}
 function holdingsTable(rows,mode){if(!rows.length)return '<tr><td colspan="'+(mode==='overview'?'6':'7')+'" class="emptyrow"><div class="emptytitle">No supported stock holdings found</div>Only verified Coinbase B20 tokens on Base are included in this scan.</td></tr>';return rows.map(h=>{const m=state.markets.find(x=>x.address?.toLowerCase()===h.address.toLowerCase());const px=m?.priceUsd??(h.navStale?null:h.navPrice);const value=px!=null?h.shares*px:null;const asset='<b>'+h.name+'</b><div class="sectionmeta">'+h.symbol+'</div>';const price=(px==null?'—':money(px))+' <div class="sectionmeta">'+(m?'DEX spot':'NAV '+(h.navStale?'stale':'reference'))+'</div>';const val=value==null?'—':money(value);const risk='<span class="badge">'+(h.pausedFeatures.length?'Issuer pause flag':'Registry verified')+'</span>';if(mode==='overview')return '<tr><td>'+asset+'</td><td>'+h.balance.toLocaleString(undefined,{maximumFractionDigits:6})+'</td><td>'+price+'</td><td>'+val+'</td><td>'+(m?.liquidityUsd?money(m.liquidityUsd):'—')+'</td><td>'+risk+'</td></tr>';return '<tr><td>'+asset+'</td><td><a style="color:#a8bd94" target="_blank" rel="noreferrer" href="https://basescan.org/token/'+h.address+'">'+h.address.slice(0,8)+'…'+h.address.slice(-6)+'</a></td><td>'+h.balance.toLocaleString(undefined,{maximumFractionDigits:6})+'</td><td>'+price+'</td><td>'+val+'</td><td>'+(m?.liquidityUsd?money(m.liquidityUsd):'—')+'</td><td>'+risk+'</td></tr>'}).join('')}
 function feedHTML(news,filings){
@@ -210,7 +233,15 @@ async function hydrate(){const route=state.route;try{
  if(route==='feedback'){return}
  if(route==='markets'){const reg=await getJSON('/api/assets');state.assets=reg.tokens||[];await loadMarket(state.assets.slice(0,30).map(x=>x.address));const tbody=document.querySelector('.tablepanel tbody');if(tbody){tbody.innerHTML=state.assets.slice(0,30).map(t=>{const m=state.markets.find(x=>x.address?.toLowerCase()===t.address.toLowerCase());return '<tr><td>'+t.name+'</td><td><b>'+t.symbol+'</b></td><td>'+(m?.priceUsd?money(m.priceUsd):'—')+'</td><td>'+(m?.priceChange24h!=null?m.priceChange24h.toFixed(2)+'%':'—')+'</td><td>'+(m?.liquidityUsd?money(m.liquidityUsd):'—')+'</td><td>'+(m?.volume24h?money(m.volume24h):'—')+'</td><td>'+stamp(reg.fetchedAt)+'</td></tr>'}).join('')}setMetrics([[state.assets.length,'Coinbase verified Base registry'],[state.markets.length,'Tokens with observed DEX pools'],[compact(state.markets.reduce((a,x)=>a+(x.liquidityUsd||0),0)),'Observed pool liquidity'],[stamp(reg.fetchedAt),'Registry refresh time']]);return}
  if(state.account&&(route==='overview'||route==='portfolio'||route==='signals'||route==='research'||route==='investigations')){const data=await loadPortfolio();await loadMarket(state.holdings.map(x=>x.address));const priced=state.holdings.map(h=>{const m=state.markets.find(x=>x.address?.toLowerCase()===h.address.toLowerCase());return {...h,market:m}});const value=priced.reduce((a,h)=>a+(h.market?.priceUsd?h.shares*h.market.priceUsd:(!h.navStale&&h.navPrice?h.shares*h.navPrice:0)),0);const unpriced=priced.filter(h=>!h.market?.priceUsd&&(h.navStale||!h.navPrice)).length;const symbols=[...new Set(state.holdings.map(x=>x.symbol))];const research=await loadResearch(symbols);if(route==='investigations')renderInvestigation(research);
- if(route==='overview'){const weighted=priced.reduce((a,h)=>a+(h.market?.priceChange24h!=null&&value>0?(h.shares*(h.market.priceUsd||0)/value)*h.market.priceChange24h:0),0);setMetrics([[value?money(value):'—',value?'DEX spot / fresh NAV reference':'No fresh valuation available'],[value&&priced.some(h=>h.market?.priceChange24h!=null)?weighted.toFixed(2)+'%':'—','Weighted DEX 24h change'],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[String((research?.items?.length||0)+(research?.filings?.length||0)),'Recent research items · not trade signals']]);}else if(route==='portfolio'){const largest=priced.slice().sort((a,b)=>(b.shares*(b.market?.priceUsd||b.navPrice||0))-(a.shares*(a.market?.priceUsd||a.navPrice||0)))[0];setMetrics([[value?money(value):'—',value?'DEX spot / fresh NAV reference':'No fresh valuation available'],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[largest?.symbol||'—','Largest holding by estimated value'],[String(unpriced),'Holdings without current reference price']]);}
+ if(route==='overview'){
+  const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
+  const weighted=priced.reduce((a,h)=>a+(h.market?.priceChange24h!=null&&value>0?(h.shares*(h.market.priceUsd||0)/value)*h.market.priceChange24h:0),0);
+  setMetrics([[value>0?money(value):verifiedEmpty?money(0):'—',value>0?'DEX spot / fresh NAV reference':verifiedEmpty?'No supported stock holdings detected':'No fresh valuation available'],[value>0&&priced.some(h=>h.market?.priceChange24h!=null)?weighted.toFixed(2)+'%':'—','Weighted DEX 24h change'],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[String((research?.items?.length||0)+(research?.filings?.length||0)),'Recent research items · not trade signals']]);
+ }else if(route==='portfolio'){
+  const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
+  const largest=priced.slice().sort((a,b)=>(b.shares*(b.market?.priceUsd||b.navPrice||0))-(a.shares*(a.market?.priceUsd||a.navPrice||0)))[0];
+  setMetrics([[value>0?money(value):verifiedEmpty?money(0):'—',value>0?'DEX spot / fresh NAV reference':verifiedEmpty?'No supported stock holdings detected':'No fresh valuation available'],[String(state.holdings.length),'Verified Coinbase B20 holdings'],[largest?.symbol||(verifiedEmpty?'None':'—'),'Largest holding by estimated value'],[String(unpriced),'Holdings without current reference price']]);
+ }
  const table=document.querySelector('.tablepanel tbody');if(table)table.innerHTML=holdingsTable(priced,route);if(route==='portfolio')renderPortfolioBreakdown(priced);
  
  if(route==='overview'){const panel=document.querySelector('.overviewgrid section.panel:nth-child(2)');if(panel){const box=panel.querySelector('.emptybox');if(box)box.outerHTML=feedHTML(research?.items?.slice(0,3)||[],research?.filings?.slice(0,3)||[])}}
