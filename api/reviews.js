@@ -108,6 +108,20 @@ export default async function handler(req, res) {
     }
     const session = readSession(req);
     if (!session) return send(res, 401, { error: "Sign in to access your saved PPC data" });
+    if (action === "watchlist" && req.method === "GET") {
+      const result = await worker("/watchlist?address=" + encodeURIComponent(session.sub), "GET");
+      return send(res, 200, result);
+    }
+    if (action === "watchlist" && req.method === "POST") {
+      const data = req.body || {};
+      const result = await worker("/watchlist", "POST", { ...data, address: session.sub });
+      return send(res, 200, result);
+    }
+    if (action === "watchlist" && req.method === "DELETE") {
+      const data = req.body || {};
+      const result = await worker("/watchlist", "DELETE", { ...data, address: session.sub });
+      return send(res, 200, result);
+    }
     if (req.method === "GET") {
       const result = await worker("/reviews?address=" + encodeURIComponent(session.sub), "GET");
       return send(res, 200, result);
@@ -117,7 +131,7 @@ export default async function handler(req, res) {
       const result = await worker("/reviews", "POST", { ...data, address: session.sub });
       return send(res, 200, result);
     }
-    return send(res, 405, { error: "Method not allowed" }, { Allow: "GET, POST" });
+    return send(res, 405, { error: "Method not allowed" }, { Allow: "GET, POST, DELETE" });
   } catch (error) {
     return send(res, 500, { error: error?.message || "Account service failed" });
   }
