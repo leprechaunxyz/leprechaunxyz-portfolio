@@ -663,7 +663,7 @@ async function hydrate(){
     const panels=document.querySelectorAll('.content .twocol .panel');
     if(panels[0]){const b=panels[0].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(data.items,data.filings)}
     if(panels[1]){const b=panels[1].querySelector('.emptybox');if(b)b.outerHTML=feedHTML(data.filings,[])}
-   }else{const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(data.items,data.filings);applySignalFilters()}
+   }else if(route==='connections'){const host=document.querySelector('.content');if(host)host.innerHTML=crossIssuerConnections(data)}else{const host=document.getElementById('signal-feed');if(host)host.innerHTML=feedHTML(data.items,data.filings);applySignalFilters()}
   }
  }catch(e){
   const detail=describeError(e);console.error('PPC workspace request failed',e);
