@@ -123,6 +123,18 @@ export default async function handler(req, res) {
       const result = await worker("/alerts", "DELETE", { ...(req.body || {}), address: session.sub });
       return send(res, 200, result);
     }
+    if (action === "notification-preferences" && req.method === "GET") {
+      const result = await worker("/notification-preferences?address=" + encodeURIComponent(session.sub), "GET");
+      return send(res, 200, result);
+    }
+    if (action === "notification-preferences" && req.method === "POST") {
+      const result = await worker("/notification-preferences", "POST", { ...(req.body || {}), address: session.sub });
+      return send(res, 200, result);
+    }
+    if (action === "alert-events-read" && req.method === "POST") {
+      const result = await worker("/alert-events/read", "POST", { ...(req.body || {}), address: session.sub });
+      return send(res, 200, result);
+    }
     if (action === "alert-event" && req.method === "POST") {
       const result = await worker("/alert-events", "POST", { ...(req.body || {}), address: session.sub });
       return send(res, 200, result);
