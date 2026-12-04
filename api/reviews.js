@@ -139,6 +139,19 @@ export default async function handler(req, res) {
       const result = await worker("/monitoring-status?address=" + encodeURIComponent(session.sub), "GET");
       return send(res, 200, result);
     }
+
+    if (action === "email-preferences" && req.method === "GET") {
+      const result = await worker("/email-preferences?address=" + encodeURIComponent(session.sub), "GET");
+      return send(res, 200, result);
+    }
+    if (action === "email-preferences" && req.method === "POST") {
+      const result = await worker("/email-preferences", "POST", { ...(req.body || {}), address: session.sub });
+      return send(res, 200, result);
+    }
+    if (action === "email-delivery-status" && req.method === "GET") {
+      const result = await worker("/email-delivery-status?address=" + encodeURIComponent(session.sub), "GET");
+      return send(res, 200, result);
+    }
     if (action === "notification-preferences" && req.method === "GET") {
       const result = await worker("/notification-preferences?address=" + encodeURIComponent(session.sub), "GET");
       return send(res, 200, result);
