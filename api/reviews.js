@@ -108,6 +108,25 @@ export default async function handler(req, res) {
     }
     const session = readSession(req);
     if (!session) return send(res, 401, { error: "Sign in to access your saved PPC data" });
+    if (action === "alerts" && req.method === "GET") {
+      const [subscriptions, events] = await Promise.all([
+        worker("/alerts?address=" + encodeURIComponent(session.sub), "GET"),
+        worker("/alert-events?address=" + encodeURIComponent(session.sub), "GET")
+      ]);
+      return send(res, 200, { ...subscriptions, ...events });
+    }
+    if (action === "alerts" && req.method === "POST") {
+      const result = await worker("/alerts", "POST", { ...(req.body || {}), address: session.sub });
+      return send(res, 200, result);
+    }
+    if (action === "alerts" && req.method === "DELETE") {
+      const result = await worker("/alerts", "DELETE", { ...(req.body || {}), address: session.sub });
+      return send(res, 200, result);
+    }
+    if (action === "alert-event" && req.method === "POST") {
+      const result = await worker("/alert-events", "POST", { ...(req.body || {}), address: session.sub });
+      return send(res, 200, result);
+    }
     if (action === "watchlist" && req.method === "GET") {
       const result = await worker("/watchlist?address=" + encodeURIComponent(session.sub), "GET");
       return send(res, 200, result);
