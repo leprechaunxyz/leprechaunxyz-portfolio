@@ -196,6 +196,23 @@ async function toggleBackgroundPush(button){
 }
 document.addEventListener('click',e=>{const button=e.target.closest('[data-toggle-background-push]');if(button)toggleBackgroundPush(button)});
 document.addEventListener('change',async e=>{const pref=e.target.closest('[data-notify-pref]');if(!pref||!state.authenticated)return;const next={...state.notificationPreferences,[pref.dataset.notifyPref]:pref.checked};try{const r=await fetch('/api/reviews?action=notification-preferences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not save notification preferences');state.notificationPreferences=d.preferences||next;toast('Notification preferences saved')}catch(error){pref.checked=!pref.checked;toast(error.message)}});
+
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-save-email-preferences]');if(!button)return;
+ if(!state.authenticated){toast('Enable Cloud Sync to save email delivery settings');return}
+ const email=document.getElementById('ppc-alert-email')?.value.trim()||'';
+ const enabled=!!document.getElementById('ppc-email-enabled')?.checked;
+ const cadence=document.getElementById('ppc-email-cadence')?.value||'immediate';
+ button.disabled=true;
+ try{
+  const response=await fetch('/api/reviews?action=email-preferences',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({email,enabled,cadence})});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Could not save email settings');
+  state.emailPreferences={...(data.preferences||{}),providerConfigured:!!data.providerConfigured,counts:state.emailPreferences.counts||{queued:0,retry:0,sent:0,failed:0}};
+  toast(enabled?'Email delivery settings saved':'Email alerts disabled');render();
+ }catch(error){toast(error.message||'Could not save email settings')}
+ finally{button.disabled=false}
+});
+
 document.addEventListener('click',e=>{const filter=e.target.closest('[data-alert-filter]');if(!filter)return;state.alertFilter=filter.dataset.alertFilter;render()});
 document.addEventListener('click',async e=>{const mark=e.target.closest('[data-alert-read]'),all=e.target.closest('[data-alert-read-all]');if(!mark&&!all)return;if(!state.authenticated){toast('Enable Cloud Sync to manage notification history');return}try{const body=all?{all:true}:{eventKey:mark.dataset.alertRead};const r=await fetch('/api/reviews?action=alert-events-read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not update notification');await loadCloudAlerts();render()}catch(error){toast(error.message)}});
 document.addEventListener('change',async e=>{const select=e.target.closest('[data-alert-priority]');if(!select||!state.authenticated)return;try{await setCompanyAlert(select.dataset.alertPriority,true,select.value);toast('Alert priority updated for '+select.dataset.alertPriority)}catch(error){toast(error.message)}});
