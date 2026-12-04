@@ -177,8 +177,8 @@ async function checkCompanyUpdates(){
   }
  }
  await loadCloudAlerts();
- const host=document.getElementById('alert-history');
- if(host){const rendered=state.alertEvents.length?state.alertEvents.slice(0,50).map(e=>'<article class="feedback-entry"><div><b>'+esc(e.symbol)+' · '+esc(e.event_type||'Company development')+'</b><span>'+esc(e.published_at||e.created_at||'')+' · '+esc(e.priority||'Standard review')+'</span></div><p>'+esc(e.title)+'</p>'+(e.source_url?'<a href="'+esc(e.source_url)+'" target="_blank" rel="noopener noreferrer">Open source</a>':'')+'</article>').join(''):'<div class="emptybox"><b>No alert history yet</b>No new developments were recorded for your subscriptions.</div>'}
+ const host=document.getElementById('alert-history');let rendered='';
+ if(host){rendered=state.alertEvents.length?state.alertEvents.slice(0,50).map(e=>'<article class="feedback-entry"><div><b>'+esc(e.symbol)+' · '+esc(e.event_type||'Company development')+'</b><span>'+esc(e.published_at||e.created_at||'')+' · '+esc(e.priority||'Standard review')+'</span></div><p>'+esc(e.title)+'</p>'+(e.source_url?'<a href="'+esc(e.source_url)+'" target="_blank" rel="noopener noreferrer">Open source</a>':'')+'</article>').join(''):'<div class="emptybox"><b>No alert history yet</b>No new developments were recorded for your subscriptions.</div>'}
  if(host){host.innerHTML=rendered+'<section class="panel" id="research-history" style="margin-top:16px"></section>';renderResearchHistory()}
  if(status)status.textContent='Update check complete · '+newRecords+' first-seen · '+changedRecords+' feed changes · '+repeats+' repeat sightings. '+submitted+' alert records submitted. Source observations are not verified conclusions.';
 }
