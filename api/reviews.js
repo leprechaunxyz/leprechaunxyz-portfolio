@@ -123,6 +123,10 @@ export default async function handler(req, res) {
       const result = await worker("/alerts", "DELETE", { ...(req.body || {}), address: session.sub });
       return send(res, 200, result);
     }
+    if (action === "monitoring-status" && req.method === "GET") {
+      const result = await worker("/monitoring-status?address=" + encodeURIComponent(session.sub), "GET");
+      return send(res, 200, result);
+    }
     if (action === "notification-preferences" && req.method === "GET") {
       const result = await worker("/notification-preferences?address=" + encodeURIComponent(session.sub), "GET");
       return send(res, 200, result);
