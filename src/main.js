@@ -122,9 +122,9 @@ async function checkCompanyUpdates(){
   const data=await getJSON('/api/news?symbols='+encodeURIComponent(symbols.slice(i,i+8).join(',')));
   for(const item of data.items||[]){
    const symbol=String(item.symbol||'').replace(/c$/i,'').toUpperCase();
-   if(!state.alertSubscriptions[symbol]||!item.title||!item.url)continue;
+   if(!state.alertSubscriptions[symbol]||!item.title||!item.url)continue;const priority=item.assessment?.reviewPriority==='Elevated review focus'?'Elevated review focus':'Standard review';if(state.alertSubscriptions[symbol]==='elevated'&&priority!=='Elevated review focus')continue;
    const eventKey=reviewId(item.title,item.url);
-   const response=await fetch('/api/reviews?action=alert-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol,eventKey,title:item.title,sourceUrl:item.url,publishedAt:item.publishedAt||null,eventType:item.assessment?.eventType||'Company development',priority:item.assessment?.reviewPriority||'Standard review'})});
+   const response=await fetch('/api/reviews?action=alert-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symbol,eventKey,title:item.title,sourceUrl:item.url,publishedAt:item.publishedAt||null,eventType:item.assessment?.eventType||'Company development',priority})});
    if(response.ok)discovered++;
   }
  }
