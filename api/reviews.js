@@ -107,7 +107,21 @@ export default async function handler(req, res) {
       return send(res, 200, { authenticated: !!session, address: session?.sub || null });
     }
     const session = readSession(req);
-    if (!session) return send(res, 401, { error: "Sign in to access your saved reviews" });
+    if (!session) return send(res, 401, { error: "Sign in to access your saved PPC data" });
+    if (action === "watchlist") {
+      if (req.method === "GET") return send(res, 200, await worker("/watchlist?address=" + encodeURIComponent(session.sub), "GET"));
+      if (req.method === "POST") {
+        const d=req.body||{}, tokenAddress=String(d.tokenAddress||"").toLowerCase();
+        if (!/^0x[0-9a-f]{40}$/.test(tokenAddress) || !/^[a-z0-9.]{1,32}$/i.test(String(d.symbol||""))) return send(res,400,{error:"Invalid watchlist item"});
+        return send(res,200,await worker("/watchlist","POST",{address:session.sub,tokenAddress,symbol:d.symbol,issuerName:d.issuerName||d.symbol}));
+      }
+      if (req.method === "DELETE") {
+        const tokenAddress=String(req.query?.tokenAddress||"").toLowerCase();
+        if (!/^0x[0-9a-f]{40}$/.test(tokenAddress)) return send(res,400,{error:"Invalid watchlist item"});
+        return send(res,200,await worker("/watchlist?address="+encodeURIComponent(session.sub)+"&tokenAddress="+encodeURIComponent(tokenAddress),"DELETE"));
+      }
+      return send(res,405,{error:"Method not allowed"},{Allow:"GET, POST, DELETE"});
+    }
     if (req.method === "GET") {
       const result = await worker("/reviews?address=" + encodeURIComponent(session.sub), "GET");
       return send(res, 200, result);
