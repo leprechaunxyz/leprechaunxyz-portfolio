@@ -713,6 +713,8 @@ async function hydrate(){
    let research=null,researchError=null;
    try{research=await loadResearch(symbols)}
    catch(e){researchError=e;console.error('PPC company research failed',e);research={items:[],filings:[],fetchedAt:null}}
+   // Evaluate local portfolio policy after each successful portfolio refresh, regardless of the active dashboard page.
+   if(route!=='exposure'&&state.portfolioLoaded){state.research={data:research};exposureMap(research);}
    if(route==='overview'){
     const verifiedEmpty=state.portfolioScan?.scanComplete===true&&state.holdings.length===0;
     const perf=performance24h(priced);
