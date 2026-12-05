@@ -21,7 +21,7 @@ export const appKit = createAppKit({
     name: 'PPC — Portfolio Clarity',
     description: 'Read-only Base tokenized-stock portfolio intelligence',
     url: 'https://ppc-portfolio-clarity.vercel.app',
-    icons: ['https://ppc-portfolio-clarity.vercel.app/favicon.ico']
+    icons: ['https://ppc-portfolio-clarity.vercel.app/favicon.svg']
   },
   themeMode: 'dark',
   themeVariables: {
