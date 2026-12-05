@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ppc-portfolio-clarity.vercel.app/sitemap.xml
