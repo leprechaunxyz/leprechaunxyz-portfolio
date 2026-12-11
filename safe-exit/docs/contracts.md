@@ -38,7 +38,7 @@ This document records the public proxy API used by SafeExit. Recheck the pinned 
 
 - gns.BalanceOf(address) returns GNS base units.
 - xgns.BalanceOf(address) returns xGNS base units.
-- Both use six decimals on Onyx.
+- Both use six decimals on Onyx. The xGNS proxy exposes `BalanceOf`, `TotalSupply`, `Mint` and `Burn`; mint/burn are restricted to Gov Staker, and there is no public user transfer method. SafeExit displays xGNS as governance accounting state, not liquid/movable funds.
 
 ## Reward and LP limitations
 
