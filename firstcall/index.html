@@ -202,7 +202,7 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
     if(!window.adena){toast("Install Adena to continue.");$("wallet-hint").innerHTML='Adena not detected. <a href="https://www.adena.app/" target="_blank" rel="noreferrer">Get Adena ↗</a>';return;}
     $("connect").disabled=true;$("connect").textContent="Waiting for wallet…";
     try{
-      const connection=await window.adena.AddEstablish("FirstCall");
+      const connection=await window.adena.AddEstablish("FirstCall",CHAIN);
       if(connection?.status!=="success")throw new Error(connection?.message||"Wallet connection was not approved.");
       const response=await window.adena.GetAccount();
       const address=addressFrom(response);
