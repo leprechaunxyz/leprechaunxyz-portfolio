@@ -26,3 +26,24 @@ jobs:
       - run: npm test
       - run: node --check action/index.mjs
       - run: npm run build
+
+  live-action-smoke:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify a known Onyx realm with the composite action
+        id: gate
+        uses: ./gno-deploy-gate
+        with:
+          package-path: gno.land/r/gnoland/wugnot
+          network: onyx
+          timeout-seconds: "120"
+          poll-interval-seconds: "5"
+      - name: Assert readiness output
+        env:
+          READY: ${{ steps.gate.outputs.ready }}
+          PACKAGE_STATUS: ${{ steps.gate.outputs.package-status }}
+        run: |
+          test "$READY" = "true"
+          test "$PACKAGE_STATUS" = "live"
