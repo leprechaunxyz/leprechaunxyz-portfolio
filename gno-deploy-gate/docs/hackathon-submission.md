@@ -37,7 +37,7 @@ The GitHub Actions live integration job has successfully checked the known-good 
 
 ## Edge-network fallback
 
-The browser checker first attempts direct RPC queries. If the Cloudflare Pages edge cannot reach Gno RPC, it probes the network's gnoweb page and returns an advisory partial result only; it never marks the deployment ready from a rendered page alone. The GitHub Actions integration performs direct RPC checks from the CI runner and is the authoritative release gate in this deployment.
+The browser checker first attempts direct RPC queries from the visitor's browser. If those requests fail, the Cloudflare Pages Function retries from the edge and then probes the network's gnoweb page. In this deployment, the Pages edge timed out against raw RPC hosts but could reach gnoweb, so the fallback returns an advisory partial result only; it never marks the deployment ready from a rendered page alone. The GitHub Actions integration performs direct RPC checks from the CI runner and is the verified release gate.
 
 ## Build
 
