@@ -17,9 +17,9 @@ const (
 	sunsetEarliestUTC   = 1798624800 // 2026-12-30 10:00 UTC.
 	sunsetLatestUTC     = 1798804800 // 2027-01-01 12:00 UTC.
 	safetyBufferSeconds = 86400
-	launchpadSource     = "https://gno.land/r/gnoswap/launchpad"
-	governanceSource    = "https://gno.land/r/gnoswap/gov/staker"
-	gsdashSource        = "https://gno.land/r/moul/x/gsdash/v0:"
+	launchpadSource     = "r/gnoswap/launchpad"
+	governanceSource    = "r/gnoswap/gov/staker"
+	gsdashSource        = "r/moul/x/gsdash/v0:"
 	walletScannerSource = "https://gno.tools/wallet-scanner/"
 	gnoswapSource       = "https://gnoswap.io"
 )
@@ -53,7 +53,7 @@ type GovernanceStats struct {
 // This realm is read-only and never requests credentials or submits transactions.
 func Render(path string) string {
 	if !supportedNetwork() {
-		return "# Unsupported network\n\nThis ExitMap build supports only Gno.land Test13 (test-13). This instance is connected to " + runtime.ChainID() + ". Use the separate mainnet build for gnoland1.\n"
+		return "# Unsupported network\n\nExitMap supports Onyx / Test17 (onyx-1) and Gno.land mainnet (gnoland-1). This instance is connected to " + runtime.ChainID() + ".\n"
 	}
 	clean := strings.Trim(strings.TrimSpace(path), "/")
 	if clean == "" {
@@ -118,7 +118,10 @@ func renderLanding() string {
 	out += "<gno-form path=\"report\">\n"
 	out += "<gno-input name=\"address\" type=\"text\" placeholder=\"Public Gno address (g1...)\" required=\"true\" description=\"Public address only. Never enter a seed phrase or private key.\" />\n"
 	out += "</gno-form>\n\n"
-	out += "Connected network: " + networkLabel() + ". This is the hackathon testnet demo; real Social Login positions live on mainnet and require the separate mainnet deployment. No wallet connection, private key, email, or social-login credential is required.\n\n"
+	out += "Connected network: " + networkLabel() + ". No wallet connection, private key, email, or social-login credential is required.\n\n"
+	if runtime.ChainID() == "onyx-1" {
+		out += "**Testnet notice:** this report reads Onyx testnet state. Use the mainnet instance for real Social Login holdings.\n\n"
+	}
 	out += "### What it checks\n\n"
 	out += "- Launchpad deposits, owner, principal, tier and maturity date.\n"
 	out += "- Governance delegations, undelegation lockups and pending withdrawal dates.\n"
@@ -150,7 +153,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 		start = 1
 	}
 	out := "## 1. Launchpad deposits\n\n"
-	out += "Source: [GnoSwap Launchpad proxy](" + launchpadSource + "). Each deposit is checked against its recorded depositor. The scan is bounded to 50 IDs per page; missing IDs are skipped.\n\n"
+	out += "Source: [GnoSwap Launchpad proxy](" + chainURL(launchpadSource) + "). Each deposit is checked against its recorded depositor. The scan is bounded to 50 IDs per page; missing IDs are skipped.\n\n"
 	packet := "Launchpad deposits requiring attention:\n"
 	if total <= 0 {
 		return out + "No Launchpad deposits have been allocated on this network yet.\n\n", packet + "None found.\n", DepositStats{Total: total}
@@ -169,7 +172,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 	active := 0
 	for id := start; id <= end; id++ {
 		deposit, err := launchpad.GetDeposit(formatInt64(int64(id)))
-		if err != nil || deposit == nil {
+		if err != nil {
 			continue
 		}
 		if !deposit.IsDepositor(owner) {
@@ -239,46 +242,45 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 
 func renderGovernance(owner address, now int64) (string, string, GovernanceStats) {
 	out := "## 2. Governance exit plan\n\n"
-	out += "Source: [GnoSwap Gov Staker proxy](" + governanceSource + "). The lockup is read live from the contract; it is not hard-coded.\n\n"
+	out += "Source: [GnoSwap Gov Staker proxy](" + chainURL(governanceSource) + "). The lockup is read live from the contract; it is not hard-coded.\n\n"
 	packet := "Governance delegations and withdrawals:\n"
 	stats := GovernanceStats{}
+	latestSafe := int64(0)
 	lockup := staker.GetUnDelegationLockupPeriod()
 	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + formatInt64(int64(lockup)) + " seconds).\n"
-	latestSafe := int64(0)
 	if lockup > 0 {
-		latestSafe = sunsetEarliestUTC - lockup - safetyBufferSeconds
-		out += "- **Conservative latest undelegation date:** " + formatTime(latestSafe) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
-		if now > latestSafe {
+		latest := sunsetEarliestUTC - lockup - safetyBufferSeconds
+		latestSafe = latest
+		out += "- **Conservative latest undelegation date:** " + formatTime(latest) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
+		if now > latest {
 			out += "- **Timing:** this conservative planning date has passed. Contact GnoSwap support immediately; ExitMap cannot accelerate a lockup.\n"
 		} else {
-			out += "- **Timing:** " + formatDuration(latestSafe-now) + " remain before the conservative planning date.\n"
+			out += "- **Timing:** " + formatDuration(latest-now) + " remain before the conservative planning date.\n"
 		}
 	} else {
 		out += "- **Planning date:** unavailable because the live lockup value is not positive.\n"
 	}
 	out += "\n"
 
-	delegateeCount := staker.GetDelegatorDelegateeCount(owner)
-	if delegateeCount <= 0 {
+	delegatorTree := staker.GetDelegatorDelegations(owner)
+	if delegatorTree == nil || delegatorTree.Size() == 0 {
 		out += "No governance delegations were returned for this address.\n\n"
 		packet += "No delegations returned.\n"
 	} else {
-		truncated := false
-		if delegateeCount > 100 {
-			delegateeCount = 100
-			truncated = true
-		}
-		delegatees := staker.GetDelegatorDelegateeAddresses(owner, 0, delegateeCount)
+		allDelegations := staker.GetDelegations()
 		found := 0
-		for _, delegatee := range delegatees {
-			ids := staker.GetUserDelegationIDs(owner, delegatee)
-			if len(ids) > 100 {
-				ids = ids[:100]
-				truncated = true
+		delegatorTree.IterateByOffset(0, delegatorTree.Size(), func(delegatee string, rawIDs any) bool {
+			ids, ok := rawIDs.([]int64)
+			if !ok {
+				return true
 			}
 			for _, id := range ids {
-				delegation, err := staker.GetDelegation(id)
-				if err != nil || delegation == nil || delegation.DelegateFrom().String() != owner.String() {
+				raw := allDelegations.Get(formatInt64(int64(id)))
+				if raw == nil {
+					continue
+				}
+				delegation, ok := raw.(*staker.Delegation)
+				if !ok || delegation.DelegateFrom().String() != owner.String() {
 					continue
 				}
 				found++
@@ -287,7 +289,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					stats.ActiveDelegations++
 				}
 				out += "### Delegation #" + formatInt64(int64(id)) + "\n\n"
-				out += "- **Delegatee:** " + safeText(delegatee.String()) + "\n"
+				out += "- **Delegatee:** " + safeText(delegatee) + "\n"
 				out += "- **Active delegated:** " + formatGNS(delegation.TotalDelegatedAmount()) + "\n"
 				out += "- **Undelegated, not yet fully collected:** " + formatGNS(delegation.UnDelegatedAmount()-delegation.CollectedAmount()) + "\n"
 				out += "- **Already collected:** " + formatGNS(delegation.CollectedAmount()) + "\n"
@@ -297,15 +299,10 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					stats.CollectableDelegations++
 				}
 				out += "- **Collectable now:** " + formatGNS(collectable) + "\n\n"
-				packet += "- Delegation #" + formatInt64(int64(id)) + " to " + safeText(delegatee.String())
+				packet += "- Delegation #" + formatInt64(int64(id)) + " to " + safeText(delegatee)
 				packet += " | active " + formatGNS(delegation.TotalDelegatedAmount())
 				packet += " | collectable now " + formatGNS(collectable) + "\n"
-
 				withdrawCount := staker.GetDelegationWithdrawCount(id)
-				if withdrawCount > 100 {
-					withdrawCount = 100
-					truncated = true
-				}
 				if withdrawCount > 0 {
 					withdrawals, err := staker.GetDelegationWithdraws(id, 0, withdrawCount)
 					if err == nil {
@@ -336,14 +333,11 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					}
 				}
 			}
-		}
+			return true
+		})
 		if found == 0 {
 			out += "The delegator index contained no readable delegation records for this address.\n\n"
 			packet += "No readable delegation records.\n"
-		}
-		if truncated {
-			out += "> **Partial governance scan:** a per-address cap was reached. Some delegatees, delegation IDs or withdrawal records may not be shown.\n\n"
-			packet += "Warning: governance scan reached a bounded record cap; some records may be omitted.\n"
 		}
 	}
 
@@ -405,7 +399,7 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	if governance.HasClaimableRewards {
 		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + formatInt64(int64(governance.ProtocolFeeTokens)) + " protocol-fee token entries |\n"
 	}
-	out += "| LP inventory | Not scanned by the Test13 demo; use the separate mainnet deployment for real account positions |\n"
+	out += "| LP inventory | Not scanned here — use [gsdash](" + chainURL(gsdashSource+owner.String()) + ") |\n"
 	out += "| Liquid tokens | Not scanned here — use [GnoSwap Portfolio → Send](" + gnoswapSource + ") and [wallet scanner](" + walletScannerSource + ") |\n"
 	if governance.CollectableAmount > 0 {
 		out += "| Collectable governance amount | " + formatGNS(governance.CollectableAmount) + " |\n"
@@ -419,29 +413,30 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 }
 
 func routeURL(route string) string {
-	host := "https://gno.land"
-	if runtime.ChainID() == "test-13" {
-		host = "https://test13.testnets.gno.land"
-	}
 	pkgPath := runtimeunsafe.CurrentRealm().PkgPath()
 	pkgPath = strings.TrimPrefix(pkgPath, "gno.land/")
-	return host + "/" + pkgPath + ":" + route
+	return chainURL(pkgPath + ":" + route)
 }
 
 func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
-	out += "This Test13 demo does not claim to inventory LP positions. The Test13 staker proxy has a different exit flow from mainnet.\n\n"
-	out += "On Test13, only the recorded depositor can call UnStakeToken. The call collects pending internal GNS and external rewards before unstaking, then returns the LP NFT to the original owner. Check the transaction result for collected reward amounts, then move those reward tokens from the original address separately. The NFT can be transferred after it is returned.\n\n"
-	out += "For real Social Login holdings, use the separate mainnet ExitMap deployment. Mainnet uses a different exit-checkpoint flow and links to the existing LP dashboard.\n\n"
-	out += "Verify the current GnoSwap UI and contract state before signing. ExitMap never submits the unstake transaction.\n\n"
+	out += "[Open the existing GnoSwap LP dashboard for this address](" + chainURL(gsdashSource+owner.String()) + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
+	out += "1. Review each position in the existing dashboard.\n"
+	out += "2. Only the recorded depositor can unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
+	out += "3. The NFT can be transferred after unstaking. The checkpoint reward remains payable to the original owner recorded at unstake, even if another account triggers collection. Move any resulting reward tokens from the original address.\n"
+	out += "4. Confirm the NFT and all resulting tokens are visible in the destination account.\n\n"
+	out += "This is contract-derived guidance, not a transaction instruction. Verify the current GnoSwap UI and contract state before signing.\n\n"
 	return out
 }
 
 func renderLiquidHandoff() string {
 	out := "## 4. Liquid token handoff\n\n"
-	out += "This Test13 demo does not inspect or move mainnet tokens. For a real Social Login account, use [GnoSwap mainnet](" + gnoswapSource + ") → Portfolio → Send to move liquid assets to the new seed-phrase or Ledger account.\n"
-	out += "Use the [gno.tools wallet scanner](" + walletScannerSource + ") to inspect mainnet token and NFT holdings.\n"
-	out += "A token transfer does not migrate Launchpad deposits, governance lockups, or app-specific position checkpoints.\n\n"
+	if runtime.ChainID() == "onyx-1" {
+		out += "This Onyx report is testnet data. For real Social Login holdings, use the mainnet ExitMap instance and [GnoSwap mainnet](" + gnoswapSource + ").\n"
+	}
+	out += "- Use [GnoSwap](" + gnoswapSource + ") → Portfolio → Send to move liquid tokens to the new seed-phrase or Ledger account.\n"
+	out += "- Use the [gno.tools wallet scanner](" + walletScannerSource + ") to inspect token and NFT holdings.\n"
+	out += "- A token transfer does not migrate Launchpad deposits, governance lockups, or app-specific position checkpoints.\n\n"
 	return out
 }
 
@@ -454,15 +449,29 @@ func safetyFooter() string {
 
 func supportedNetwork() bool {
 	chainID := runtime.ChainID()
-	return chainID == "test-13"
+	return chainID == "onyx-1" || chainID == "gnoland-1"
 }
 
 func networkLabel() string {
 	chainID := runtime.ChainID()
-	if chainID == "test-13" {
-		return "Gno.land Test13 testnet (test-13)"
+	if chainID == "gnoland-1" {
+		return "Gno.land mainnet (gnoland-1)"
+	}
+	if chainID == "onyx-1" {
+		return "Onyx / Test17 testnet (onyx-1)"
 	}
 	return "Unsupported network (" + chainID + ")"
+}
+
+func networkHost() string {
+	if runtime.ChainID() == "onyx-1" {
+		return "https://onyx.testnets.gno.land"
+	}
+	return "https://gno.land"
+}
+
+func chainURL(path string) string {
+	return networkHost() + "/" + path
 }
 
 func queryValue(path string, key string) string {
