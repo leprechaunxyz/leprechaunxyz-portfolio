@@ -49,7 +49,7 @@ function normalizeSmokeExpression(value, packagePath) {
   return raw;
 }
 
-async function rpcGet(base, path, params, fetchImpl, timeoutMs) {
+async function rpcGet(base, path, params = {}) {
   const url = new URL(path, base);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   const controller = new AbortController();
