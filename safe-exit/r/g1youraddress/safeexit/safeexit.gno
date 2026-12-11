@@ -27,7 +27,11 @@ func formatAmount(amount int64) string {
 		sign = "-"
 		amount = -amount
 	}
-	return ufmt.Sprintf("%s%d.%06d", sign, amount/1000000, amount%1000000)
+	fraction := strconv.FormatInt(amount%1000000, 10)
+	for len(fraction) < 6 {
+		fraction = "0" + fraction
+	}
+	return sign + strconv.FormatInt(amount/1000000, 10) + "." + fraction
 }
 
 func formatDate(timestamp int64) string {
