@@ -37,3 +37,24 @@ The score is a count of passed applicable checks, not a probability or guarantee
 
 - [Gno deployment guide](https://docs.gno.land/builders/getting-started/)
 - [gnokey deployment and package metadata query](https://docs.gno.land/users/interact-with-gnokey/)
+
+## GitHub Actions deployment gate
+
+Add a verification step immediately after your `gnokey maketx addpkg` step. The action waits for the package to become live, checks every configured RPC endpoint, confirms synchronization, and (if supplied) confirms the deployment transaction. It fails the workflow if readiness is not reached before the timeout.
+
+```yaml
+- name: Verify Gno deployment
+  uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@ gno-deploy-gate-live
+  with:
+    package-path: ${{ vars.GNO_PACKAGE_PATH }}
+    network: onyx
+    transaction-hash: ${{ steps.deploy.outputs.tx_hash }}
+    timeout-seconds: 180
+    poll-interval-seconds: 5
+```
+
+Remove the space between `@` and the branch ref in the `uses` line when copying: `uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live`.
+
+Action outputs: `ready`, `package-status`, `block-height`, and `report-json`. It performs read-only RPC queries only; it does not deploy, sign, or need a wallet.
+
+See [the ecosystem/competitor assessment](docs/landscape.md) for the product boundary and known adjacent tools.
