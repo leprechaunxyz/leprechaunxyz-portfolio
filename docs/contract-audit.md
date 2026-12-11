@@ -55,7 +55,7 @@ Verified behavior on both networks:
 - UnStakeToken returns the LP NFT to its original owner and records an exit checkpoint; it does not settle the checkpoint reward during the unstake call.
 - CollectReward, CollectEmissionReward and CollectExternalIncentiveReward can collect checkpoint rewards permissionlessly.
 - The checkpoint's reward recipient remains the original owner recorded at unstake. The NFT can be transferred after unstaking, but rewards paid to the old address still need to be moved from that address.
-- ExitMap links to the existing [gsdash position dashboard](https://gno.land/r/moul/x/gsdash/v0) on mainnet rather than duplicating its LP inventory. The current Onyx export snapshot does not include gsdash, so the Onyx demo explicitly does not claim to inventory LP positions.
+- Mainnet gsdash is at [gno.land/r/moul/x/gsdash/v0](https://gno.land/r/moul/x/gsdash/v0). The Onyx export contains an address-namespaced copy at [onyx.testnets.gno.land/r/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/x/gsdash/v0](https://onyx.testnets.gno.land/r/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/x/gsdash/v0). Both are community dashboards whose source README marks them experimental and unaudited. ExitMap links to them rather than duplicating the full LP inventory. The Onyx copy's source still uses the mainnet `moul` path in its pagination constant, so verify its next-page route before relying on a multi-page scan.
 
 ## Cutoff handling
 
