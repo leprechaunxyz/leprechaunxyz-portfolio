@@ -18,9 +18,14 @@ jobs:
           cache: false
       - name: Install pinned Gno CLI
         run: go install github.com/gnolang/gno/gnovm/cmd/gno@v1.8.0
-      - name: Format
-        run: gno fmt -w .
-      - name: Lint
-        run: gno lint ./...
-      - name: Tests
-        run: gno test ./...
+      - name: Format and test Test13 variant
+        run: |
+          gno fmt -w .
+          gno lint .
+          gno test .
+      - name: Format and test mainnet variant
+        working-directory: mainnet
+        run: |
+          gno fmt -w .
+          gno lint .
+          gno test .
