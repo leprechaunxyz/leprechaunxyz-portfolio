@@ -72,6 +72,7 @@ beforeEach(() => {
     if (url.pathname.endsWith('/abci_query')) return json(rpcAbci(url, host));
     if (url.pathname.endsWith('/tx')) {
       if (scenario.tx === 'not-found') return json({ error: { message: 'tx not found' } });
+      if (scenario.tx === 'mixed' && host === 'rpc.latest.testnets.gno.land') return json({ result: { height: '999', tx_result: { code: 7, log: 'execution failed' } } });
       if (scenario.tx === 'failed') return json({ result: { height: '999', tx_result: { code: 7, log: 'execution failed' } } });
       return json({ result: { height: '1001', tx_result: { code: 0, log: '' } } });
     }
@@ -181,6 +182,13 @@ test('reports ready when the supplied transaction is included successfully', asy
   const result = await check({ ...base, transactionHash: '0'.repeat(64) });
   assert.equal(result.data.overall, 'ready');
   assert.equal(result.data.checks.find(x => x.title === 'Deployment transaction').status, 'pass');
+});
+
+test('fails closed when RPCs disagree on a supplied transaction result', async () => {
+  scenario.tx = 'mixed';
+  const result = await check({ ...base, transactionHash: '0'.repeat(64) });
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'Deployment transaction').status, 'fail');
 });
 
 test('does not report ready when a supplied transaction execution failed', async () => {
