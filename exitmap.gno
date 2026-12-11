@@ -295,7 +295,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 			ids, ok := rawIDs.([]int64)
 			if !ok {
 				stats.GovernanceDataIncomplete = true
-				return true
+				return false
 			}
 			if len(ids) > maxGovernanceRecords {
 				ids = ids[:maxGovernanceRecords]
