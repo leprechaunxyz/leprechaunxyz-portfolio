@@ -343,11 +343,20 @@ func sunsetClassification(maturity int64) string {
 }
 
 func formatGNS(amount int64) string {
+	sign := ""
 	if amount < 0 {
+		sign = "-"
 		amount = -amount
-		return "-" + ufmt.Sprintf("%d.%06d GNS", amount/gnsScale, amount%gnsScale)
 	}
-	return ufmt.Sprintf("%d.%06d GNS", amount/gnsScale, amount%gnsScale)
+	return ufmt.Sprintf("%s%d.%s GNS", sign, amount/gnsScale, sixDigits(amount%gnsScale))
+}
+
+func sixDigits(value int64) string {
+	result := ufmt.Sprintf("%d", value)
+	for len(result) < 6 {
+		result = "0" + result
+	}
+	return result
 }
 
 func formatTime(timestamp int64) string {
@@ -361,15 +370,25 @@ func formatDuration(seconds int64) string {
 	if seconds < 0 {
 		return "unknown"
 	}
+	if seconds < 60 {
+		return ufmt.Sprintf("%d seconds", seconds)
+	}
+	if seconds < 3600 {
+		return ufmt.Sprintf("%d minutes", (seconds+59)/60)
+	}
+	if seconds < 86400 {
+		return ufmt.Sprintf("%d hours", (seconds+3599)/3600)
+	}
 	days := seconds / 86400
-	hours := (seconds % 86400) / 3600
-	if days > 0 {
-		return ufmt.Sprintf("%d days %d hours", days, hours)
+	hours := int64(0)
+	if seconds%86400 > 0 {
+		hours = (seconds%86400 + 3599) / 3600
 	}
-	if hours > 0 {
-		return ufmt.Sprintf("%d hours", hours)
+	if hours == 24 {
+		days++
+		hours = 0
 	}
-	return ufmt.Sprintf("%d minutes", seconds/60)
+	return ufmt.Sprintf("%d days %d hours", days, hours)
 }
 
 func safeText(value string) string {
