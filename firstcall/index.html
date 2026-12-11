@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111915">
+<meta name="description" content="FirstCall guides you from an Adena wallet to your first confirmed Gno.land transaction.">
+<meta name="gnoconnect:rpc" content="https://rpc.onyx.testnets.gno.land:443">
+<meta name="gnoconnect:chainid" content="onyx-1">
+<meta name="gnoconnect:txdomains" content="auto">
+<title>FirstCall — Your first Gno transaction</title>
+<style>
+:root{--bg:#f4f5ef;--ink:#121a15;--muted:#707a70;--line:#dce2d8;--card:#fff;--green:#235a40;--mint:#dff2df;--orange:#e87d42;--sand:#f6e9dc;--red:#a83e34;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);letter-spacing:-.025em}button,input{font:inherit}button{cursor:pointer}
+.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);border-bottom:1px solid var(--line);background:#fafbf7}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px;letter-spacing:-.06em}.brandmark{width:30px;height:30px;border-radius:9px;background:var(--green);color:#eaf8dc;display:grid;place-items:center;font:800 15px var(--mono)}
+.topmeta{display:flex;align-items:center;gap:18px;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#69756b}.live{display:inline-flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#aab2aa}.dot.good{background:#4c9a61}.dot.bad{background:#c75b4d}
+.wrap{max-width:1160px;margin:0 auto;padding:58px 24px 84px}
+.kicker{display:flex;align-items:center;gap:9px;color:var(--green);font:10px var(--mono);letter-spacing:.15em;text-transform:uppercase;margin-bottom:18px}.kicker:before{content:"";width:26px;height:1px;background:var(--green)}
+h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-width:760px;margin:0;font-weight:800}h1 span{color:var(--orange)}
+.lede{max-width:610px;color:#59655c;font-size:16px;line-height:1.55;margin:22px 0 34px}
+.healthline{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.healthchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fbfcf8;padding:8px 11px;border-radius:100px;color:#657166;font:10px var(--mono);letter-spacing:.03em}.healthchip b{color:#24352a;font-weight:700}
+.journey{background:#e9eee5;border:1px solid #dce4d8;border-radius:15px;padding:18px 22px;margin-bottom:15px}.journey-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}.journey-head strong{font-size:12px}.journey-head span{font:10px var(--mono);color:#78847a}.track{height:5px;border-radius:9px;background:#d4ddd1;overflow:hidden}.trackfill{height:100%;width:0;background:var(--green);border-radius:9px;transition:width .3s}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:15px;min-height:275px;padding:21px;position:relative;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.step.active{border-color:#86a38c;box-shadow:0 8px 24px #203b2910}.step.done{background:#fafff7;border-color:#bfd7be}.step.locked{background:#f0f2ed}
+.stepnum{font:11px var(--mono);color:#8a958b;display:flex;align-items:center;justify-content:space-between}.stepnum b{font-weight:500;color:#8a958b}.stepicon{width:35px;height:35px;border-radius:10px;background:#eff4ec;display:grid;place-items:center;margin:22px 0 14px;color:var(--green);font-size:16px}.step.done .stepicon{background:var(--mint)}.step h2{font-size:18px;line-height:1.1;letter-spacing:-.05em;margin:0 0 9px}.step p{font-size:12px;line-height:1.5;color:#707a70;margin:0 0 16px}.stepfoot{margin-top:auto}
+.action{height:43px;width:100%;border:0;border-radius:8px;background:var(--green);color:#f4ffe8;font-size:11px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .15s}.action:hover{background:#19462f;transform:translateY(-1px)}.action:disabled{cursor:not-allowed;background:#d8ded6;color:#879188;transform:none}.action.secondary{background:#edf2e9;color:#2c4935;border:1px solid #d5dfd3}.action.secondary:hover{background:#e2ebdf}.action.orange{background:var(--orange);color:#24170f}.action.orange:hover{background:#d86b32}
+.mini{font-size:10px;line-height:1.45;color:#879188;margin-top:9px}
+.address{font:10px var(--mono);background:#f3f5f1;border:1px solid var(--line);border-radius:7px;padding:9px;overflow-wrap:anywhere;color:#49564c;margin:10px 0}
+.subactions{display:flex;gap:8px;flex-wrap:wrap}.subactions .action{flex:1;min-width:95px}
+.complete{display:none;margin-top:16px;background:#18261d;color:#eaf5e7;border-radius:15px;padding:25px;position:relative;overflow:hidden}.complete.show{display:block}.complete:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #49654f;border-radius:50%;right:-70px;top:-120px;box-shadow:0 0 0 28px #26392c,0 0 0 58px #203126}
+.complete h2{font-size:29px;letter-spacing:-.07em;margin:0 0 8px;position:relative;z-index:1}.complete p{font-size:13px;color:#c3d3c2;max-width:520px;line-height:1.5;margin:0;position:relative;z-index:1}.complete .result{font:10px var(--mono);color:#d3e8c6;margin-top:18px;position:relative;z-index:1;overflow-wrap:anywhere}.complete a{color:#c8f08d}
+.bottom{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);color:#899389;font:10px var(--mono);letter-spacing:.04em;text-transform:uppercase}.links{display:flex;gap:14px;flex-wrap:wrap}.links a{color:#68786b;text-decoration:none;border-bottom:1px solid #bac5b8;padding-bottom:2px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17231b;color:#f0f8ed;border-radius:9px;padding:12px 16px;font-size:12px;box-shadow:0 8px 30px #0002;z-index:10;max-width:90vw}
+@media(max-width:920px){.steps{grid-template-columns:repeat(2,1fr)}.step{min-height:250px}}
+@media(max-width:560px){.wrap{padding:38px 16px 60px}.steps{grid-template-columns:1fr}.step{min-height:220px}.top{padding:0 16px}.topmeta span:last-child{display:none}.bottom{flex-direction:column}.lede{font-size:14px}.journey{padding:15px}.stepicon{margin:15px 0 11px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brandmark">1st</span> firstcall</div>
+  <div class="topmeta"><span class="live"><i id="chain-dot" class="dot"></i><span id="chain-label">Onyx checking…</span></span><span>Onyx · onyx-1</span></div>
+</header>
+<main class="wrap">
+  <div class="kicker">A friendly first run for Gno.land</div>
+  <h1>Your first Gno transaction.<br><span>No guesswork.</span></h1>
+  <p class="lede">Connect your wallet, get test GNOT, and make one real call on Onyx. FirstCall checks each step so you know what worked—and what to fix next.</p>
+
+  <div class="healthline">
+    <div class="healthchip"><i id="rpc-dot" class="dot"></i><b>Onyx RPC</b><span id="rpc-status">Checking</span></div>
+    <div class="healthchip"><i id="faucet-dot" class="dot"></i><b>Onyx faucet</b><span id="faucet-status">Checking</span></div>
+    <div class="healthchip"><b>Wallet</b><span id="wallet-status">Not connected</span></div>
+  </div>
+
+  <section class="journey">
+    <div class="journey-head"><strong>Your first run</strong><span id="progress-label">0 of 4 steps complete</span></div>
+    <div class="track"><div class="trackfill" id="progress-fill"></div></div>
+  </section>
+
+  <section class="steps">
+    <article class="step active" id="step-1">
+      <div class="stepnum"><span>01 / CONNECT</span><b id="state-1">START HERE</b></div>
+      <div class="stepicon">↗</div>
+      <h2>Connect Adena</h2>
+      <p>Use the Gno wallet you want to try with. FirstCall only reads your public address; your keys stay in Adena.</p>
+      <div class="stepfoot">
+        <button class="action" id="connect">Connect wallet <span>→</span></button>
+        <div class="mini" id="wallet-hint">Adena browser extension required.</div>
+      </div>
+    </article>
+
+    <article class="step locked" id="step-2">
+      <div class="stepnum"><span>02 / NETWORK</span><b id="state-2">LOCKED</b></div>
+      <div class="stepicon">◎</div>
+      <h2>Check Onyx</h2>
+      <p>Confirm your wallet is using the current Gno testnet, not mainnet or an old testnet.</p>
+      <div class="stepfoot">
+        <button class="action secondary" id="check-network" disabled>Verify network</button>
+        <div class="mini" id="network-hint">Connect your wallet first.</div>
+      </div>
+    </article>
+
+    <article class="step locked" id="step-3">
+      <div class="stepnum"><span>03 / FUND</span><b id="state-3">LOCKED</b></div>
+      <div class="stepicon">◈</div>
+      <h2>Get test GNOT</h2>
+      <p>Copy your address, request Onyx test tokens from the official Faucet Hub, then check that they arrived.</p>
+      <div class="stepfoot">
+        <div class="address" id="address">Your public address appears here.</div>
+        <div class="subactions">
+          <button class="action secondary" id="copy-address" disabled>Copy address</button>
+          <button class="action orange" id="open-faucet" disabled>Open faucet ↗</button>
+        </div>
+        <button class="action secondary" id="check-balance" disabled style="margin-top:8px">Check funding</button>
+        <div class="mini" id="balance-hint">Connect and verify Onyx first.</div>
+      </div>
+    </article>
+
+    <article class="step locked" id="step-4">
+      <div class="stepnum"><span>04 / FIRST CALL</span><b id="state-4">LOCKED</b></div>
+      <div class="stepicon">✳</div>
+      <h2>Make your first call</h2>
+      <p>Sign one small <span class="mono">Ping()</span> call to the FirstCall realm. It records your first interaction—no token transfer.</p>
+      <div class="stepfoot">
+        <button class="action" id="ping" disabled>Run first call <span>→</span></button>
+        <div class="mini" id="ping-hint">Your wallet will show the exact realm call before you approve.</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="complete" id="complete">
+    <h2>You made it onto Gno.</h2>
+    <p>Your wallet connected, your Onyx funding was checked, and the FirstCall realm confirmed your first on-chain interaction.</p>
+    <div class="result" id="result"></div>
+    <div class="links" style="margin-top:18px;position:relative;z-index:1">
+      <a href="https://play.gno.land/" target="_blank" rel="noreferrer">Open Gno Playground ↗</a>
+      <a href="https://docs.gno.land/builders/getting-started/" target="_blank" rel="noreferrer">Next steps ↗</a>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    <span>Non-custodial · Read-only checks · One explicit Ping transaction</span>
+    <div class="links">
+      <a href="https://faucet.gno.land/" target="_blank" rel="noreferrer">Faucet Hub</a>
+      <a href="https://docs.adena.app/" target="_blank" rel="noreferrer">Adena help</a>
+      <a href="https://status.gno.land/" target="_blank" rel="noreferrer">Network status</a>
+    </div>
+  </footer>
+</main>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+(function(){
+  const RPC="https://rpc.onyx.testnets.gno.land:443";
+  const CHAIN="onyx-1";
+  const FIRSTCALL_REALM="gno.land/r/g1youraddress/firstcall";
+  const FAUCET_HUB="https://faucet.gno.land/";
+  const $=id=>document.getElementById(id);
+  let account=null, walletChain=null, funded=false, completed=false, txHash=null;
+  const steps=[false,false,false,false];
+
+  function toast(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").hidden=true,3200);}
+  function setDot(id,state){$(id).className="dot "+(state==="good"?"good":state==="bad"?"bad":"");}
+  function updateProgress(){
+    const done=steps.filter(Boolean).length;
+    $("progress-label").textContent=done+" of 4 steps complete";
+    $("progress-fill").style.width=(done*25)+"%";
+    for(let i=0;i<4;i++){
+      const card=$("step-"+(i+1));
+      card.classList.toggle("done",steps[i]);
+      card.classList.toggle("active",!steps[i]&&(i===0||steps[i-1]));
+      card.classList.toggle("locked",!steps[i]&&i>0&&!steps[i-1]);
+      $("state-"+(i+1)).textContent=steps[i]?"COMPLETE":(i===0?"START HERE":(steps[i-1]?"READY":"LOCKED"));
+    }
+  }
+  function b64(value){return btoa(unescape(encodeURIComponent(value)));}
+  function fromB64(value){if(!value)return "";return decodeURIComponent(escape(atob(value)));}
+  async function rpc(method,params){
+    const res=await fetch("/api/rpc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({network:"onyx",method,params})});
+    const j=await res.json();
+    if(!res.ok||j.error)throw new Error(j.error?.message||"Onyx RPC request failed");
+    return j.result;
+  }
+  async function abci(path,data){
+    const result=await rpc("abci_query",{path:'"'+path+'"',data:b64(data||"")});
+    const base=result?.response?.ResponseBase;
+    if(!base)throw new Error("Unexpected chain response");
+    if(base.Error)throw new Error(base.Log||"The chain query returned an error");
+    return {data:fromB64(base.Data||""),height:result.response.Height||null};
+  }
+  function addressFrom(response){
+    return response?.data?.address||response?.address||response?.data?.account?.address||response?.account?.address||response?.data?.BaseAccount?.address||"";
+  }
+  function chainFrom(response){
+    return response?.data?.chainId||response?.data?.chain_id||response?.data?.chainID||response?.chainId||response?.chain_id||response?.network?.chainId||response?.data?.network?.chainId||"";
+  }
+  async function checkServices(){
+    try{
+      const s=await rpc("status",{});
+      const chain=s?.node_info?.network||"";
+      const height=s?.sync_info?.latest_block_height||"unknown";
+      const ok=chain===CHAIN;
+      setDot("rpc-dot",ok?"good":"bad");
+      $("rpc-status").textContent=ok?"Online · "+height:(chain?"Wrong chain: "+chain:"RPC responded");
+      $("chain-label").textContent=ok?"Onyx online":"Network check";
+      setDot("chain-dot",ok?"good":"bad");
+    }catch(e){
+      setDot("rpc-dot","bad");setDot("chain-dot","bad");
+      $("rpc-status").textContent="Could not verify";$("chain-label").textContent="Onyx unavailable";
+    }
+    try{
+      const r=await fetch("/api/faucet-health",{method:"GET"});
+      const j=await r.json();
+      setDot("faucet-dot",j.ok?"good":"bad");
+      $("faucet-status").textContent=j.ok?"Available":"Unreachable";
+    }catch(e){
+      setDot("faucet-dot","");$("faucet-status").textContent="Could not verify";
+    }
+  }
+  async function connect(){
+    if(!window.adena){toast("Install Adena to continue.");$("wallet-hint").innerHTML='Adena not detected. <a href="https://www.adena.app/" target="_blank" rel="noreferrer">Get Adena ↗</a>';return;}
+    $("connect").disabled=true;$("connect").textContent="Waiting for wallet…";
+    try{
+      const connection=await window.adena.AddEstablish("FirstCall");
+      if(connection?.status!=="success")throw new Error(connection?.message||"Wallet connection was not approved.");
+      const response=await window.adena.GetAccount();
+      const address=addressFrom(response);
+      if(!address.startsWith("g1"))throw new Error("Adena did not return a valid public Gno address.");
+      account=address;
+      $("address").textContent=address;
+      $("wallet-status").textContent=address.slice(0,8)+"…"+address.slice(-5);
+      $("wallet-hint").textContent="Connected. Your address is public; your keys remain in Adena.";
+      $("connect").textContent="Wallet connected ✓";
+      $("connect").classList.add("secondary");
+      $("check-network").disabled=false;
+      $("copy-address").disabled=false;
+      $("open-faucet").disabled=false;
+      steps[0]=true;updateProgress();
+      try{
+        const net=await window.adena.GetNetwork();
+        walletChain=chainFrom(net);
+        $("network-hint").textContent=walletChain?"Wallet network: "+walletChain:"Wallet network details unavailable; verify in Adena.";
+      }catch(e){$("network-hint").textContent="Wallet connected. Check its selected network in Adena.";}
+      await verifyNetwork();
+    }catch(e){toast(e?.message||"Could not connect to Adena.");}
+    finally{$("connect").disabled=false;}
+  }
+  async function verifyNetwork(){
+    if(!account){toast("Connect Adena first.");return;}
+    $("check-network").disabled=true;$("check-network").textContent="Checking…";
+    try{
+      const s=await rpc("status",{});
+      const chain=s?.node_info?.network;
+      if(chain!==CHAIN)throw new Error("The selected RPC is not Onyx.");
+      if(walletChain&&walletChain!==CHAIN)throw new Error("Adena is on "+walletChain+". Switch it to Onyx (onyx-1), then check again.");
+      steps[1]=true;
+      $("network-hint").textContent="Wallet and RPC are on Onyx · "+CHAIN+".";
+      $("check-network").textContent="Onyx verified ✓";
+      $("check-balance").disabled=false;
+      updateProgress();
+      await checkBalance();
+    }catch(e){$("network-hint").textContent=e?.message||"Could not verify Onyx.";toast(e?.message||"Network check failed.");}
+    finally{$("check-network").disabled=false;}
+  }
+  function parseBalance(raw){
+    try{
+      const j=JSON.parse(raw);
+      const list=j?.Balances||j?.balances||j?.balance||[];
+      const items=Array.isArray(list)?list:[list];
+      const coin=items.find(x=>(x?.denom||x?.Denom)==="ugnot");
+      return Number(coin?.amount||coin?.Amount||0);
+    }catch(e){
+      const match=String(raw).match(/([0-9]+)\s*ugnot/i);
+      return match?Number(match[1]):0;
+    }
+  }
+  async function checkBalance(){
+    if(!account||!steps[1]){toast("Connect your wallet and verify Onyx first.");return;}
+    $("check-balance").disabled=true;$("check-balance").textContent="Checking balance…";
+    try{
+      const q=await abci("bank/balances/"+account,"");
+      const amount=parseBalance(q.data);
+      const gnot=amount/1000000;
+      if(amount>0){
+        funded=true;steps[2]=true;
+        $("balance-hint").textContent=gnot.toLocaleString(undefined,{maximumFractionDigits:4})+" GNOT confirmed on Onyx. You can make your first call.";
+        $("check-balance").textContent="Funding confirmed ✓";
+        $("ping").disabled=false;
+        $("ping-hint").textContent="One explicit Ping() call. The wallet shows the realm and function before you approve.";
+      }else{
+        funded=false;steps[2]=false;
+        $("balance-hint").textContent="No ugnot balance found yet. Open Faucet Hub, request Onyx funds, then check again.";
+        $("check-balance").textContent="Check funding";
+      }
+      updateProgress();
+    }catch(e){$("balance-hint").textContent=e?.message||"Could not read your balance. Try again.";toast("Balance check failed.");}
+    finally{$("check-balance").disabled=false;}
+  }
+  async function firstCall(){
+    if(!account||!funded||!steps[1]){toast("Complete wallet, network and funding checks first.");return;}
+    if(FIRSTCALL_REALM.includes("g1youraddress")){toast("The FirstCall realm is waiting for its final Onyx deployment.");return;}
+    $("ping").disabled=true;$("ping").textContent="Waiting for wallet approval…";
+    try{
+      const response=await window.adena.DoContract({messages:[{type:"/vm.m_call",value:{caller:account,func:"Ping",send:"",pkg_path:FIRSTCALL_REALM,args:[]}}],gasFee:1,gasWanted:3000000});
+      if(response?.status!=="success"&&response?.type!=="TRANSACTION_SENT")throw new Error(response?.message||"Wallet did not confirm the call.");
+      txHash=response?.data?.hash||response?.data?.txHash||"";
+      $("ping").textContent="Transaction sent · verifying…";
+      let confirmed=false;
+      for(let i=0;i<10;i++){
+        await new Promise(resolve=>setTimeout(resolve,1400));
+        const check=await abci("vm/qeval",FIRSTCALL_REALM+'.HasCalled("'+account+'")');
+        if(/\(\s*true\s+bool\s*\)/i.test(check.data)){confirmed=true;break;}
+      }
+      if(!confirmed)throw new Error("The call was sent, but the realm state is not visible yet. Recheck in a moment; do not send another call immediately.");
+      let height="pending";
+      if(txHash){
+        try{const tx=await rpc("tx",{hash:txHash,prove:false});height=tx?.height||height;}catch(e){}
+      }
+      completed=true;steps[3]=true;updateProgress();
+      $("complete").classList.add("show");
+      $("result").textContent="ADDRESS  "+account+"\nTX HASH  "+(txHash||"sent; hash unavailable")+"\nBLOCK    "+height+"\nREALM    "+FIRSTCALL_REALM;
+      $("ping").textContent="First call confirmed ✓";
+      $("ping-hint").textContent="Your address is now recorded by the FirstCall realm.";
+      toast("FirstCall confirmed on Onyx.");
+    }catch(e){toast(e?.message||"First call could not be confirmed.");$("ping").disabled=false;$("ping").textContent="Run first call →";}
+  }
+  $("connect").addEventListener("click",connect);
+  $("check-network").addEventListener("click",verifyNetwork);
+  $("copy-address").addEventListener("click",async()=>{if(!account)return;try{await navigator.clipboard.writeText(account);toast("Address copied.");}catch(e){toast("Could not copy address.");}});
+  $("open-faucet").addEventListener("click",()=>{window.open(FAUCET_HUB,"_blank","noopener,noreferrer");toast("Choose Onyx Faucet, paste your copied address, then return here.");});
+  $("check-balance").addEventListener("click",checkBalance);
+  $("ping").addEventListener("click",firstCall);
+  checkServices();
+})();
+</script>
+</body>
+</html>
