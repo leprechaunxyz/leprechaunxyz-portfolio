@@ -90,7 +90,7 @@ export async function onRequestPost({ request }) {
     const usable = endpointResults.filter(x => x.chain);
     if (!usable.length) return Response.json({ error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.' }, { status: 502 });
 
-    const primary = endpointResults[0];
+    const primary = usable[0];
     const visibleCount = usable.filter(x => x.pkg?.ok).length;
     const pkgVisible = visibleCount > 0;
     const allEndpointsVisible = visibleCount === usable.length;
@@ -121,10 +121,10 @@ export async function onRequestPost({ request }) {
       ...(transactionHash ? [check(usable.some(x => x.tx?.found && x.tx.code === 0) ? 'pass' : usable.some(x => x.tx?.found) ? 'fail' : 'warn', 'Deployment transaction', usable.some(x => x.tx?.found && x.tx.code === 0) ? 'Included successfully at height ' + usable.find(x => x.tx?.found && x.tx.code === 0).tx.height + '.' : usable.some(x => x.tx?.found) ? (usable.find(x => x.tx?.found).tx.log || 'Transaction was included but returned a non-zero execution code.') : 'This RPC did not find the hash. It may be pending, rejected, or not indexed here; absence is not proof of failure.')] : []),
       check(allEndpointsVisible ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package queryability', allEndpointsVisible ? 'vm/qfuncs resolved the package on every responding RPC endpoint.' : pkgVisible ? visibleCount + ' of ' + usable.length + ' responding RPC endpoints resolved the package. Wait for propagation and retry.' : concisePkgError),
       check(!packagePath.includes('/r/') ? 'na' : !pkgVisible ? 'pending' : renderable ? 'pass' : 'warn', 'Read-only realm smoke test', !packagePath.includes('/r/') ? 'Not applicable: this is a pure package path, not a realm.' : !pkgVisible ? 'Not run because no responding endpoint can resolve the package yet.' : renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The realm may still be ready; add a custom read-only function check if it does not implement Render().'),
-      check(usable.length === 1 ? 'na' : rpcAgreement ? 'pass' : 'warn', 'Independent RPC agreement', consistencyDetail)
+      check(endpointCount === 1 ? 'na' : usable.length < 2 ? 'warn' : rpcAgreement ? 'pass' : 'warn', 'Independent RPC agreement', consistencyDetail)
     ];
 
-    const overall = !pkgVisible ? 'blocked' : allEndpointsVisible && allSynced && (usable.length === 1 || rpcAgreement) ? 'ready' : 'partial';
+    const overall = !pkgVisible ? 'blocked' : allConfiguredResponded && allEndpointsVisible && allSynced && (endpointCount === 1 || rpcAgreement) ? 'ready' : 'partial';
     const passedChecks = checks.filter(x => x.status === 'pass').length;
     const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
     const note = 'Read-only diagnostics only. “Ready” means the package is queryable on every responding configured endpoint and those nodes report synchronized status. A transaction missing from an RPC response may be pending, rejected, or not indexed; absence is not proof of failure. Gno realms are not required to implement Render(). This tool does not submit transactions or inspect private wallet state.';
