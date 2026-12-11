@@ -4,11 +4,11 @@ Target duration: 2–3 minutes.
 
 ## Before recording
 
-- Deploy the realm to Onyx.
+- Deploy the realm to Test13.
 - Use two public test addresses: one with known Launchpad or governance activity, and one with no matching positions.
-- Confirm the report header says Onyx testnet (onyx-1).
+- Confirm the report header says Test13 testnet (test-13).
 - Do not use a seed phrase or private key in the demo.
-- If showing mainnet, use the separate mainnet deployment and confirm the header says Gno.land mainnet (gnoland-1).
+- If showing mainnet, use the separate mainnet deployment and confirm the header says Gno.land mainnet (gnoland1).
 
 ## Demo flow
 
@@ -32,4 +32,4 @@ Target duration: 2–3 minutes.
 
 **Why show an uncertainty window?** The public sunset notice gives 31 December 2026 but not an exact hour or timezone. Positions inside the boundary window are marked uncertain rather than guessed safe.
 
-**Why two networks?** Onyx is the hackathon testnet. Mainnet is where real user positions live. The realm detects and labels the network from the chain runtime and never treats testnet state as mainnet state.
+**Why two networks?** Test13 is the hackathon testnet. Mainnet is where real user positions live. The realm detects and labels the network from the chain runtime and never treats testnet state as mainnet state.
