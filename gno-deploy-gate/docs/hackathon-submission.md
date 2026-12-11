@@ -33,7 +33,7 @@ Open the live checker: https://gno-deploy-gate.pages.dev
 - Onyx known-good realm: `gno.land/r/gnoland/wugnot`
 - Negative control: `gno.land/r/gnoland/not-a-real-realm-2026` (expected absent/blocked)
 
-The product has been live-tested against both configured networks. The known-good realm returned `live` package metadata and successful read-only realm rendering on Mainnet and both Onyx RPC endpoints. The negative control returned `absent` and `blocked`.
+The product has been live-tested against both configured networks. The known-good realm returned `live` package metadata and successful read-only realm rendering on Mainnet and both Onyx RPC endpoints. The negative control returned `absent` and `blocked`. Automated tests also cover `inert` submissions and a `live` package with a newer parked redeployment.
 
 ## Build
 
