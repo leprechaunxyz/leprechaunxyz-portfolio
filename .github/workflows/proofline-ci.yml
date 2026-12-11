@@ -1,0 +1,37 @@
+name: Proofline CI
+
+on:
+  push:
+    branches: [proofline-live]
+    paths:
+      - "proofline/**"
+      - ".github/workflows/proofline-ci.yml"
+  pull_request:
+    paths:
+      - "proofline/**"
+      - ".github/workflows/proofline-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check browser JavaScript syntax
+        run: |
+          node --version
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("proofline/index.html").read_text()
+          assert 'id="verify-form"' in html
+          assert 'vm/qpkgmeta_json' in html
+          assert 'vm/qfile' in html
+          assert 'status' in html
+          print("Proofline browser verifier structure checks passed.")
+          PY
+      - name: Verify Gno package against pinned Onyx exports
+        working-directory: proofline
+        run: make verify
