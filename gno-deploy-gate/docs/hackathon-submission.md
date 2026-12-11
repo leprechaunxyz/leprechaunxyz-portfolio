@@ -59,8 +59,8 @@ The distinction is a public no-install readiness checker plus a CI gate that app
 ## Release status
 
 - Production app deployed to Cloudflare Pages.
-- Live RPC tests: Mainnet and Onyx.
-- Negative package test: absent/blocked.
+- Live RPC smoke: Onyx, via the GitHub Actions runner; Mainnet is configured but not part of the verified smoke run.
+- Negative-package absent/blocked behavior: regression-tested with mocked RPC responses.
 - Automated regression suite and production build: GitHub Actions.
 - GitHub Action source: `action.yml` and `action/index.mjs`.
 - Known limitation: Mainnet currently has one configured RPC endpoint; cross-node agreement is only possible on Onyx with the two configured endpoints. In this deployment, Cloudflare Pages edge requests to the raw RPC hosts timed out during browser-level verification, while gnoweb was reachable. The browser app therefore has a fail-closed advisory gnoweb fallback; the direct-RPC GitHub Action is the verified release gate.
