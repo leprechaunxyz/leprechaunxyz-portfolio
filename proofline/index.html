@@ -134,7 +134,9 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
   async function rpc(rpcUrl,method,params){
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
     try{
-      const res=await fetch(rpcUrl,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:"proofline",method,params}),signal:controller.signal});
+      const network=Object.keys(NETWORKS).find(k=>NETWORKS[k].rpc===rpcUrl);
+      if(!network)throw new Error("Unsupported Gno network endpoint");
+      const res=await fetch("/api/rpc",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({network,method,params}),signal:controller.signal});
       if(!res.ok)throw new Error("RPC returned HTTP "+res.status);
       const j=await res.json();if(j.error)throw new Error(j.error.message||"RPC error");
       return j.result;
