@@ -139,11 +139,11 @@ func renderAccount(addr address) string {
 	return fmt.Sprintf("# SafeExit — Account readiness\n\n"+
 		"**Network:** Onyx Testnet (onyx-1)\n"+
 		"**Account:** %s\n\n"+
-		"## Liquid balance snapshot\n\n"+
+		"## Token balance snapshot\n\n"+
 		"| Asset | On-chain balance |\n|---|---:|\n"+
 		"| GNS | %s |\n"+
 		"| xGNS | %s |\n\n"+
-		"Balances are live contract reads in six-decimal base-unit formatting. SafeExit does not transfer these assets. Use the official GnoSwap account flow after securing access to the original account.\n\n"+
+		"Balances are live contract reads in six-decimal base-unit formatting. GNS is a transferable token balance. xGNS is a governance accounting balance minted and burned by Gov Staker; the public xGNS proxy exposes no user transfer method, so do not count xGNS as movable funds. SafeExit does not transfer anything. Use the official GnoSwap account flow only for supported transferable assets after securing access to the original account.\n\n"+
 		"## Time-critical governance plan\n\n"+
 		"- **Live undelegation lockup:** %s\n"+
 		"- **Conservative latest undelegation start:** **%s**\n"+
