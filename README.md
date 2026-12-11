@@ -21,7 +21,7 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 
 - Gno-native Render realm importing the deployed GnoSwap Launchpad and Gov Staker proxy packages.
 - Native GnoWeb address form and public-address-only route. No wallet connection or credentials.
-- Launchpad deposit scan paginated in 25-ID windows; missing IDs are skipped.
+- Launchpad deposit scan paginated in 50-ID windows; missing IDs are skipped.
 - Live Gov Staker undelegation lockup and per-delegation withdrawal records.
 - Conservative sunset uncertainty window: 2026-12-30 10:00 UTC through 2027-01-01 12:00 UTC.
 - Existing LP and wallet tools are linked rather than duplicated.
@@ -50,14 +50,14 @@ After deployment, open the realm's empty route and submit a public address in th
 
 - /g1... — account overview
 - report?address=g1... — form submission route
-- /g1.../deposits/from/26 — next 25 Launchpad deposit IDs
+- /g1.../deposits/from/51 — next 25 Launchpad deposit IDs
 - /g1.../governance — governance detail
 
 ## Contract evidence
 
 The integration was audited against the Test13 and mainnet exports at commit:
 
-gnolang/tx-exports@1455bd0cbea4b6c0da65365b0a61c50e12be6953
+gnolang/tx-exports@6082a8408c45aed9a62c97fb599b778bb96b722f
 
 See [docs/contract-audit.md](docs/contract-audit.md).
 
