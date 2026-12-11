@@ -22,16 +22,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check browser JavaScript syntax
         run: |
-          node --version
           python3 - <<'PY'
           from pathlib import Path
+          import re
           html = Path("proofline/index.html").read_text()
-          assert 'id="verify-form"' in html
+          match = re.search(r"<script>(.*?)</script>", html, re.S)
+          assert match, "No application script found"
+          Path("/tmp/proofline-app.js").write_text(match.group(1))
           assert 'vm/qpkgmeta_json' in html
           assert 'vm/qfile' in html
-          assert 'status' in html
-          print("Proofline browser verifier structure checks passed.")
+          print("Extracted Proofline browser application.")
           PY
+          node --check /tmp/proofline-app.js
       - name: Verify Gno package against pinned Onyx exports
         working-directory: proofline
         run: make verify
