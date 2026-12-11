@@ -158,15 +158,13 @@ export async function onRequestPost({ request }) {
     const transactionHash = rawTransactionHash ? normalizeTxHash(rawTransactionHash) : null;
     if (!networkKey) return Response.json({ error: 'Choose a supported network.' }, { status: 400 });
     if (body.transactionHash && !transactionHash) return Response.json({ error: 'Transaction hash must be a 32-byte Base64 or 64-character hexadecimal hash.' }, { status: 400 });
+    if (!/^gno\.land\/(r|p)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/.test(packagePath)) {
+      return Response.json({ error: 'Enter a valid gno.land/r/... or gno.land/p/... package path.' }, { status: 400 });
+    }
     const config = NETWORKS[networkKey];
     if (body.fallbackOnly === true) {
       return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, config.rpc.map(rpc => ({ rpc, error: 'Direct RPC was unavailable from the browser.' })));
     }
-    if (!/^gno\.land\/(r|p)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/.test(packagePath)) {
-      return Response.json({ error: 'Enter a valid gno.land/r/... or gno.land/p/... package path.' }, { status: 400 });
-    }
-
-    const config = NETWORKS[networkKey];
     const endpointResults = await Promise.all(config.rpc.map(async (rpc) => {
       try {
         const chain = await status(rpc);
