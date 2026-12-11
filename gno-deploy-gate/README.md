@@ -31,7 +31,7 @@ No wallet connection, signing, transaction submission, private key handling, or 
 - **Partial**: the package is visible on at least one node, but a supplied transaction is unconfirmed/failed or a configured RPC/node is degraded or inconsistent.
 - **Blocked**: no responding RPC can confirm the package is live.
 
-The score is a count of passed applicable checks, not a probability or guarantee. `Render()` is optional in Gno and does not block readiness.
+A `live` package with `pending: true` is reported as `live-pending`: the existing version may still be queryable, but the latest redeployment is parked and is not treated as ready. The score is a count of passed applicable checks, not a probability or guarantee. `Render()` is optional in Gno and does not block readiness.
 
 ## Protocol references
 
