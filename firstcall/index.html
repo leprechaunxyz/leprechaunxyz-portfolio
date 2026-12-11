@@ -275,7 +275,7 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
               $("ping").disabled=true;$("ping").textContent="First call already recorded ✓";
               $("ping-hint").textContent="This address has already completed FirstCall. No repeat transaction is needed.";
               $("complete").classList.add("show");
-              $("result").textContent="ADDRESS  "+account+"\nREALM    "+FIRSTCALL_REALM+"\\nSTATUS   First call already recorded";
+              $("result").textContent="ADDRESS  "+account+"\nREALM    "+FIRSTCALL_REALM+"\nSTATUS   First call already recorded";
             }else{
               $("ping").disabled=false;
               $("ping-hint").textContent="One explicit Ping() call. Your public address is recorded; the wallet shows the realm and fee before approval.";
