@@ -49,7 +49,7 @@ type GovernanceStats struct {
 }
 
 // Render accepts a public address as the first route segment.
-// Routes: /g1... ; /g1.../deposits/from/26 ; /g1.../governance.
+// Routes: /g1... ; /g1.../deposits/from/51 ; /g1.../governance.
 // This realm is read-only and never requests credentials or submits transactions.
 func Render(path string) string {
 	if !supportedNetwork() {
@@ -399,7 +399,11 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	if governance.HasClaimableRewards {
 		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + formatInt64(int64(governance.ProtocolFeeTokens)) + " protocol-fee token entries |\n"
 	}
-	out += "| LP inventory | Not scanned here — use [gsdash](" + chainURL(gsdashSource+owner.String()) + ") |\n"
+	if runtime.ChainID() == "onyx-1" {
+		out += "| LP inventory | Not indexed in the Onyx demo; use the mainnet instance for real positions |\n"
+	} else {
+		out += "| LP inventory | Not scanned here — use [gsdash](" + chainURL(gsdashSource+owner.String()) + ") |\n"
+	}
 	out += "| Liquid tokens | Not scanned here — use [GnoSwap Portfolio → Send](" + gnoswapSource + ") and [wallet scanner](" + walletScannerSource + ") |\n"
 	if governance.CollectableAmount > 0 {
 		out += "| Collectable governance amount | " + formatGNS(governance.CollectableAmount) + " |\n"
@@ -420,7 +424,11 @@ func routeURL(route string) string {
 
 func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
-	out += "[Open the existing GnoSwap LP dashboard for this address](" + chainURL(gsdashSource+owner.String()) + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
+	if runtime.ChainID() == "onyx-1" {
+		out += "The Onyx testnet export does not include the gsdash dashboard. This demo does not claim to inventory LP positions; use the mainnet ExitMap instance for real Social Login holdings.\n\n"
+	} else {
+		out += "[Open the existing GnoSwap LP dashboard for this address](" + chainURL(gsdashSource+owner.String()) + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
+	}
 	out += "1. Review each position in the existing dashboard.\n"
 	out += "2. Only the recorded depositor can unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
 	out += "3. The NFT can be transferred after unstaking. The checkpoint reward remains payable to the original owner recorded at unstake, even if another account triggers collection. Move any resulting reward tokens from the original address.\n"
