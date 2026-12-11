@@ -42,10 +42,10 @@ Target length: 2:30–2:50. Keep the screen recording under three minutes. Recor
 
 ### 1:55–2:20 — LP handoff
 
-**Screen:** Show the LP handoff section. On Onyx, show the explicit not-indexed state. If demonstrating mainnet separately, show the gsdash link.
+**Screen:** Show the LP handoff section and the chain-specific gsdash link. On Onyx, show the address-namespaced community dashboard.
 
 **Voiceover:**  
-“ExitMap does not clone the existing LP dashboard. On mainnet it links to gsdash and explains the exit checkpoint: the NFT returns to the original owner, while checkpoint rewards remain payable to that original address. The Onyx demo is explicit that gsdash is not indexed there.”
+“ExitMap does not clone the existing LP dashboard. It links to the chain-specific gsdash deployment and explains the exit checkpoint: the NFT returns to the original owner, while checkpoint rewards remain payable to that original address. The dashboard is experimental and unaudited, so it is a secondary reference.”
 
 ### 2:20–2:45 — Support packet and safety
 
