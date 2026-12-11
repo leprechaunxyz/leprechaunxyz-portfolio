@@ -26,7 +26,7 @@ No wallet connection, signing, transaction submission, private key handling, or 
 
 ## Network access and fallback
 
-The browser checker attempts direct RPC queries first. In this Cloudflare Pages deployment, requests from the Pages edge to the configured raw RPC hosts timed out during live verification, while the network's gnoweb frontend remained reachable. When this happens, the browser checker verifies whether gnoweb can render the package page and returns an advisory **partial** result, never **ready**. This fallback does not prove pending-submission state, transaction success, node synchronization, or independent RPC agreement.
+The browser checker first queries the public RPC endpoints directly from the visitor's browser. If those requests are unreachable, it calls the Cloudflare Pages Function, which retries direct RPC and then checks whether the network's gnoweb frontend can render the package page. In this deployment, the Pages edge timed out against the raw RPC hosts while gnoweb remained reachable, so the tested fallback returns an advisory **partial** result, never **ready**. A rendered page does not prove pending-submission state, transaction success, node synchronization, or independent RPC agreement.
 
 Use the GitHub Actions gate for direct-RPC release verification from the CI runner. Its live Onyx smoke runs on a six-hour schedule or by manual workflow dispatch because public RPC availability can fluctuate.
 
