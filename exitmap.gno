@@ -150,7 +150,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 		start = 1
 	}
 	out := "## 1. Launchpad deposits\n\n"
-	out += "Source: [GnoSwap Launchpad proxy](" + launchpadSource + "). Each deposit is checked against its recorded depositor. The scan is bounded to 25 IDs per page; missing IDs are skipped.\n\n"
+	out += "Source: [GnoSwap Launchpad proxy](" + launchpadSource + "). Each deposit is checked against its recorded depositor. The scan is bounded to 50 IDs per page; missing IDs are skipped.\n\n"
 	packet := "Launchpad deposits requiring attention:\n"
 	if total <= 0 {
 		return out + "No Launchpad deposits have been allocated on this network yet.\n\n", packet + "None found.\n", DepositStats{Total: total}
