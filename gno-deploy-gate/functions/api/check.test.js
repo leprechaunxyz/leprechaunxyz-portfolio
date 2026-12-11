@@ -105,6 +105,14 @@ test('rejects invalid package paths before making RPC calls', async () => {
   assert.match(result.data.error, /valid gno.land/);
 });
 
+test('supports a fast gnoweb-only fallback after browser RPC failure', async () => {
+  const result = await check({ ...base, fallbackOnly: true });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.fallbackMode, true);
+  assert.equal(result.data.checks.find(x => x.title === 'Gno web fallback').status, 'pass');
+});
+
 test('returns a cautious gnoweb fallback when RPCs are unreachable but the realm page renders', async () => {
   scenario.offlineHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
   const result = await check(base);
