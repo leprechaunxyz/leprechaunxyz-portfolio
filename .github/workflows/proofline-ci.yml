@@ -38,6 +38,7 @@ jobs:
           print("Extracted Proofline browser application.")
           PY
           node --check /tmp/proofline-app.js
+          node --check proofline/functions/api/rpc.js
       - name: Verify Gno package against pinned Onyx exports
         working-directory: proofline
         run: make verify
