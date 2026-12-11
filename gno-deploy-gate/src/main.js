@@ -91,7 +91,7 @@ form.addEventListener('submit', async (event) => {
       const response = await fetch('/api/check', {
         method: 'POST',
         headers: {'content-type':'application/json'},
-        body: JSON.stringify(request)
+        body: JSON.stringify({ ...request, fallbackOnly: true })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'The diagnostic request failed.');
