@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "test": "node --test"
+    "test": "node --test",
+    "dev": "npm run build && npx --yes wrangler pages dev dist"
   },
   "devDependencies": {
     "vite": "^6.1.0"
