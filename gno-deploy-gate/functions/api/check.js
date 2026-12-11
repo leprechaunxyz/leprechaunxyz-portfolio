@@ -59,6 +59,14 @@ async function query(base, route, data) {
   return { ok: !error && !/package not found|invalid package|not available/i.test(log), error, log, decoded };
 }
 
+function parsePackageMeta(decoded) {
+  if (!decoded) return null;
+  try {
+    const value = JSON.parse(decoded);
+    return value && typeof value === 'object' ? value : null;
+  } catch { return null; }
+}
+
 function check(status, title, detail) { return { status, title, detail }; }
 
 export async function onRequestPost({ request }) {
@@ -77,13 +85,19 @@ export async function onRequestPost({ request }) {
     const endpointResults = await Promise.all(config.rpc.map(async (rpc) => {
       try {
         const chain = await status(rpc);
+        const metaQuery = await query(rpc, 'qpkgmeta_json', packagePath);
+        const packageMeta = parsePackageMeta(metaQuery.decoded);
+        const metaStatus = ['live', 'inert', 'absent'].includes(String(packageMeta?.status || '').toLowerCase())
+          ? String(packageMeta.status).toLowerCase() : null;
         const pkg = await query(rpc, 'qfuncs', packagePath);
+        const packageStatus = metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
+        const packageVisible = metaStatus ? metaStatus === 'live' : pkg.ok;
         const tx = transactionHash ? await txStatus(rpc, transactionHash).catch(error => ({ found: false, error: error.message })) : null;
         let render = null;
-        if (packagePath.includes('/r/')) render = await query(rpc, 'qrender', packagePath + ':');
-        return { rpc, chain, pkg, tx, render, error: null };
+        if (packagePath.includes('/r/') && packageVisible) render = await query(rpc, 'qrender', packagePath + ':');
+        return { rpc, chain, metaQuery, packageMeta, packageStatus, packageVisible, pkg, tx, render, error: null };
       } catch (error) {
-        return { rpc, chain: null, pkg: null, tx: null, render: null, error: error.name === 'AbortError' ? 'RPC timed out' : error.message };
+        return { rpc, chain: null, metaQuery: null, packageMeta: null, packageStatus: 'unknown', packageVisible: false, pkg: null, tx: null, render: null, error: error.name === 'AbortError' ? 'RPC timed out' : error.message };
       }
     }));
 
@@ -91,7 +105,7 @@ export async function onRequestPost({ request }) {
     if (!usable.length) return Response.json({ error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.' }, { status: 502 });
 
     const primary = usable[0];
-    const visibleCount = usable.filter(x => x.pkg?.ok).length;
+    const visibleCount = usable.filter(x => x.packageVisible).length;
     const pkgVisible = visibleCount > 0;
     const allEndpointsVisible = visibleCount === usable.length;
     const renderable = packagePath.includes('/r/') && usable.some(x => x.render?.ok);
@@ -101,14 +115,23 @@ export async function onRequestPost({ request }) {
     const heightSpread = maxHeight - minHeight;
     const height = maxHeight.toLocaleString('en-US');
     const allSynced = usable.every(x => x.chain.catchingUp === false);
-    const pkgAgreement = usable.every(x => x.pkg?.ok === usable[0].pkg?.ok);
+    const pkgAgreement = usable.every(x => x.packageStatus === usable[0].packageStatus);
     const rpcAgreement = usable.length > 1 && pkgAgreement && heightSpread <= 10;
-    const pkgError = primary.pkg?.log || primary.pkg?.error?.message || 'The package was not resolved by vm/qfuncs. It may be pending activation, or this RPC may be behind.';
-    const concisePkgError = (pkgError.match(/package not found: .+/i) || [pkgError.split(String.fromCharCode(10))[0]])[0].slice(0, 220);
+    const pkgError = primary.packageMeta?.reason || primary.pkg?.log || primary.pkg?.error?.message || 'The package was not resolved by vm/qpkgmeta_json or vm/qfuncs. It may be pending activation, or this RPC may be behind.';
+    const concisePkgError = String(pkgError).slice(0, 220);
     const endpointCount = config.rpc.length;
     const allConfiguredResponded = usable.length === endpointCount;
     const txFoundSuccess = usable.some(x => x.tx?.found && x.tx.code === 0);
     const txFoundAny = usable.some(x => x.tx?.found);
+    const inertReason = usable.find(x => x.packageStatus === 'inert' && x.packageMeta?.reason)?.packageMeta?.reason;
+    const packageDetail = allEndpointsVisible
+      ? 'vm/qpkgmeta_json reports live and vm/qfuncs resolves the package on every responding RPC endpoint.'
+      : usable.every(x => x.packageStatus === 'inert')
+        ? 'The chain reports this package as inert (submitted but not enabled).' + (inertReason ? ' Reason: ' + String(inertReason).slice(0, 180) : '')
+        : usable.every(x => x.packageStatus === 'absent')
+          ? 'The chain reports this package as absent. No submission is recorded at this path.'
+          : pkgVisible ? visibleCount + ' of ' + usable.length + ' responding RPC endpoints report the package as live.'
+            : concisePkgError;
     const consistencyDetail = usable.length === 1
       ? 'Only one RPC endpoint is configured for this network; independent cross-node agreement cannot be established.'
       : !pkgAgreement
@@ -121,7 +144,7 @@ export async function onRequestPost({ request }) {
       check(allConfiguredResponded ? 'pass' : 'warn', 'RPC endpoint reachability', usable.length + ' of ' + endpointCount + ' configured endpoint(s) responded. Latest observed height: ' + height + '.'),
       check(allSynced ? 'pass' : 'warn', 'Node synchronization', allSynced ? 'Every responding node reports that it is not catching up.' : 'At least one responding node may still be catching up or did not expose sync status.'),
       ...(transactionHash ? [check(txFoundSuccess ? 'pass' : txFoundAny ? 'fail' : 'warn', 'Deployment transaction', txFoundSuccess ? 'Included successfully at height ' + usable.find(x => x.tx?.found && x.tx.code === 0).tx.height + '.' : txFoundAny ? (usable.find(x => x.tx?.found).tx.log || 'Transaction was included but returned a non-zero execution code.') : 'This RPC did not find the hash. It may be pending, rejected, or not indexed here; absence is not proof of failure.')] : []),
-      check(allEndpointsVisible ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package queryability', allEndpointsVisible ? 'vm/qfuncs resolved the package on every responding RPC endpoint.' : pkgVisible ? visibleCount + ' of ' + usable.length + ' responding RPC endpoints resolved the package. Wait for propagation and retry.' : concisePkgError),
+      check(allEndpointsVisible ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package activation state', packageDetail),
       check(!packagePath.includes('/r/') ? 'na' : !pkgVisible ? 'pending' : renderable ? 'pass' : 'warn', 'Read-only realm smoke test', !packagePath.includes('/r/') ? 'Not applicable: this is a pure package path, not a realm.' : !pkgVisible ? 'Not run because no responding endpoint can resolve the package yet.' : renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The realm may still be ready; add a custom read-only function check if it does not implement Render().'),
       check(endpointCount === 1 ? 'na' : usable.length < 2 ? 'warn' : rpcAgreement ? 'pass' : 'warn', 'Independent RPC agreement', consistencyDetail)
     ];
@@ -137,7 +160,8 @@ export async function onRequestPost({ request }) {
       transactionHash: transactionHash || null,
       endpoints: endpointResults.map(x => ({
         rpc: x.rpc, height: x.chain?.height || null, catchingUp: x.chain?.catchingUp ?? null,
-        packageVisible: x.pkg?.ok ?? null, transactionFound: x.tx?.found ?? null, error: x.error
+        packageStatus: x.packageStatus, packageReason: x.packageMeta?.reason || null,
+        packageVisible: x.packageVisible ?? null, transactionFound: x.tx?.found ?? null, error: x.error
       }))
     }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
