@@ -496,7 +496,7 @@ func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
 	out += "ExitMap links to the existing GnoSwap LP dashboard instead of duplicating its full position inventory. The dashboard is a community project marked experimental and unaudited; use it as a reference, not as the sole source for a financial decision.\n\n"
 	if runtime.ChainID() == "onyx-1" {
-		out += "[Open the Onyx gsdash copy for this address](" + gsdashURL(owner) + "). It is deployed under an address-based package path.\n\n"
+		out += "[Open the Onyx gsdash copy for this address](" + gsdashURL(owner) + "). It is deployed under an address-based package path. Its current source still emits a mainnet-style pagination prefix, so verify any next-page link; do not treat one page as a complete LP inventory.\n\n"
 	} else {
 		out += "[Open mainnet gsdash for this address](" + gsdashURL(owner) + ").\n\n"
 	}
