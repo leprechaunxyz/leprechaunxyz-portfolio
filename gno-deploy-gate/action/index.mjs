@@ -140,8 +140,9 @@ async function main() {
     const heightSpread = heights.length ? Math.max(...heights) - Math.min(...heights) : Infinity;
     const agreement = config.rpc.length === 1 || (usable.length === config.rpc.length &&
       usable.every(x => x.packageStatus === usable[0].packageStatus) && heightSpread <= 10);
-    const txSuccess = !transactionHash || usable.some(x => x.transaction?.found && x.transaction.code === 0);
-    const txFailure = transactionHash && usable.some(x => x.transaction?.found && x.transaction.code !== 0);
+    const foundTransactions = usable.filter(x => x.transaction?.found);
+    const txSuccess = !transactionHash || (foundTransactions.length > 0 && foundTransactions.every(x => x.transaction.code === 0));
+    const txFailure = Boolean(transactionHash && foundTransactions.some(x => x.transaction.code !== 0));
     const packageStatus = usable.length
       ? usable.every(x => x.packageStatus === 'inert') ? 'inert'
         : usable.every(x => x.packageStatus === 'absent') ? 'absent'
