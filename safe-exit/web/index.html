@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Read-only GnoSwap exit readiness for Launchpad deposits and governance lockups.">
+  <title>SafeExit — GnoSwap exit readiness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#101820;--panel:#1a2630;--line:#34434d;--ink:#edf2f3;--muted:#a8b7bd;--teal:#83c2b8;--amber:#e8b86a;--red:#e28c86}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 480px at 12% -10%,#23413e 0%,transparent 62%),var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
+    a{color:var(--teal)}.shell{width:min(1080px,calc(100% - 36px));margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.03em}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#a2d8ce,#4f938c);display:grid;place-items:center;color:#10201f;font-weight:800}
+    .network{font:12px "DM Mono",monospace;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:99px}
+    main{padding:64px 0 48px}.eyebrow{font:12px "DM Mono",monospace;letter-spacing:.12em;color:var(--teal);text-transform:uppercase}
+    h1{font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.055em;max-width:800px;margin:16px 0 20px}
+    .lead{font-size:18px;color:#c5d0d4;max-width:700px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:18px;margin-top:38px}
+    .panel{background:linear-gradient(160deg,#1d2c35,#17232c);border:1px solid var(--line);border-radius:18px;padding:26px}
+    .panel h2{font-size:19px;margin:0 0 8px}.panel p{color:var(--muted);margin:0 0 18px}
+    label{display:block;font:11px "DM Mono",monospace;letter-spacing:.08em;color:#b8c7cc;margin-bottom:9px}
+    .entry{display:flex;gap:10px}.entry input{min-width:0;flex:1;background:#0e171e;border:1px solid #455760;color:var(--ink);border-radius:10px;padding:14px;font:14px "DM Mono",monospace;outline:none}
+    .entry input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #83c2b81c}
+    button{border:0;border-radius:10px;background:var(--teal);color:#10201f;padding:0 19px;font-weight:700;cursor:pointer;white-space:nowrap}
+    button:hover{filter:brightness(1.08)}.error{min-height:22px;color:var(--red);font-size:13px;margin-top:9px}
+    .steps{display:grid;gap:16px}.step{display:grid;grid-template-columns:28px 1fr;gap:10px}.num{width:25px;height:25px;border-radius:8px;background:#29413f;color:var(--teal);display:grid;place-items:center;font:12px "DM Mono",monospace}
+    .step b{display:block;font-size:14px}.step span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+    .notice{margin-top:18px;border:1px solid #7b5e36;background:#2c281f;border-radius:14px;padding:17px 19px;color:#e7d4b4;font-size:14px}
+    .notice strong{color:#f2c77f}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .feature{padding:20px;background:#17232c;border:1px solid var(--line);border-radius:14px}.feature b{display:block;margin-bottom:5px}.feature p{margin:0;color:var(--muted);font-size:13px}
+    footer{padding:25px 0 42px;color:#819198;border-top:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    @media(max-width:760px){main{padding-top:42px}.grid{grid-template-columns:1fr}.features{grid-template-columns:1fr}.panel{padding:21px}.entry{flex-direction:column}.entry button{padding:14px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="mark">S</div><span>SafeExit</span></div>
+      <div class="network">ONYX TESTNET · READ ONLY</div>
+    </header>
+    <main>
+      <div class="eyebrow">GnoSwap account migration planner</div>
+      <h1>Know what can move.<br>Know what must stay.</h1>
+      <p class="lead">Social Login is scheduled to sunset on 31 December 2026. SafeExit reads your public GnoSwap positions and explains the Launchpad maturities, governance cooldowns and rewards that may remain tied to your original address.</p>
+      <div class="grid">
+        <section class="panel">
+          <h2>Check an account</h2>
+          <p>Enter a public Gno address. No wallet connection or credentials required.</p>
+          <form id="lookup" novalidate>
+            <label for="address">PUBLIC GNO ADDRESS</label>
+            <div class="entry">
+              <input id="address" name="address" inputmode="text" autocomplete="off" spellcheck="false" placeholder="g1..." maxlength="64" required>
+              <button type="submit">Review account →</button>
+            </div>
+            <div id="error" class="error" role="status" aria-live="polite"></div>
+          </form>
+          <div class="notice"><strong>Never enter a seed phrase or private key.</strong> SafeExit cannot recover accounts, unlock deposits, transfer tokens or sign transactions.</div>
+        </section>
+        <aside class="panel">
+          <h2>What happens next</h2>
+          <div class="steps">
+            <div class="step"><div class="num">01</div><div><b>Read live positions</b><span>Launchpad deposits, GNS/xGNS balances and governance state.</span></div></div>
+            <div class="step"><div class="num">02</div><div><b>Map your deadlines</b><span>Tier maturity and the current on-chain undelegation lockup.</span></div></div>
+            <div class="step"><div class="num">03</div><div><b>Protect the original address</b><span>Identify what may remain locked and what needs a same-address wallet export.</span></div></div>
+          </div>
+        </aside>
+      </div>
+      <div class="features">
+        <div class="feature"><b>Launchpad lockups</b><p>Find deposits by their recorded owner, with principal, tier, maturity and withdrawal state.</p></div>
+        <div class="feature"><b>Governance cooldowns</b><p>Read the live undelegation period and show pending withdrawal collectability.</p></div>
+        <div class="feature"><b>Same-address continuity</b><p>Understand why a new address cannot automatically control positions held by the old one.</p></div>
+      </div>
+    </main>
+    <footer>
+      <span>SafeExit is an independent, read-only community tool. Not affiliated with GnoSwap or Adena.</span>
+      <span><a href="https://docs.gnoswap.io/references/faq">Wallet export guidance</a> · <a href="https://gnoswap.io/portfolio">GnoSwap Portfolio</a></span>
+    </footer>
+  </div>
+  <script>
+    const REALM_BASE = "https://gno.land/r/g1youraddress/safeexit";
+    const form = document.getElementById("lookup");
+    const field = document.getElementById("address");
+    const error = document.getElementById("error");
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const value = field.value.trim();
+      if (!/^g1[0-9a-z]{38,58}$/.test(value)) {
+        error.textContent = "Enter a valid-looking Gno address beginning with g1.";
+        field.focus();
+        return;
+      }
+      error.textContent = "";
+      window.location.href = REALM_BASE + "/" + encodeURIComponent(value);
+    });
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("address")) field.value = params.get("address");
+  </script>
+</body>
+</html>
