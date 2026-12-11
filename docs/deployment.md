@@ -24,7 +24,7 @@ The Test13 and mainnet Gov Staker packages expose different APIs. The check scri
 
     make check
 
-The script uses Gno CLI v1.8.0 and tx-exports commit 1455bd0cbea4b6c0da65365b0a61c50e12be6953. It does not need a wallet or signer.
+The script uses Gno CLI v1.8.0 and tx-exports commit 6082a8408c45aed9a62c97fb599b778bb96b722f. It does not need a wallet or signer.
 
 ## 3. Deploy the hackathon demo to Test13
 
