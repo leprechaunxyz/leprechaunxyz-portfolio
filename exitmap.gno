@@ -429,6 +429,8 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 		status = "REVIEW TIMING"
 	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && governance.CollectableAmount == 0 && !governance.HasClaimableRewards && deposits.End < deposits.Total {
 		status = "SCAN INCOMPLETE"
+	} else if deposits.End < deposits.Total {
+		status = "POSITIONS FOUND — MORE TO SCAN"
 	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && governance.CollectableAmount == 0 && !governance.HasClaimableRewards && deposits.ReadErrors == 0 && !governance.GovernanceDataIncomplete && governance.RewardDataAvailable {
 		status = "NO ACTIVE LAUNCHPAD / GOVERNANCE POSITIONS IN SCANNED RANGE"
 	}
