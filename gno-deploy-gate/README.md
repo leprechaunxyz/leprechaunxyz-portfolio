@@ -20,3 +20,6 @@ The `functions/api/check.js` endpoint is a Cloudflare Pages Function. Deploy wit
 
 ## Scope
 No wallet connection, signing, transaction submission, private key handling, or paid action. Network support starts with Gno mainnet and Onyx testnet.
+
+
+Deployment target: Cloudflare Pages (`gno-deploy-gate.pages.dev`).
