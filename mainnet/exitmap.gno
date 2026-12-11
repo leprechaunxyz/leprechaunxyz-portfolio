@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	pageSize            = 25
+	pageSize            = 50
 	gnsScale            = 1000000
 	sunsetEarliestUTC   = 1798624800 // 2026-12-30 10:00 UTC.
 	sunsetLatestUTC     = 1798804800 // 2027-01-01 12:00 UTC.
@@ -226,7 +226,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 	out += "**Scan coverage:** IDs " + formatInt64(int64(start)) + "–" + formatInt64(int64(end)) + " of " + formatInt64(int64(total)) + ". Matching records: " + formatInt64(int64(matches)) + "; active: " + formatInt64(int64(active)) + ".\n\n"
 	if end < total {
 		nextRoute := owner.String() + "/deposits/from/" + formatInt64(int64(end+1))
-		out += "[Continue scanning the next 25 deposit IDs](" + routeURL(nextRoute) + ")\n\n"
+		out += "[Continue scanning the next 50 deposit IDs](" + routeURL(nextRoute) + ")\n\n"
 	}
 	out += "No Launchpad accrued-reward amount is estimated here. The legacy accumulated-reward field is not a reliable live claimable balance. Verify project-token amounts in GnoSwap itself.\n\n"
 	if active == 0 && matches == 0 {
