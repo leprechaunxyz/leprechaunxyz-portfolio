@@ -42,7 +42,7 @@ The product is not another explorer and does not claim to invent package metadat
 ## Limitations and open risks
 
 - Mainnet currently has one configured public RPC endpoint in this app, so cross-node agreement cannot be established there. Onyx is configured with two RPC endpoints.
-- Cloudflare Pages edge requests to both configured Onyx RPC hosts timed out during browser-level testing, while the gnoweb frontend was reachable. The browser UI therefore falls back to a clearly labeled advisory gnoweb page check and never reports `ready` from that fallback. The GitHub Action, tested from a GitHub Actions runner, is the direct-RPC release gate.
+- Cloudflare Pages edge requests to both configured Onyx RPC hosts timed out during browser-level testing, while the gnoweb frontend was reachable. The browser UI now attempts direct RPC from the visitor's browser first, then uses a clearly labeled advisory gnoweb page check through the Pages Function if direct access fails; it never reports `ready` from that fallback. The GitHub Action, tested from a GitHub Actions runner, is the direct-RPC release gate.
 - A transaction not found by an RPC is ambiguous: pending, rejected, or not indexed. The UI reports that uncertainty rather than calling it a failure.
 - A successful `Render()` call is a smoke test, not a full functional or security audit.
 - The GitHub Action currently lives in a subdirectory of the owner's portfolio repository because the connected GitHub integration did not expose repository-creation capability. Cloudflare Pages is scoped to this subdirectory and its dedicated production branch. This should be moved to a dedicated repository before broad public adoption.
