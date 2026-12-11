@@ -9,7 +9,8 @@ A successful broadcast is not the same as a live, queryable package. Proofline c
 - Browser verifier: implemented in `index.html`.
 - Live RPC reads: implemented against Gno JSON-RPC / ABCI query endpoints.
 - Historical case study: based on the public Onyx activation report in [gnolang/gno#6597](https://github.com/gnolang/gno/issues/6597).
-- Gno receipt registry: package source is being prepared; deployment requires a Gno address and a local wallet signature.
+- Gno receipt registry: implemented as a Gno realm; it stores the report digest, package/transaction identifiers, status, observed height, and the authenticated recording address. Deployment requires a Gno address and a local Adena wallet signature.
+- Wallet-assisted receipt anchoring: implemented in the UI but remains unavailable until the registry realm is deployed under its final address.
 - No wallet connection or transaction signing is required for read-only verification.
 
 ## What it checks
@@ -30,7 +31,7 @@ Open `index.html` in a modern browser. For browsers that block cross-origin RPC 
 - Onyx: `https://rpc.onyx.testnets.gno.land:443` (`onyx-1`)
 - Mainnet: `https://rpc.gno.land:443` (`gnoland-1`)
 
-The app uses read-only JSON-RPC calls. It never requests private keys, seed phrases, or wallet signatures.
+The verifier uses read-only JSON-RPC calls. Anchoring a report is an optional, separate action that asks Adena to sign a single realm call; Proofline never sees or requests private keys or seed phrases.
 
 ## Why this exists
 
