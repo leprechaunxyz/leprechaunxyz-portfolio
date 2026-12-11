@@ -18,7 +18,8 @@ Deploy Gate turns that sequence into one check:
 2. Read the chain's authoritative `vm/qpkgmeta_json` package state.
 3. Confirm package queryability through `vm/qfuncs`.
 4. Compare all configured RPC endpoints and their sync state.
-5. Optionally run a read-only `vm/qrender` realm smoke test. Render is optional and never blocks readiness by itself.
+5. Optionally run a read-only `vm/qrender` realm smoke test.
+6. Optionally execute a developer-selected exported function through `vm/qeval` on every configured RPC endpoint. This is a functional smoke test in read-only mode; only primitive arguments are supported. A supplied function check must pass on every configured node before the result is marked ready.
 6. Return a structured diagnostic report, or keep polling through a GitHub Actions step until the package is ready.
 
 ## Why it is Gno-native
