@@ -66,6 +66,14 @@ function mockFetch(input) {
         }
       }));
     }
+    if (route.includes('qeval')) {
+      const failed = scenario.smokeFailsHosts.includes(host);
+      return Promise.resolve(json({ result: { response: { ResponseBase: {
+        Error: failed ? 'function call failed' : null,
+        Log: failed ? 'function call failed' : '',
+        Data: btoa('true')
+      } } } }));
+    }
     if (route.includes('qrender')) {
       return Promise.resolve(json({
         result: {
@@ -102,6 +110,7 @@ beforeEach(() => {
     catchingUp: {},
     heights: {},
     renderFails: false,
+    smokeFailsHosts: [],
     tx: 'not-found'
   };
 });
@@ -150,6 +159,43 @@ test('treats Render as optional', async () => {
   const result = await checkRpcReadiness(base);
   assert.equal(result.data.overall, 'ready');
   assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'warn');
+});
+
+
+test('requires an optional exported function smoke check to pass on every configured RPC', async () => {
+  const expression = 'gno.land/r/gnoland/test.Health()';
+  const result = await checkRpcReadiness({ ...base, smokeExpression: expression });
+  assert.equal(result.data.overall, 'ready');
+  assert.equal(result.data.smokeExpression, expression);
+  assert.equal(result.data.endpoints.every(x => x.smokeOk === true), true);
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only function smoke test').status, 'pass');
+});
+
+test('fails closed when a read-only function smoke check fails on one RPC', async () => {
+  scenario.smokeFailsHosts = [ONYX_HOSTS[1]];
+  const result = await checkRpcReadiness({ ...base, smokeExpression: 'gno.land/r/gnoland/test.Health()' });
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.endpoints[0].smokeOk, true);
+  assert.equal(result.data.endpoints[1].smokeOk, false);
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only function smoke test').status, 'fail');
+});
+
+test('rejects smoke expressions outside the selected package or with arguments', async () => {
+  await assert.rejects(
+    checkRpcReadiness({ ...base, smokeExpression: 'gno.land/r/other/realm.Health()' }),
+    /exact package/
+  );
+  await assert.rejects(
+    checkRpcReadiness({ ...base, smokeExpression: 'gno.land/r/gnoland/test.Health(1)' }),
+    /zero-argument/
+  );
+});
+
+test('rejects invalid Gno package identifiers before making RPC calls', async () => {
+  await assert.rejects(
+    checkRpcReadiness({ ...base, packagePath: 'gno.land/r/gnoland/Bad-Name' }),
+    /lowercase Go identifier/
+  );
 });
 
 test('supports a single Mainnet RPC while marking independent agreement not applicable', async () => {
