@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install pinned Gno toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/gnolang/gno/v1.8.1/misc/install.sh | sh
+          echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
       - name: Check browser JavaScript syntax
         run: |
           python3 - <<'PY'
