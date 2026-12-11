@@ -1,5 +1,9 @@
 name: ExitMap Gno checks
 
+concurrency:
+  group: exitmap-gno-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [exitmap-hackathon]
