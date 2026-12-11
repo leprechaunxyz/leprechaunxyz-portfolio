@@ -61,4 +61,6 @@ Add a verification step immediately after your `gnokey maketx addpkg` step. The 
 
 Action outputs: `ready`, `package-status`, `block-height`, and `report-json`. Package status can include `live-pending`, `live-unqueryable`, or `mixed` when the newest submission is parked or RPCs disagree. It performs read-only RPC queries only; it does not deploy, sign, or need a wallet.
 
+The example uses the release branch for convenience. For production workflows, pin the action to a reviewed full commit SHA so updates cannot silently change the code your pipeline executes.
+
 See [the ecosystem/competitor assessment](docs/landscape.md) for the product boundary and known adjacent tools.
