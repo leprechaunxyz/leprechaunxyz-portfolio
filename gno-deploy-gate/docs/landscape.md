@@ -16,6 +16,16 @@ Primary protocol references:
 - [Gno getting started / deploy to a shared network](https://docs.gno.land/builders/getting-started/)
 - [gnokey deployment guide and qpkgmeta_json](https://docs.gno.land/users/interact-with-gnokey/)
 
+## Evidence from the documented operator workflow
+
+This is a documented workflow gap, not a quantified market-size claim:
+
+- The official getting-started guide says a fresh package may need a short activation delay; if a call fails immediately after `addpkg`, wait and retry. If the package is still unknown after about a minute, the documented recovery path is to ask in Discord. It also points to the Gno Package Approval Service for refusal reasons.
+- The `gnokey` guide separately documents `vm/qpkgmeta_json` as the status check for `live`, `inert`, and `absent`, including the approver-waiting message.
+- A public operator guide for `r/moul/home` describes mainnet's inert code-submission policy: an `addpkg` can return success while the package is parked and not callable; the operator notes that a refusal can be easy to miss and advises checking rather than assuming.
+
+These sources establish the state transition and manual recovery work. They do not establish how often developers hit it or the size of demand; that still needs interviews and usage data.
+
 ## Existing products and adjacent tools
 
 | Existing tool | What it already does | Gno Deploy Gate's boundary |
