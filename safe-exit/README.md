@@ -59,3 +59,14 @@ Public site: https://safe-exit.pages.dev (deployment pending first verified Gno 
 ## Development status
 
 This branch is the SafeExit implementation track. Do not describe the realm as deployed until it has passed the Gno toolchain checks, been published to Onyx under the team's address-based namespace, and been verified through its public Render route.
+
+
+## Demo preview
+
+The static demo is published at the Cloudflare Pages project URL. Open the page and select **Open sample report** to walk through the account-readiness report, Positions, Governance, and Action plan views. The sample values are illustrative and are visibly labeled as simulated; they are not live Onyx account data.
+
+The public-address form is intentionally non-operational in the preview until the Gno realm is published. It does not accept credentials or imply that a real address has been queried.
+
+## Live Onyx deployment status
+
+The Gno realm source and unit tests are present, and the pinned Gno v1.8.1 verification passed on commit `ea78aa062edc3398f0f8fcac6b90b10fc793f932`. The realm package namespace still contains the `g1youraddress` placeholder. A live Onyx deployment requires replacing that namespace with the deployer's public Gno address and submitting an `addpkg` transaction signed locally by the owner. Until that owner-signed deployment is complete and the public Render route is verified, SafeExit must be described as a demo preview, not a live account analyzer or a hackathon-ready Onyx deployment.
