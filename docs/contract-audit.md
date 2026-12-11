@@ -1,17 +1,17 @@
 # GnoSwap contract audit
 
-**Source snapshot:** gnolang/tx-exports commit 1455bd0cbea4b6c0da65365b0a61c50e12be6953.
+**Source snapshot:** gnolang/tx-exports commit 6082a8408c45aed9a62c97fb599b778bb96b722f.
 
 This records the API boundary used by ExitMap. It is not an audit of the whole GnoSwap protocol. The Test13 and mainnet proxy packages are not API-identical, so the repository maintains separate Gno source variants.
 
 ## Launchpad
 
 Sources:
-- [Test13 Launchpad proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/launchpad/proxy.gno)
-- [Test13 Launchpad getters](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
-- [Test13 deposit type](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/launchpad/deposit.gno)
-- [Mainnet Launchpad proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/launchpad/proxy.gno)
-- [Mainnet Launchpad getters](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
+- [Test13 Launchpad proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/launchpad/proxy.gno)
+- [Test13 Launchpad getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
+- [Test13 deposit type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/launchpad/deposit.gno)
+- [Mainnet Launchpad proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/launchpad/proxy.gno)
+- [Mainnet Launchpad getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
 
 Verified API facts:
 - GetCurrentDepositId() returns the allocated deposit counter.
@@ -30,18 +30,18 @@ Important limitation:
 ### Test13 API
 
 Sources:
-- [Test13 Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
-- [Test13 getters](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
-- [Test13 delegation type](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/gov/staker/delegation.gno)
-- [Test13 withdrawal type](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/gov/staker/delegation_withdraw.gno)
+- [Test13 Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
+- [Test13 getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
+- [Test13 delegation type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/delegation.gno)
+- [Test13 withdrawal type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/delegation_withdraw.gno)
 
 Test13 exposes GetDelegatorDelegateeCount(address), GetDelegatorDelegateeAddresses(address, offset, count), GetUserDelegationIDs(delegator, delegatee), and GetDelegation(id). The Test13 source uses these methods and applies bounded caps to delegatees, delegation IDs and withdrawal records.
 
 ### Mainnet API
 
 Sources:
-- [Mainnet Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
-- [Mainnet getters](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
+- [Mainnet Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
+- [Mainnet getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
 
 Mainnet exposes GetDelegatorDelegations(address) and GetDelegations() read-only trees. The mainnet source iterates those trees; it does not call the Test13-only GetDelegation(id) getter.
 
@@ -52,10 +52,10 @@ Both variants read GetUnDelegationLockupPeriod(), GetDelegationWithdrawCount(id)
 ## LP staker exit behavior differs by network
 
 Sources:
-- [Test13 staker proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/staker/proxy.gno)
-- [Test13 staker implementation](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/test13.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
-- [Mainnet staker proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/staker/proxy.gno)
-- [Mainnet staker implementation](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
+- [Test13 staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/staker/proxy.gno)
+- [Test13 staker implementation](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
+- [Mainnet staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/staker/proxy.gno)
+- [Mainnet staker implementation](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
 
 - **Test13:** only the recorded depositor can call UnStakeToken. It invokes reward collection for pending internal GNS and external rewards before unstaking, then returns the LP NFT to the original owner. The user must inspect the transaction result and move any reward tokens paid to the original address separately. This Test13 demo does not claim to inventory LP positions.
 - **Mainnet:** only the recorded depositor can call UnStakeToken. It records an exit checkpoint and returns the NFT to the original owner. CollectReward, CollectEmissionReward and CollectExternalIncentiveReward can collect checkpoint rewards; the payout remains pinned to the original owner captured at unstake. The NFT can be transferred after unstaking, but rewards paid to the old address still need to be moved from that address. The mainnet version links to [gsdash](https://gno.land/r/moul/x/gsdash/v0) instead of duplicating its LP inventory.
