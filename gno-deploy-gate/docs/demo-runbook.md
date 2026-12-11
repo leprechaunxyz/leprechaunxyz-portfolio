@@ -6,7 +6,7 @@
 - Keep the network selector on **Onyx Testnet**.
 - Use the known-good realm: `gno.land/r/gnoland/wugnot`.
 - Open the GitHub Actions workflow: https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/workflows/gno-deploy-gate-ci.yml
-- A successful live Onyx integration run was recorded at https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/runs/48814521438. Public RPC availability can fluctuate; rerun the scheduled/manual smoke before recording if possible.
+- A successful live Onyx integration run was recorded at https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/runs/48814521438. Public RPC availability can fluctuate; manually dispatch the smoke workflow on the release branch before recording if possible.
 - Never present a fallback or cached result as a direct RPC success.
 
 ## Walkthrough
