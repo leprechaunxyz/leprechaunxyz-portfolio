@@ -316,10 +316,3 @@ export async function checkRpcReadiness({
     }
   };
 }
-);
-  if (!pattern.test(raw)) {
-    throw new Error('Use a read-only exported function call for this exact package, with primitive arguments only (string, number, or boolean). Example: ' + packagePath + '.Health().');
-  }
-  return raw;
-}
-
