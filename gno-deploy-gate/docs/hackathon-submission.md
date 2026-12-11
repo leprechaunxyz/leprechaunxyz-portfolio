@@ -29,11 +29,11 @@ The readiness model is built around Gno's own package lifecycle and query surfac
 
 Open the live checker: https://gno-deploy-gate.pages.dev
 
-- Mainnet known-good realm: `gno.land/r/gnoland/wugnot`
+- Mainnet manual check: `gno.land/r/gnoland/wugnot` (configured; not the CI smoke-test target)
 - Onyx known-good realm: `gno.land/r/gnoland/wugnot`
 - Negative control: `gno.land/r/gnoland/not-a-real-realm-2026` (expected absent/blocked)
 
-The product has been live-tested against both configured networks. The known-good realm returned `live` package metadata and successful read-only realm rendering on Mainnet and both Onyx RPC endpoints. The negative control returned `absent` and `blocked`. Automated tests also cover `inert` submissions and a `live` package with a newer parked redeployment.
+The GitHub Actions live integration job has successfully checked the known-good realm `gno.land/r/gnoland/wugnot` against both configured Onyx RPC endpoints and asserted `ready=true` with package status `live`. The app also supports Mainnet, but this release's automated live smoke test targets Onyx. The negative-control absent-package behavior and pending redeploy edge cases are covered by the regression suite. Read-only realm rendering is exercised when available, but is not a readiness requirement.
 
 ## Build
 
