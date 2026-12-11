@@ -194,10 +194,14 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
     if(jobs[3].status==="fulfilled"){latestHeight=jobs[3].value?.sync_info?.latest_block_height||null;evidence.push(["RPC node","Status endpoint responded"]);}else{evidence.push(["RPC node",jobs[3].reason?.message||"Status unavailable"]);}
     const txState=txResult?"included":"unknown";
     const code=txResult?.tx_result?.code;
+    const txEventText=JSON.stringify(txResult?.tx_result?.events||[]);
+    const txPathMatches=txEventText.includes(pkg);
+    const txPathEvidence=txPathMatches?"The transaction event payload contains the supplied package path.":"The transaction response did not expose a package-path match; the receipt-to-package link remains unconfirmed.";
     const txOk=!!txResult&&Number(code)===0;
     const txHeight=txResult?.height||null;
     if(txResult)checks.push({icon:txOk?"✓":"!",title:"Transaction inclusion",detail:txOk?"The transaction hash is present and its execution code is 0.":("The transaction is included, but execution code is "+code+"."),state:txOk?"ok":"no",label:txOk?"Success":"Failed"});
     else checks.push({icon:"?",title:"Transaction inclusion",detail:"The exact hash could not be confirmed. This can mean an unknown hash or an RPC/indexer problem.",state:"unknown",label:"Unknown"});
+    checks.push({icon:txPathMatches?"✓":"?",title:"Transaction ↔ package link",detail:txPathEvidence,state:txPathMatches?"ok":"unknown",label:txPathMatches?"Matched":"Unconfirmed"});
     const ps=metaResult?.status||"unknown";
     if(ps==="live")checks.push({icon:"✓",title:"Package lifecycle",detail:"On-chain package metadata reports the package as live and enabled.",state:"ok",label:"Live"});
     else if(ps==="inert")checks.push({icon:"…",title:"Package lifecycle",detail:"The package is stored but not enabled yet. It may be awaiting approval or activation.",state:"wait",label:"Inert"});
@@ -208,7 +212,7 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
     else checks.push({icon:"?",title:"Source visibility",detail:sourceError||"No package file listing was returned.",state:"unknown",label:"Unknown"});
     const latest=Number(latestHeight||0),th=Number(txHeight||0);
     if(latest&&th&&latest>=th)evidence.push(["Chain progress","Latest node height is "+(latest-th)+" blocks after the transaction"]);
-    if(txOk&&ps==="live"&&hasFiles){
+    if(txOk&&ps==="live"&&hasFiles&&txPathMatches){
       checks.push({icon:"✓",title:"Deployment proof",detail:"Transaction, live package metadata and source listing agree at the time of this check.",state:"ok",label:"Verified"});
       render({pkg,tx,network:n.name,txHeight,latestHeight,packageStatus:ps,sourceState:"readable",txState,overall:"Verified live",overallClass:"good",title:"Deployment verified",checks,action:"Your package is live and its source is queryable. You can share the realm link, while keeping this report as a point-in-time verification.",evidence});
     }else if(txOk&&ps==="inert"){
@@ -217,6 +221,8 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
     }else if(txOk&&ps==="absent"){
       checks.push({icon:"!",title:"Deployment proof",detail:"The transaction is included, but the package is absent from the queried application state.",state:"no",label:"Mismatch"});
       render({pkg,tx,network:n.name,txHeight,latestHeight,packageStatus:ps,sourceState:"unknown",txState,overall:"State mismatch",overallClass:"bad",title:"Transaction and package state disagree",checks,action:"Do not redeploy blindly. Re-check against a fresh node/height and inspect the transaction result and package metadata. A query/indexer lag or an application-level add-package failure may explain the mismatch.",evidence,note:"This is a point-in-time result from one RPC endpoint. It does not establish whether the package was permanently rejected; verify again after chain state advances."});
+    }else if(txOk&&ps==="live"&&hasFiles&&!txPathMatches){
+      render({pkg,tx,network:n.name,txHeight,latestHeight,packageStatus:ps,sourceState:"readable",txState,overall:"Package live · receipt link unconfirmed",overallClass:"warn",title:"Package is live; transaction link is unconfirmed",checks,action:"The package is live and its source is queryable, but the RPC response did not expose enough event data to prove that the supplied transaction deployed this exact package. Verify the addpkg event or provide the matching deployment receipt.",evidence,note:"Proofline refuses to mark a deployment fully verified unless the transaction can be tied to the supplied package path. The package itself is visible at the time of this check."});
     }else if(!txResult&&ps==="live"&&hasFiles){
       checks.push({icon:"!",title:"Deployment proof",detail:"The package is live and source is readable, but the supplied transaction hash was not found.",state:"wait",label:"Partial"});
       render({pkg,tx,network:n.name,txHeight,latestHeight,packageStatus:ps,sourceState:"readable",txState,overall:"Package live · receipt unconfirmed",overallClass:"warn",title:"Package is live; transaction unconfirmed",checks,action:"The package itself is visible. Check that the supplied hash belongs to this deployment or use the original addpkg receipt.",evidence});
