@@ -4,7 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0b1014" />
-<meta name="description" content="Verify whether a Gno package is deployed, activated, queryable and callable on-chain." />
+<meta name="description" content="Verify Gno package activation and queryability across RPC nodes. Add a deployment readiness gate to GitHub Actions." />
+<meta property="og:title" content="Gno Deploy Gate" />
+<meta property="og:description" content="Know whether your Gno package is actually ready before you share it." />
+<meta property="og:type" content="website" />
 <title>Gno Deploy Gate — Deployment Readiness</title>
 </head>
 <body>
@@ -43,6 +46,24 @@
   </aside>
 </section>
 <section class="results" id="results"><div class="empty-state"><div class="empty-icon">⌁</div><span class="eyebrow">AWAITING PACKAGE PATH</span><h2>Know before you share.</h2><p>Enter a deployed Gno package path to verify what the network can actually see — not just what a transaction explorer says was submitted.</p><div class="empty-steps"><span>01 · Chain health</span><span>02 · Package visibility</span><span>03 · Read-only execution</span></div></div></section>
+<section class="ci-section">
+  <div class="ci-copy">
+    <span class="eyebrow">AUTOMATE THE LAST MILE</span>
+    <h2>Make readiness<br/><em>a release gate.</em></h2>
+    <p>Put the same checks in your deployment pipeline. Your GitHub workflow waits until Gno reports the package as live and queryable across configured RPC nodes.</p>
+    <a href="https://github.com/leprechaunxyz/leprechaunxyz-portfolio/tree/gno-deploy-gate-live/gno-deploy-gate" target="_blank" rel="noreferrer">Read the integration guide ↗</a>
+  </div>
+  <div class="ci-code">
+    <div class="code-top"><span>GITHUB ACTIONS · YAML</span><button id="copy-action" type="button">COPY STEP ↗</button></div>
+    <pre><code>- name: Verify Gno deployment
+  uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live
+  with:
+    package-path: ${{ vars.GNO_PACKAGE_PATH }}
+    network: onyx
+    timeout-seconds: 180</code></pre>
+    <p>Read-only. No wallet, signing key, or transaction submission.</p>
+  </div>
+</section>
 <footer><span>GNO DEPLOY GATE · BUILT FOR GNOLAND</span><span class="footer-right">READ-ONLY DIAGNOSTICS · <span id="updated-at">AWAITING FIRST CHECK</span></span></footer>
 </div>
 <script type="module" src="/src/main.js"></script>
