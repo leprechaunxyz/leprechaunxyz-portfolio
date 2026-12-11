@@ -3,10 +3,11 @@
 ## Before recording
 
 - Open the production app: https://gno-deploy-gate.pages.dev
-- Confirm the network selector is **Onyx Testnet**.
+- Keep the network selector on **Onyx Testnet**.
 - Use the known-good realm: `gno.land/r/gnoland/wugnot`.
-- Keep the GitHub Actions live-smoke run open in another tab: https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/workflows/gno-deploy-gate-ci.yml
-- Do not present a simulated or cached result as a live network response.
+- Open the GitHub Actions workflow: https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/workflows/gno-deploy-gate-ci.yml
+- A successful live Onyx integration run was recorded at https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/runs/48814521438. Public RPC availability can fluctuate; rerun the scheduled/manual smoke before recording if possible.
+- Never present a fallback or cached result as a direct RPC success.
 
 ## Walkthrough
 
@@ -14,32 +15,27 @@
 
 “On Gno, a successful package submission doesn't automatically mean the latest version is active and callable. A package can be parked for approval, RPC nodes can disagree, and a transaction receipt alone doesn't tell a developer whether the realm is ready to share.”
 
-**0:15–0:35 — Live readiness check**
+**0:15–0:35 — Browser checker and honest fallback**
 
-“Gno Deploy Gate checks the chain's package lifecycle metadata, verifies that the package resolves through the query interface, checks node sync and RPC agreement, and can inspect a supplied transaction hash. It is read-only: no wallet connection, signing key, or transaction submission.”
+“Gno Deploy Gate first tries the configured RPC endpoints. In this Cloudflare deployment, the edge cannot reliably reach those RPC hosts, so the browser checker falls back to the network's gnoweb page. Notice it returns a partial result, not a green ready state. A rendered page is useful evidence of availability, but it cannot prove pending-submission state, transaction success, node sync, or independent RPC agreement.”
 
-Enter `gno.land/r/gnoland/wugnot` on Onyx and run the check. Show the endpoint-by-endpoint status and the diagnostic report.
+Enter `gno.land/r/gnoland/wugnot` on Onyx and run the check. Show the RPC timeout rows, the gnoweb fallback pass, and the explicit limitation note.
 
-**0:35–0:55 — Fail-closed behavior**
+**0:35–1:05 — Direct-RPC CI gate**
 
-“Ready is deliberately strict. If the latest submission is inert or pending, if a node is behind, if the package cannot be queried, or if configured RPCs disagree, the tool does not return a green ready state. Render is an optional smoke test because not every realm implements Render().”
+“The GitHub Action runs from the CI runner, where direct RPC access is available. It queries `vm/qpkgmeta_json`, confirms `vm/qfuncs` queryability, checks node sync and agreement, and optionally checks a supplied transaction and `vm/qrender`. It polls and blocks the job until the latest submission is ready.”
 
-If showing the negative control, use `gno.land/r/gnoland/not-a-real-realm-2026` and label it clearly as an expected absent-package test. Do not imply that a failed lookup proves a transaction failed.
+Show the workflow file and the successful live Onyx run linked above. The job asserted `ready=true` and `package-status=live`.
 
-**0:55–1:15 — CI integration**
+**1:05–1:30 — Why Gno / roadmap**
 
-“Teams can make the same check a release gate. The composite GitHub Action polls until the latest package submission is live and queryable across the configured RPC endpoints, then exposes outputs and a job summary. A deployment pipeline can stop before publishing a broken realm.”
-
-Show `action.yml`, the workflow step, and the successful live Onyx integration job.
-
-**1:15–1:30 — Why Gno / next step**
-
-“This is built around Gno's package lifecycle and native VM query surface, not a generic transaction explorer. The first release focuses on dependable post-deploy verification; next we can add independently operated RPC providers and realm-specific read-only smoke checks.”
+“This is built around Gno's package lifecycle and native VM query surface, not another transaction explorer. Next we want a reliable RPC path from the browser edge, more independently operated RPC providers, and realm-specific read-only smoke checks.”
 
 ## Claims to keep precise
 
-- The live GitHub Actions smoke test is verified against both configured Onyx RPC endpoints.
-- Mainnet is supported by the app, but the CI live-smoke target is Onyx.
+- The GitHub Action has a successful live Onyx run against both configured RPC endpoints. Public network availability is intermittent; do not imply every run succeeds.
+- The browser checker currently uses an advisory gnoweb fallback when the Cloudflare edge cannot reach raw RPC. It never reports ready in fallback mode.
+- Mainnet is supported by the app, but the live CI smoke target is Onyx.
 - Mainnet currently has one configured RPC endpoint, so it cannot provide multi-provider agreement.
-- A successful `Render()` is a useful optional signal, not proof that every application-specific workflow works.
+- A successful `Render()` call is a smoke test, not a full functional or security audit.
 - Do not claim the tool deploys packages, submits transactions, guarantees consensus, or replaces a full application test suite.
