@@ -88,38 +88,55 @@ export async function onRequestPost({ request }) {
     }));
 
     const usable = endpointResults.filter(x => x.chain);
-    if (!usable.length) return Response.json({ error: 'Could not reach the selected Gno RPC endpoint. Try again or switch network.' }, { status: 502 });
+    if (!usable.length) return Response.json({ error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.' }, { status: 502 });
 
     const primary = endpointResults[0];
-    const pkgVisible = usable.some(x => x.pkg?.ok);
-    const renderable = packagePath.includes('/p/') || usable.some(x => x.render?.ok);
+    const visibleCount = usable.filter(x => x.pkg?.ok).length;
+    const pkgVisible = visibleCount > 0;
+    const allEndpointsVisible = visibleCount === usable.length;
+    const renderable = packagePath.includes('/r/') && usable.some(x => x.render?.ok);
     const heights = usable.map(x => Number(x.chain.height || 0));
-    const height = Math.max(...heights).toLocaleString('en-US');
+    const minHeight = Math.min(...heights);
+    const maxHeight = Math.max(...heights);
+    const heightSpread = maxHeight - minHeight;
+    const height = maxHeight.toLocaleString('en-US');
     const allSynced = usable.every(x => x.chain.catchingUp === false);
+    const pkgAgreement = usable.every(x => x.pkg?.ok === usable[0].pkg?.ok);
+    const rpcAgreement = usable.length > 1 && pkgAgreement && heightSpread <= 10;
     const pkgError = primary.pkg?.log || primary.pkg?.error?.message || 'The package was not resolved by vm/qfuncs. It may be pending activation, or this RPC may be behind.';
     const concisePkgError = (pkgError.match(/package not found: .+/i) || [pkgError.split(String.fromCharCode(10))[0]])[0].slice(0, 220);
-    const consistency = usable.length > 1
-      ? (usable.every(x => x.pkg?.ok === usable[0].pkg?.ok) ? 'Configured RPC endpoints agree on package visibility.' : 'Configured RPC endpoints disagree. This can indicate node or query propagation lag; wait and check again.')
-      : 'One public RPC endpoint was checked for this network.';
+    const endpointCount = config.rpc.length;
+    const allConfiguredResponded = usable.length === endpointCount;
+    const consistencyDetail = usable.length === 1
+      ? 'Only one RPC endpoint is configured for this network; independent cross-node agreement cannot be established.'
+      : !pkgAgreement
+        ? 'Configured RPC endpoints disagree about package visibility. This can indicate propagation lag or node inconsistency.'
+        : heightSpread > 10
+          ? 'RPC nodes differ by ' + heightSpread + ' blocks, exceeding the 10-block tolerance.'
+          : 'Configured RPC endpoints agree on package visibility and are within ' + heightSpread + ' blocks of one another.';
 
     const checks = [
-      check('pass', 'RPC endpoint reachable', usable.length + ' of ' + config.rpc.length + ' configured endpoint(s) responded. Latest observed height: ' + height + '.'),
-      check(allSynced ? 'pass' : 'warn', 'Node synchronization', allSynced ? 'The responding node reports that it is not catching up.' : 'The node may still be catching up or did not expose sync status.'),
+      check(allConfiguredResponded ? 'pass' : 'warn', 'RPC endpoint reachability', usable.length + ' of ' + endpointCount + ' configured endpoint(s) responded. Latest observed height: ' + height + '.'),
+      check(allSynced ? 'pass' : 'warn', 'Node synchronization', allSynced ? 'Every responding node reports that it is not catching up.' : 'At least one responding node may still be catching up or did not expose sync status.'),
       ...(transactionHash ? [check(usable.some(x => x.tx?.found && x.tx.code === 0) ? 'pass' : usable.some(x => x.tx?.found) ? 'fail' : 'warn', 'Deployment transaction', usable.some(x => x.tx?.found && x.tx.code === 0) ? 'Included successfully at height ' + usable.find(x => x.tx?.found && x.tx.code === 0).tx.height + '.' : usable.some(x => x.tx?.found) ? (usable.find(x => x.tx?.found).tx.log || 'Transaction was included but returned a non-zero execution code.') : 'This RPC did not find the hash. It may be pending, rejected, or not indexed here; absence is not proof of failure.')] : []),
-      check(pkgVisible ? 'pass' : 'fail', 'Package visible to application queries', pkgVisible ? 'vm/qfuncs resolved the package on at least one responding endpoint.' : concisePkgError),
-      check(!pkgVisible ? 'pending' : packagePath.includes('/p/') || renderable ? 'pass' : 'warn', packagePath.includes('/r/') ? 'Realm read-only execution' : 'Pure package query', packagePath.includes('/r/') ? (!pkgVisible ? 'Not run: the package is not yet visible to vm/qfuncs.' : renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The package can still be ready; add a custom read-only function check if your realm does not implement Render().') : 'Pure packages do not expose a realm Render method; package visibility is checked through vm/qfuncs.'),
-      check(usable.length > 1 && endpointResults.some(x => x.error) ? 'warn' : 'pass', 'RPC consistency', consistency)
+      check(allEndpointsVisible ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package queryability', allEndpointsVisible ? 'vm/qfuncs resolved the package on every responding RPC endpoint.' : pkgVisible ? visibleCount + ' of ' + usable.length + ' responding RPC endpoints resolved the package. Wait for propagation and retry.' : concisePkgError),
+      check(!packagePath.includes('/r/') ? 'na' : !pkgVisible ? 'pending' : renderable ? 'pass' : 'warn', 'Read-only realm smoke test', !packagePath.includes('/r/') ? 'Not applicable: this is a pure package path, not a realm.' : !pkgVisible ? 'Not run because no responding endpoint can resolve the package yet.' : renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The realm may still be ready; add a custom read-only function check if it does not implement Render().'),
+      check(usable.length === 1 ? 'na' : rpcAgreement ? 'pass' : 'warn', 'Independent RPC agreement', consistencyDetail)
     ];
 
-    const passed = checks.filter(x => x.status === 'pass').length;
-    const score = Math.round((passed / checks.length) * 100);
-    const overall = pkgVisible && allSynced ? 'ready' : pkgVisible ? 'partial' : 'blocked';
-    const note = 'Read-only diagnostics only. Gno realms are not required to implement Render(). A transaction missing from an RPC response may be pending, rejected, or not indexed; a missing package response is not proof that addpkg failed. This tool does not submit transactions or inspect private wallet state.';
+    const overall = !pkgVisible ? 'blocked' : allEndpointsVisible && allSynced && (usable.length === 1 || rpcAgreement) ? 'ready' : 'partial';
+    const passedChecks = checks.filter(x => x.status === 'pass').length;
+    const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
+    const note = 'Read-only diagnostics only. “Ready” means the package is queryable on every responding configured endpoint and those nodes report synchronized status. A transaction missing from an RPC response may be pending, rejected, or not indexed; absence is not proof of failure. Gno realms are not required to implement Render(). This tool does not submit transactions or inspect private wallet state.';
     return Response.json({
       packagePath, network: networkKey, networkLabel: config.label, height, checkedAt: new Date().toISOString(),
-      overall, score, checks, note, explorerUrl: config.explorer + '/' + packagePath.replace('gno.land/', ''),
+      overall, passedChecks, applicableChecks, checks, note,
+      explorerUrl: config.explorer + '/' + packagePath.replace('gno.land/', ''),
       transactionHash: transactionHash || null,
-      endpoints: endpointResults.map(x => ({ rpc: x.rpc, height: x.chain?.height || null, error: x.error }))
+      endpoints: endpointResults.map(x => ({
+        rpc: x.rpc, height: x.chain?.height || null, catchingUp: x.chain?.catchingUp ?? null,
+        packageVisible: x.pkg?.ok ?? null, transactionFound: x.tx?.found ?? null, error: x.error
+      }))
     }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
     return Response.json({ error: error.message || 'Unexpected diagnostic error.' }, { status: 500 });
