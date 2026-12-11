@@ -35,6 +35,7 @@ async function rpcGet(base, path, params, fetchImpl, timeoutMs) {
   try {
     const response = await fetchImpl(url, {
       signal: controller.signal,
+      cache: 'no-store',
       headers: { accept: 'application/json' }
     });
     if (!response.ok) throw new Error('RPC HTTP ' + response.status);
