@@ -21,6 +21,14 @@ function rpcStatus(host) {
 
 function rpcAbci(url, host) {
   const route = url.searchParams.get('path') || '';
+  if (route.includes('qpkgmeta_json')) {
+    if (scenario.metaUnsupportedHosts.includes(host)) {
+      return { result: { response: { ResponseBase: { Error: 'unknown query', Log: 'query not found', Data: '' } } } };
+    }
+    const status = scenario.inertHosts.includes(host) ? 'inert' : scenario.visibleHosts.includes(host) ? 'live' : 'absent';
+    const reason = status === 'inert' ? 'waiting for a package approver to enable it' : '';
+    return { result: { response: { ResponseBase: { Error: null, Log: '', Data: btoa(JSON.stringify({ status, reason, pending: status === 'inert' })) } } } };
+  }
   if (route.includes('qfuncs')) {
     const visible = scenario.visibleHosts.includes(host);
     return {
@@ -46,6 +54,8 @@ function rpcAbci(url, host) {
 beforeEach(() => {
   scenario = {
     visibleHosts: ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'],
+    inertHosts: [],
+    metaUnsupportedHosts: [],
     catchingUp: {},
     heights: {},
     offlineHosts: [],
@@ -95,6 +105,21 @@ test('reports ready only when both configured Onyx RPCs agree and are synced', a
   assert.equal(result.data.overall, 'ready');
   assert.equal(result.data.endpoints.length, 2);
   assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'pass');
+});
+
+test('distinguishes an inert package waiting for approval from an absent package', async () => {
+  scenario.inertHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'blocked');
+  assert.match(result.data.checks.find(x => x.title === 'Package activation state').detail, /inert/);
+  assert.match(result.data.checks.find(x => x.title === 'Package activation state').detail, /approver/);
+});
+
+test('falls back to qfuncs when qpkgmeta_json is unsupported', async () => {
+  scenario.metaUnsupportedHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'ready');
+  assert.equal(result.data.endpoints[0].packageStatus, 'live');
 });
 
 test('blocks a package that is not visible to any responding RPC', async () => {
