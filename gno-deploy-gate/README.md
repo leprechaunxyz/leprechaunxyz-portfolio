@@ -44,7 +44,7 @@ Add a verification step immediately after your `gnokey maketx addpkg` step. The 
 
 ```yaml
 - name: Verify Gno deployment
-  uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@ gno-deploy-gate-live
+  uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live
   with:
     package-path: ${{ vars.GNO_PACKAGE_PATH }}
     network: onyx
@@ -53,7 +53,6 @@ Add a verification step immediately after your `gnokey maketx addpkg` step. The 
     poll-interval-seconds: 5
 ```
 
-Remove the space between `@` and the branch ref in the `uses` line when copying: `uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live`.
 
 Action outputs: `ready`, `package-status`, `block-height`, and `report-json`. It performs read-only RPC queries only; it does not deploy, sign, or need a wallet.
 
