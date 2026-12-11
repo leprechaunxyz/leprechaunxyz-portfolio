@@ -57,8 +57,8 @@ Sources:
 - [Mainnet staker proxy](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/staker/proxy.gno)
 - [Mainnet staker implementation](https://github.com/gnolang/tx-exports/blob/1455bd0cbea4b6c0da65365b0a61c50e12be6953/mainnet.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
 
-- **Test13:** UnStakeToken invokes reward collection before unstaking, then returns the LP NFT to the original owner. The user must inspect the transaction result and move any reward tokens paid to the original address separately. This Test13 demo does not claim to inventory LP positions.
-- **Mainnet:** UnStakeToken records an exit checkpoint and returns the NFT to the original owner. CollectReward, CollectEmissionReward and CollectExternalIncentiveReward can collect checkpoint rewards; the payout remains pinned to the original owner captured at unstake. The NFT can be transferred after unstaking, but rewards paid to the old address still need to be moved from that address. The mainnet version links to [gsdash](https://gno.land/r/moul/x/gsdash/v0) instead of duplicating its LP inventory.
+- **Test13:** only the recorded depositor can call UnStakeToken. It invokes reward collection for pending internal GNS and external rewards before unstaking, then returns the LP NFT to the original owner. The user must inspect the transaction result and move any reward tokens paid to the original address separately. This Test13 demo does not claim to inventory LP positions.
+- **Mainnet:** only the recorded depositor can call UnStakeToken. It records an exit checkpoint and returns the NFT to the original owner. CollectReward, CollectEmissionReward and CollectExternalIncentiveReward can collect checkpoint rewards; the payout remains pinned to the original owner captured at unstake. The NFT can be transferred after unstaking, but rewards paid to the old address still need to be moved from that address. The mainnet version links to [gsdash](https://gno.land/r/moul/x/gsdash/v0) instead of duplicating its LP inventory.
 
 These differences are why the two network variants are kept separate.
 
