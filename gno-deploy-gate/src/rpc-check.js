@@ -31,10 +31,20 @@ function normalizeTxHash(value) {
 function normalizeSmokeExpression(value, packagePath) {
   const raw = String(value || '').trim();
   if (!raw) return '';
-  if (raw.length > 512 || /[\\r\\n;]/.test(raw)) {
-    throw new Error('Read-only function check must be a single expression of 512 characters or fewer.');
+  if (raw.length > 512 || /[\r\n;]/.test(raw) || !raw.startsWith(packagePath + '.')) {
+    throw new Error('Read-only function check must be a single expression for the selected package, 512 characters or fewer.');
   }
-  const escapedPath = packagePath.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\async function rpcGet(base, path, params, fetchImpl, timeoutMs) {');
+  const call = raw.slice(packagePath.length + 1);
+  const match = call.match(/^([A-Z][A-Za-z0-9_]*)\((.*)\)$/);
+  const primitive = '"(?:[^"\\\\]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|true|false';
+  const argsValid = new RegExp('^(?:' + primitive + '(?:\\s*,\\s*' + primitive + ')*)?$');
+  if (!match || !argsValid.test(match[2].trim())) {
+    throw new Error('Use an exported function call for this exact package with primitive arguments only (string, number, or boolean). Example: ' + packagePath + '.Health().');
+  }
+  return raw;
+}
+
+async function rpcGet(base, path, params, fetchImpl, timeoutMs) {');
   const primitive = '(?:"(?:[^"\\\\\\\\]|\\\\\\\\.)*"|-?(?:\\\\d+(?:\\\\.\\\\d+)?)|true|false)';
   const pattern = new RegExp('^' + escapedPath + '\\\\.[A-Z][A-Za-z0-9_]*\\\\(\\\\s*(?:' + primitive + '(?:\\\\s*,\\\\s*' + primitive + ')*)?\\\\s*\\\\)
   const url = new URL(path, base);
