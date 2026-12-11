@@ -1,10 +1,13 @@
 package exitmap
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
-func TestValidAddressShape(t *testing.T) {
+func TestValidAddressChecksum(t *testing.T) {
 	if !validAddress("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5") {
-		t.Fatal("expected a plausible public Gno address to pass basic shape validation")
+		t.Fatal("expected a valid Gno bech32 address to pass checksum validation")
 	}
 	if validAddress("not-an-address") {
 		t.Fatal("non-address string must be rejected")
@@ -13,7 +16,25 @@ func TestValidAddressShape(t *testing.T) {
 		t.Fatal("short address must be rejected")
 	}
 	if validAddress("g1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA") {
-		t.Fatal("uppercase characters must be rejected by basic shape validation")
+		t.Fatal("invalid bech32 checksum must be rejected")
+	}
+}
+
+func TestQueryValue(t *testing.T) {
+	if queryValue("report?address=g1abc&other=value", "address") != "g1abc" {
+		t.Fatal("address query value was not extracted")
+	}
+	if queryValue("report?other=value", "address") != "" {
+		t.Fatal("missing address query must return empty")
+	}
+}
+
+func TestSafeText(t *testing.T) {
+	value := safeText("line1\n[line2]*_\x60<script>|#")
+	for _, forbidden := range []string{"\n", "[", "]", "*", "_", "<", ">", "|", "#", "\\"} {
+		if strings.Contains(value, forbidden) {
+			t.Fatal("unsafe Markdown character survived text sanitization")
+		}
 	}
 }
 
