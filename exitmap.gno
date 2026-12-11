@@ -8,6 +8,7 @@ import (
 
 	launchpad "gno.land/r/gnoswap/launchpad"
 	staker "gno.land/r/gnoswap/gov/staker"
+	mux "gno.land/p/nt/mux/v0"
 	sanitize "gno.land/p/nt/markdown/sanitize/v0"
 	ufmt "gno.land/p/nt/ufmt/v0"
 )
@@ -49,6 +50,22 @@ type GovernanceStats struct {
 	Urgent              bool
 }
 
+var router = mux.NewRouter()
+
+func init() {
+	router.HandleFunc("report", func(res *mux.ResponseWriter, req *mux.Request) {
+		input := req.Query.Get("address")
+		if !validAddress(input) {
+			res.Write(renderInvalidAddress())
+			return
+		}
+		res.Write(renderAccountReport(address(input), time.Now().Unix()))
+	})
+	router.NotFoundHandler = func(res *mux.ResponseWriter, req *mux.Request) {
+		res.Write("# Page not found\n\nReturn to the ExitMap home page and submit a public Gno address.")
+	}
+}
+
 // Render accepts a public address as the first route segment.
 // Routes: /g1... ; /g1.../deposits/from/26 ; /g1.../governance.
 // This realm is read-only and never requests credentials or submits transactions.
@@ -59,6 +76,9 @@ func Render(path string) string {
 	clean := strings.Trim(strings.TrimSpace(path), "/")
 	if clean == "" {
 		return renderLanding()
+	}
+	if clean == "report" || strings.HasPrefix(clean, "report?") {
+		return router.Render(clean)
 	}
 	parts := strings.Split(clean, "/")
 	if len(parts) == 0 || !validAddress(parts[0]) {
@@ -84,6 +104,10 @@ func Render(path string) string {
 		return pageHeader(owner, now) + report + safetyFooter()
 	}
 
+	return renderAccountReport(owner, now)
+}
+
+func renderAccountReport(owner address, now int64) string {
 	deposits, depositPacket, depositStats := renderDeposits(owner, 1)
 	governance, governancePacket, governanceStats := renderGovernance(owner, now)
 	out := pageHeader(owner, now)
@@ -104,8 +128,11 @@ func renderLanding() string {
 	out := "# ExitMap\n\n"
 	out += "### Know what must move before Social Login ends.\n\n"
 	out += "Enter a public Gno address in this realm's route to inspect GnoSwap Launchpad deposits and governance withdrawals.\n\n"
-	out += "Example route: /g1yourpublicaddress\n\n"
-	out += "Connected network: " + networkLabel() + ". ExitMap reads the GnoSwap contracts deployed on this same chain. No wallet connection, seed phrase, private key, email, or social-login credential is required.\n\n"
+	out += "Enter the public address below. ExitMap reads the GnoSwap contracts deployed on this same chain.\n\n"
+	out += "<gno-form path=\"report\">\n"
+	out += "<gno-input name=\"address\" type=\"text\" placeholder=\"Public Gno address (g1...)\" required=\"true\" description=\"Public address only. Never enter a seed phrase or private key.\" />\n"
+	out += "</gno-form>\n\n"
+	out += "Connected network: " + networkLabel() + ". No wallet connection, private key, email, or social-login credential is required.\n\n"
 	out += "### What it checks\n\n"
 	out += "- Launchpad deposits, owner, principal, tier and maturity date.\n"
 	out += "- Governance delegations, undelegation lockups and pending withdrawal dates.\n"
