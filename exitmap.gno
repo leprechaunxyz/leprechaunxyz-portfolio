@@ -292,6 +292,8 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 			stats.GovernanceDataIncomplete = true
 		}
 		// ReadOnlyTree stops only when the callback returns true; false visits the next delegatee.
+		processedDelegations := 0
+		processedWithdrawals := 0
 		delegatorTree.IterateByOffset(0, treeSize, func(delegatee string, rawIDs any) bool {
 			ids, ok := rawIDs.([]int64)
 			if !ok {
@@ -303,6 +305,11 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 				stats.GovernanceDataIncomplete = true
 			}
 			for _, id := range ids {
+				if processedDelegations >= maxGovernanceRecords {
+					stats.GovernanceDataIncomplete = true
+					return true
+				}
+				processedDelegations++
 				raw := allDelegations.Get(formatInt64(int64(id)))
 				if raw == nil {
 					stats.GovernanceDataIncomplete = true
@@ -334,11 +341,13 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 				packet += " | collectable now " + formatGNS(collectable) + "\n"
 
 				withdrawCount := staker.GetDelegationWithdrawCount(id)
-				if withdrawCount > maxGovernanceRecords {
-					withdrawCount = maxGovernanceRecords
+				remainingWithdrawals := maxGovernanceRecords - processedWithdrawals
+				if withdrawCount > remainingWithdrawals {
+					withdrawCount = remainingWithdrawals
 					stats.GovernanceDataIncomplete = true
 				}
 				if withdrawCount > 0 {
+					processedWithdrawals += withdrawCount
 					withdrawals, err := staker.GetDelegationWithdraws(id, 0, withdrawCount)
 					if err == nil {
 						for _, withdrawal := range withdrawals {
@@ -368,9 +377,11 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 						out += "- Withdrawal history could not be read for this delegation.\n\n"
 						packet += "Warning: withdrawal history read failed for delegation #" + formatInt64(int64(id)) + ".\n"
 					}
+				} else if staker.GetDelegationWithdrawCount(id) > 0 {
+					stats.GovernanceDataIncomplete = true
 				}
 			}
-			return true
+			return false
 		})
 		if found == 0 {
 			if stats.GovernanceDataIncomplete {
