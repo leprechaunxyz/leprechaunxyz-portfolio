@@ -47,6 +47,8 @@ If the browser cannot reach direct RPC, the UI may return an advisory gnoweb fal
 
 The readiness policy is based on Gno's package lifecycle and VM query surface, not merely transaction indexing or explorer page availability. The core checks use `vm/qpkgmeta_json`, `vm/qfuncs`, optional `vm/qrender`, node `/status`, and optional `/tx`.
 
+The repository also includes a Gno-native reference realm in [`realm/`](../realm/README.md), exposing `Health()`, `Version()`, and `Render(path)`. CI formats, lints, and tests that realm. Before submission, the team must publish it under its own Onyx address namespace and run a live functional check; source code alone is not presented as a deployed component.
+
 ## Competitive boundary
 
 Gno explorers, gnoweb, Playground, `gnokey`, RPC endpoints, and custom CI scripts are adjacent alternatives or underlying primitives. The product does not claim that package metadata queries are novel. Its intended differentiation is a packaged, no-install readiness decision and a reusable CI gate that applies a consistent fail-closed policy across configured endpoints.
