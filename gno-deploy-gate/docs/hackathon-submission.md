@@ -35,6 +35,10 @@ Open the live checker: https://gno-deploy-gate.pages.dev
 
 The GitHub Actions live integration job has successfully checked the known-good realm `gno.land/r/gnoland/wugnot` against both configured Onyx RPC endpoints and asserted `ready=true` with package status `live`. The app also supports Mainnet, but this release's automated live smoke test targets Onyx. The negative-control absent-package behavior and pending redeploy edge cases are covered by the regression suite. Read-only realm rendering is exercised when available, but is not a readiness requirement.
 
+## Edge-network fallback
+
+The browser checker first attempts direct RPC queries. If the Cloudflare Pages edge cannot reach Gno RPC, it probes the network's gnoweb page and returns an advisory partial result only; it never marks the deployment ready from a rendered page alone. The GitHub Actions integration performs direct RPC checks from the CI runner and is the authoritative release gate in this deployment.
+
 ## Build
 
 - Frontend: Vite + vanilla JavaScript.
@@ -59,7 +63,7 @@ The distinction is a public no-install readiness checker plus a CI gate that app
 - Negative package test: absent/blocked.
 - Automated regression suite and production build: GitHub Actions.
 - GitHub Action source: `action.yml` and `action/index.mjs`.
-- Known limitation: Mainnet currently has one configured RPC endpoint; cross-node agreement is only possible on Onyx with the two configured endpoints.
+- Known limitation: Mainnet currently has one configured RPC endpoint; cross-node agreement is only possible on Onyx with the two configured endpoints. In this deployment, Cloudflare Pages edge requests to the raw RPC hosts timed out during browser-level verification, while gnoweb was reachable. The browser app therefore has a fail-closed advisory gnoweb fallback; the direct-RPC GitHub Action is the verified release gate.
 - Known packaging limitation: source currently lives in a dedicated branch and subdirectory of the owner's portfolio repository. A standalone repository should be created before wider adoption.
 
 ## Roadmap
