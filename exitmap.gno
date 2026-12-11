@@ -33,6 +33,7 @@ type DepositStats struct {
 	Active       int
 	HighAttention int
 	Uncertain    int
+	Matured      int
 }
 
 type GovernanceStats struct {
@@ -42,6 +43,9 @@ type GovernanceStats struct {
 	CollectableWithdrawals int
 	CollectableDelegations int
 	CollectableAmount   int64
+	ClaimableEmission   int64
+	ProtocolFeeTokens   int
+	HasClaimableRewards bool
 	Urgent              bool
 }
 
@@ -172,6 +176,10 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 			maturity = "Historical record"
 		} else {
 			active++
+			if deposit.EndTime() <= time.Now().Unix() {
+				state = "MATURED — original depositor should verify withdrawal"
+				stats.Matured++
+			}
 			stats.Active++
 			if deposit.EndTime() > sunsetLatestUTC {
 				stats.HighAttention++
@@ -190,6 +198,9 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 		out += "- **Maturity:** " + formatTime(deposit.EndTime()) + "\n"
 		out += "- **Sunset comparison:** " + maturity + "\n"
 		out += "- **State:** " + state + "\n\n"
+		if !deposit.IsWithdrawn() && deposit.EndTime() <= time.Now().Unix() {
+			out += "> **Action required:** this deposit is mature and has not been withdrawn. Only the recorded depositor can collect it. Use the official GnoSwap Launchpad flow while the original account remains accessible.\n\n"
+		}
 		if !deposit.IsWithdrawn() && deposit.EndTime() > sunsetLatestUTC {
 			out += "> **High attention:** this deposit matures after the widest possible interpretation of the announced sunset window. The public Launchpad contract requires the original depositor to collect it and exposes no deposit-owner transfer method. Preserve access to the original account and contact GnoSwap support. ExitMap cannot move this deposit.\n\n"
 		} else if !deposit.IsWithdrawn() && deposit.EndTime() >= sunsetEarliestUTC {
@@ -315,6 +326,9 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 	}
 
 	emissionReward, protocolFees, rewardErr := staker.GetClaimableRewardByAddress(owner)
+	stats.ClaimableEmission = emissionReward
+	stats.ProtocolFeeTokens = len(protocolFees)
+	stats.HasClaimableRewards = emissionReward > 0 || len(protocolFees) > 0
 	out += "### Claimable governance rewards\n\n"
 	if rewardErr != nil {
 		out += "Reward data could not be read. Verify directly in GnoSwap before acting.\n\n"
@@ -326,6 +340,9 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 		}
 		out += "\n"
 		packet += "Claimable GNS emission reward: " + formatGNS(emissionReward) + "\n"
+		for tokenPath, amount := range protocolFees {
+			packet += "Protocol-fee token " + sanitize.InlineText(tokenPath) + ": " + ufmt.Sprintf("%d", amount) + " raw base units.\n"
+		}
 	}
 	if latestSafe > 0 && now > latestSafe && stats.ActiveDelegations > 0 {
 		stats.Urgent = true
@@ -335,14 +352,14 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 
 func renderReadinessSummary(owner address, deposits DepositStats, governance GovernanceStats) string {
 	status := "POSITIONS FOUND — REVIEW BEFORE EXIT"
-	if deposits.HighAttention > 0 || governance.Urgent {
+	if deposits.HighAttention > 0 || deposits.Matured > 0 || governance.Urgent || governance.CollectableWithdrawals > 0 || governance.HasClaimableRewards {
 		status = "ACTION REQUIRED"
 	} else if deposits.Uncertain > 0 || governance.PendingWithdrawals > 0 {
 		status = "REVIEW TIMING"
 	} else if deposits.Matches == 0 && governance.Delegations == 0 && deposits.End < deposits.Total {
 		status = "SCAN INCOMPLETE"
-	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 {
-		status = "NO OPEN POSITIONS FOUND IN SCANNED RANGE"
+	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards {
+		status = "NO MATCHING LAUNCHPAD / GOVERNANCE POSITIONS"
 	}
 	out := "## Exit readiness\n\n"
 	out += "**" + status + "**\n\n"
@@ -350,10 +367,15 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	if deposits.Total <= 0 {
 		out += "| Launchpad | No deposit IDs allocated on this network |\n"
 	} else {
-		out += "| Launchpad | " + ufmt.Sprintf("%d", deposits.Active) + " active positions; " + ufmt.Sprintf("%d", deposits.HighAttention) + " high-attention; " + ufmt.Sprintf("%d", deposits.Uncertain) + " timing-uncertain |\n"
+		out += "| Launchpad | " + ufmt.Sprintf("%d", deposits.Active) + " not withdrawn; " + ufmt.Sprintf("%d", deposits.Matured) + " matured; " + ufmt.Sprintf("%d", deposits.HighAttention) + " after cutoff; " + ufmt.Sprintf("%d", deposits.Uncertain) + " timing-uncertain |\n"
 		out += "| Deposit coverage | IDs " + ufmt.Sprintf("%d", deposits.Start) + "–" + ufmt.Sprintf("%d", deposits.End) + " of " + ufmt.Sprintf("%d", deposits.Total) + " |\n"
 	}
 	out += "| Governance | " + ufmt.Sprintf("%d", governance.ActiveDelegations) + " active delegations; " + ufmt.Sprintf("%d", governance.PendingWithdrawals) + " locked withdrawals; " + ufmt.Sprintf("%d", governance.CollectableWithdrawals) + " collectable withdrawals |\n"
+	if governance.HasClaimableRewards {
+		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + ufmt.Sprintf("%d", governance.ProtocolFeeTokens) + " protocol-fee token entries |\n"
+	}
+	out += "| LP inventory | Not scanned here — use [gsdash](" + gsdashSource + owner.String() + ") |\n"
+	out += "| Liquid tokens | Not scanned here — use [GnoSwap Portfolio → Send](" + gnoswapSource + ") and [wallet scanner](" + walletScannerSource + ") |\n"
 	if governance.CollectableAmount > 0 {
 		out += "| Collectable governance amount | " + formatGNS(governance.CollectableAmount) + " |\n"
 	}
