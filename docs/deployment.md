@@ -58,7 +58,7 @@ The realm reads runtime.ChainID() and labels mainnet as gnoland-1 and Onyx as on
 
 Record both realm URLs separately:
 
-- Onyx demo: https://on.onyx.testnets.gno.land/r/<your-g1-address>/exitmap
+- Onyx demo: https://onyx.testnets.gno.land/r/<your-g1-address>/exitmap
 - Mainnet: https://gno.land/r/<your-g1-address>/exitmap
 
 Use the exact URLs returned by the network after deployment. Verify one address with known positions and one address with no positions. Never publish a real user's public address in the demo without their permission.
