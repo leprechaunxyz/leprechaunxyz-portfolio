@@ -126,7 +126,7 @@ test('blocks a package that is not visible to any responding RPC', async () => {
   scenario.visibleHosts = [];
   const result = await check(base);
   assert.equal(result.data.overall, 'blocked');
-  assert.equal(result.data.checks.find(x => x.title === 'Package queryability').status, 'fail');
+  assert.equal(result.data.checks.find(x => x.title === 'Package activation state').status, 'fail');
   assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'pending');
 });
 
@@ -176,6 +176,12 @@ test('marks Render not applicable for pure packages', async () => {
   const result = await check({ packagePath: 'gno.land/p/gnoland/stdlibs', network: 'onyx' });
   assert.equal(result.data.overall, 'ready');
   assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'na');
+});
+
+test('rejects malformed JSON with a client error', async () => {
+  const request = new Request('https://app.example/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{broken' });
+  const response = await onRequestPost({ request });
+  assert.equal(response.status, 400);
 });
 
 test('rejects malformed transaction hashes', async () => {
