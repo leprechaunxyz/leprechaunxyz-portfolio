@@ -3,7 +3,7 @@ package exitmap
 import "testing"
 
 func TestValidAddressShape(t *testing.T) {
-	if !validAddress("g1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq") {
+	if !validAddress("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5") {
 		t.Fatal("expected a plausible public Gno address to pass basic shape validation")
 	}
 	if validAddress("not-an-address") {
