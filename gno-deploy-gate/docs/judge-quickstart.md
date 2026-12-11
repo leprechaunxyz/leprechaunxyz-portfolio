@@ -1,8 +1,8 @@
-# Judge quickstart — Gno Deploy Gate
+# Judge quickstart — Deploy Gate
 
 ## 30-second overview
 
-**Gno Deploy Gate is a read-only deployment-readiness gate for Gno.land.** It checks whether a submitted package is actually active and callable, rather than treating a successful submission transaction as proof that a release is ready.
+**Deploy Gate is a read-only deployment-readiness gate for Gno.land.** It checks whether a submitted package is actually active and callable, rather than treating a successful submission transaction as proof that a release is ready.
 
 It can be used interactively in a browser or automatically in GitHub Actions.
 
