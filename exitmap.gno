@@ -21,6 +21,7 @@ const (
 	launchpadSource     = "r/gnoswap/launchpad"
 	governanceSource    = "r/gnoswap/gov/staker"
 	gsdashSource        = "r/moul/x/gsdash/v0:"
+	onyxGsdashSource    = "r/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/x/gsdash/v0:"
 	walletScannerSource = "https://gno.tools/wallet-scanner/"
 	gnoswapSource       = "https://gnoswap.io"
 )
@@ -463,9 +464,9 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 		out += "| Claimable governance rewards | No claimable rewards returned by the contract |\n"
 	}
 	if runtime.ChainID() == "onyx-1" {
-		out += "| LP inventory | Not indexed in the Onyx demo; use the mainnet instance for real positions |\n"
+		out += "| LP inventory | [Onyx gsdash community dashboard — experimental](" + gsdashURL(owner) + ") |\n"
 	} else {
-		out += "| LP inventory | Not scanned here — use [gsdash](" + chainURL(gsdashSource+owner.String()) + ") |\n"
+		out += "| LP inventory | [GnoSwap gsdash community dashboard — experimental](" + gsdashURL(owner) + ") |\n"
 	}
 	out += "| Liquid tokens | Not scanned here — use [GnoSwap Portfolio → Send](" + gnoswapSource + ") and [wallet scanner](" + walletScannerSource + ") |\n"
 	if governance.CollectableAmount > 0 {
@@ -493,10 +494,11 @@ func routeURL(route string) string {
 
 func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
+	out += "ExitMap links to the existing GnoSwap LP dashboard instead of duplicating its full position inventory. The dashboard is a community project marked experimental and unaudited; use it as a reference, not as the sole source for a financial decision.\n\n"
 	if runtime.ChainID() == "onyx-1" {
-		out += "The Onyx testnet export does not include the gsdash dashboard. This demo does not claim to inventory LP positions; use the mainnet ExitMap instance for real Social Login holdings.\n\n"
+		out += "[Open the Onyx gsdash copy for this address](" + gsdashURL(owner) + "). It is deployed under an address-based package path.\n\n"
 	} else {
-		out += "[Open the existing GnoSwap LP dashboard for this address](" + chainURL(gsdashSource+owner.String()) + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
+		out += "[Open mainnet gsdash for this address](" + gsdashURL(owner) + ").\n\n"
 	}
 	out += "1. Review each position in the existing dashboard.\n"
 	out += "2. Only the recorded depositor can unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
@@ -549,6 +551,13 @@ func networkHost() string {
 
 func chainURL(path string) string {
 	return networkHost() + "/" + path
+}
+
+func gsdashURL(owner address) string {
+	if runtime.ChainID() == "onyx-1" {
+		return chainURL(onyxGsdashSource + owner.String())
+	}
+	return chainURL(gsdashSource + owner.String())
 }
 
 func queryValue(path string, key string) string {
