@@ -31,18 +31,17 @@ prepare_exports() {
   cp -a "$TX_ROOT/$network.gno.land/extracted/." "$GNO_ROOT/examples/gno.land/"
 }
 
-check_package() {
-  local directory="$1"
-  local network="$2"
-  echo "==> Checking $network package in $directory"
+check_network() {
+  local network="$1"
+  echo "==> Checking ExitMap against $network GnoSwap exports"
   prepare_exports "$network"
   (
-    cd "$directory"
+    cd "$REPO_ROOT"
     "$GNO_BIN" fmt -w .
     "$GNO_BIN" lint -root-dir "$GNO_ROOT" .
     "$GNO_BIN" test -root-dir "$GNO_ROOT" .
   )
 }
 
-check_package "$REPO_ROOT" "test13"
-check_package "$REPO_ROOT/mainnet" "mainnet"
+check_network "onyx"
+check_network "mainnet"
