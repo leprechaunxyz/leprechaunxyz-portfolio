@@ -1,0 +1,48 @@
+name: FirstCall CI
+
+on:
+  push:
+    branches: [firstcall-live]
+    paths:
+      - "firstcall/**"
+      - ".github/workflows/firstcall-ci.yml"
+  pull_request:
+    paths:
+      - "firstcall/**"
+      - ".github/workflows/firstcall-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Gno toolchain
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/gnolang/gno/v1.8.1/misc/install.sh | sh
+          echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
+      - name: Check browser JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("firstcall/index.html").read_text()
+          match = re.search(r"<script>(.*?)</script>", html, re.S)
+          assert match, "No application script found"
+          Path("/tmp/firstcall-app.js").write_text(match.group(1))
+          assert 'bank/balances/' in html
+          assert 'vm/qeval' in html
+          assert 'Ping' in html
+          print("Extracted FirstCall browser application.")
+          PY
+          node --check /tmp/firstcall-app.js
+          node --check firstcall/functions/api/rpc.js
+          node --check firstcall/functions/api/faucet-health.js
+      - name: Verify Gno package against pinned Onyx exports
+        working-directory: firstcall
+        run: make verify
