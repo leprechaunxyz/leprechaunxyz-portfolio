@@ -1,0 +1,381 @@
+package exitmap
+
+import (
+	"strings"
+	"time"
+
+	launchpad "gno.land/r/gnoswap/launchpad"
+	staker "gno.land/r/gnoswap/gov/staker"
+	ufmt "gno.land/p/nt/ufmt/v0"
+)
+
+const (
+	pageSize            = 25
+	gnsScale            = 1000000
+	sunsetEarliestUTC   = 1798624800 // 2026-12-30 10:00 UTC.
+	sunsetLatestUTC     = 1798804800 // 2027-01-01 12:00 UTC.
+	safetyBufferSeconds = 86400
+	launchpadSource     = "https://gno.land/r/gnoswap/launchpad"
+	governanceSource    = "https://gno.land/r/gnoswap/gov/staker"
+	gsdashSource        = "https://gno.land/r/moul/x/gsdash/v0:"
+	walletScannerSource = "https://gno.tools/wallet-scanner/"
+	gnoswapSource       = "https://gnoswap.io"
+)
+
+// Render accepts a public address as the first route segment.
+// Routes: /g1... ; /g1.../deposits/from/26 ; /g1.../governance.
+// This realm is read-only and never requests credentials or submits transactions.
+func Render(path string) string {
+	clean := strings.Trim(strings.TrimSpace(path), "/")
+	if clean == "" {
+		return renderLanding()
+	}
+	parts := strings.Split(clean, "/")
+	if len(parts) == 0 || !validAddress(parts[0]) {
+		return renderInvalidAddress()
+	}
+	owner := address(parts[0])
+	now := time.Now().Unix()
+
+	if len(parts) > 1 && parts[1] == "deposits" {
+		start := int64(1)
+		if len(parts) >= 4 && parts[2] == "from" {
+			parsed, ok := parsePositiveInt(parts[3])
+			if !ok {
+				return renderInvalidPage()
+			}
+			start = parsed
+		}
+		report, _ := renderDeposits(owner, start)
+		return pageHeader(owner, now) + report + safetyFooter()
+	}
+	if len(parts) > 1 && parts[1] == "governance" {
+		report, _ := renderGovernance(owner, now)
+		return pageHeader(owner, now) + report + safetyFooter()
+	}
+
+	deposits, depositPacket := renderDeposits(owner, 1)
+	governance, governancePacket := renderGovernance(owner, now)
+	out := pageHeader(owner, now)
+	out += "## Exit overview\n\n"
+	out += "This report reads the Onyx GnoSwap contracts directly. It is a migration checklist, not a wallet recovery service.\n\n"
+	out += deposits + governance + renderLPHandoff(owner) + renderLiquidHandoff()
+	out += "## Support packet\n\n"
+	out += "Copy the report text below into a GnoSwap support ticket if needed. It contains public on-chain data only. It is not an official ticket and does not guarantee recovery.\n\n"
+	out += "~~~text\nEXITMAP SUPPORT SUMMARY\n"
+	out += "Network: Onyx testnet (onyx-1)\n"
+	out += "Public address: " + owner.String() + "\n"
+	out += "Snapshot time: " + formatTime(now) + "\n"
+	out += depositPacket + governancePacket + "~~~\n\n"
+	return out + safetyFooter()
+}
+
+func renderLanding() string {
+	out := "# ExitMap\n\n"
+	out += "### Know what must move before Social Login ends.\n\n"
+	out += "Enter a public Gno address in this realm's route to inspect GnoSwap Launchpad deposits and governance withdrawals.\n\n"
+	out += "Example route: /g1yourpublicaddress\n\n"
+	out += "ExitMap reads Onyx GnoSwap contracts directly. No wallet connection, seed phrase, private key, email, or social-login credential is required.\n\n"
+	out += "### What it checks\n\n"
+	out += "- Launchpad deposits, owner, principal, tier and maturity date.\n"
+	out += "- Governance delegations, undelegation lockups and pending withdrawal dates.\n"
+	out += "- LP handoff guidance, including the original-owner reward checkpoint.\n"
+	out += "- Links to existing tools for LP inventory and liquid token transfers.\n\n"
+	out += "**Important:** the announced Social Login sunset is 31 December 2026, but the exact shutdown hour and timezone have not been published. Cutoff-day positions are therefore classified as uncertain.\n\n"
+	return out + safetyFooter()
+}
+
+func renderInvalidAddress() string {
+	return "# Address not recognised\n\nEnter a public Gno address beginning with g1. This basic format check does not prove that the address has activity.\n\nNever enter a seed phrase, private key, password, or social-login credential.\n"
+}
+
+func renderInvalidPage() string {
+	return "# Invalid page\n\nUse a positive deposit ID in the route /g1.../deposits/from/1.\n"
+}
+
+func pageHeader(owner address, now int64) string {
+	out := "# ExitMap · Account report\n\n"
+	out += "**Network:** Onyx testnet (onyx-1)  \n"
+	out += "**Public address:** " + owner.String() + "  \n"
+	out += "**Read at:** " + formatTime(now) + "\n\n"
+	return out + "> Read-only inspection. No transaction has been sent. All dates and balances are network-specific.\n\n"
+}
+
+func renderDeposits(owner address, start int64) (string, string) {
+	total := launchpad.GetCurrentDepositId()
+	if start < 1 {
+		start = 1
+	}
+	out := "## 1. Launchpad deposits\n\n"
+	out += "Source: [GnoSwap Launchpad proxy](" + launchpadSource + "). Each deposit is checked against its recorded depositor. The scan is bounded to 25 IDs per page; missing IDs are skipped.\n\n"
+	packet := "Launchpad deposits requiring attention:\n"
+	if total <= 0 {
+		return out + "No Launchpad deposits have been allocated on this network yet.\n\n", packet + "None found.\n"
+	}
+	if start > total {
+		out += "This page starts after the current deposit counter. Current allocated ID: " + ufmt.Sprintf("%d", total) + ".\n\n"
+		return out, packet + "No records in requested page.\n"
+	}
+
+	end := start + pageSize - 1
+	if end > total {
+		end = total
+	}
+	matches := 0
+	active := 0
+	for id := start; id <= end; id++ {
+		deposit, err := launchpad.GetDeposit(ufmt.Sprintf("%d", id))
+		if err != nil {
+			continue
+		}
+		if !deposit.IsDepositor(owner) {
+			continue
+		}
+		matches++
+		projectName := deposit.ProjectID()
+		name, nameErr := launchpad.GetProjectName(deposit.ProjectID())
+		if nameErr == nil && name != "" {
+			projectName = safeText(name)
+		}
+		state := "ACTIVE — not withdrawn"
+		maturity := sunsetClassification(deposit.EndTime())
+		if deposit.IsWithdrawn() {
+			state = "WITHDRAWN"
+			maturity = "Historical record"
+		} else {
+			active++
+			packet += "- Deposit #" + deposit.ID() + " | " + projectName
+			packet += " | tier " + ufmt.Sprintf("%d", deposit.Tier()) + " days"
+			packet += " | " + formatGNS(deposit.DepositAmount())
+			packet += " | maturity " + formatTime(deposit.EndTime())
+			packet += " | " + maturity + "\n"
+		}
+		out += "### Deposit #" + deposit.ID() + " · " + projectName + "\n\n"
+		out += "- **Principal:** " + formatGNS(deposit.DepositAmount()) + "\n"
+		out += "- **Tier:** " + ufmt.Sprintf("%d", deposit.Tier()) + " days\n"
+		out += "- **Maturity:** " + formatTime(deposit.EndTime()) + "\n"
+		out += "- **Sunset comparison:** " + maturity + "\n"
+		out += "- **State:** " + state + "\n\n"
+		if !deposit.IsWithdrawn() && deposit.EndTime() > sunsetLatestUTC {
+			out += "> **High attention:** this deposit matures after the widest possible interpretation of the announced sunset window. The public Launchpad contract requires the original depositor to collect it and exposes no deposit-owner transfer method. Preserve access to the original account and contact GnoSwap support. ExitMap cannot move this deposit.\n\n"
+		} else if !deposit.IsWithdrawn() && deposit.EndTime() >= sunsetEarliestUTC {
+			out += "> **Timing uncertain:** this maturity falls inside the possible global-timezone cutoff window. Confirm the exact shutdown time with GnoSwap support.\n\n"
+		}
+	}
+	if matches == 0 {
+		out += "No deposits owned by this address were found in IDs " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + ". This is only this page's scan window, not proof that the address has no deposits elsewhere in the full range.\n\n"
+	}
+	out += "**Scan coverage:** IDs " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + " of " + ufmt.Sprintf("%d", total) + ". Matching records: " + ufmt.Sprintf("%d", matches) + "; active: " + ufmt.Sprintf("%d", active) + ".\n\n"
+	if end < total {
+		out += "Next page route: /" + owner.String() + "/deposits/from/" + ufmt.Sprintf("%d", end+1) + "\n\n"
+	}
+	out += "No Launchpad accrued-reward amount is estimated here. The legacy accumulated-reward field is not a reliable live claimable balance. Verify project-token amounts in GnoSwap itself.\n\n"
+	if active == 0 && matches == 0 {
+		packet += "No matching active deposits found in this scanned ID window. Coverage: " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + " of " + ufmt.Sprintf("%d", total) + ".\n"
+	} else if active == 0 {
+		packet += "No active deposits in this scanned window.\n"
+	}
+	return out, packet
+}
+
+func renderGovernance(owner address, now int64) (string, string) {
+	out := "## 2. Governance exit plan\n\n"
+	out += "Source: [GnoSwap Gov Staker proxy](" + governanceSource + "). The lockup is read live from the contract; it is not hard-coded.\n\n"
+	packet := "Governance delegations and withdrawals:\n"
+	lockup := staker.GetUnDelegationLockupPeriod()
+	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + ufmt.Sprintf("%d", lockup) + " seconds).\n"
+	if lockup > 0 {
+		latest := sunsetEarliestUTC - lockup - safetyBufferSeconds
+		out += "- **Conservative latest undelegation date:** " + formatTime(latest) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
+		if now > latest {
+			out += "- **Timing:** this conservative planning date has passed. Contact GnoSwap support immediately; ExitMap cannot accelerate a lockup.\n"
+		} else {
+			out += "- **Timing:** " + formatDuration(latest-now) + " remain before the conservative planning date.\n"
+		}
+	} else {
+		out += "- **Planning date:** unavailable because the live lockup value is not positive.\n"
+	}
+	out += "\n"
+
+	delegatorTree := staker.GetDelegatorDelegations(owner)
+	if delegatorTree == nil || delegatorTree.Size() == 0 {
+		out += "No governance delegations were returned for this address.\n\n"
+		packet += "No delegations returned.\n"
+	} else {
+		allDelegations := staker.GetDelegations()
+		found := 0
+		delegatorTree.IterateByOffset(0, delegatorTree.Size(), func(delegatee string, rawIDs any) bool {
+			ids, ok := rawIDs.([]int64)
+			if !ok {
+				return true
+			}
+			for _, id := range ids {
+				raw := allDelegations.Get(ufmt.Sprintf("%d", id))
+				if raw == nil {
+					continue
+				}
+				delegation, ok := raw.(*staker.Delegation)
+				if !ok || delegation.DelegateFrom().String() != owner.String() {
+					continue
+				}
+				found++
+				out += "### Delegation #" + ufmt.Sprintf("%d", id) + "\n\n"
+				out += "- **Delegatee:** " + delegatee + "\n"
+				out += "- **Active delegated:** " + formatGNS(delegation.TotalDelegatedAmount()) + "\n"
+				out += "- **Undelegated, not yet fully collected:** " + formatGNS(delegation.UnDelegatedAmount()-delegation.CollectedAmount()) + "\n"
+				out += "- **Already collected:** " + formatGNS(delegation.CollectedAmount()) + "\n"
+				collectable := staker.GetCollectableWithdrawAmount(id)
+				out += "- **Collectable now:** " + formatGNS(collectable) + "\n\n"
+				packet += "- Delegation #" + ufmt.Sprintf("%d", id) + " to " + delegatee
+				packet += " | active " + formatGNS(delegation.TotalDelegatedAmount())
+				packet += " | collectable now " + formatGNS(collectable) + "\n"
+				withdrawCount := staker.GetDelegationWithdrawCount(id)
+				if withdrawCount > 0 {
+					withdrawals, err := staker.GetDelegationWithdraws(id, 0, withdrawCount)
+					if err == nil {
+						for _, withdrawal := range withdrawals {
+							withdrawState := "locked until " + formatTime(withdrawal.CollectableTime())
+							if withdrawal.IsCollected() {
+								withdrawState = "collected"
+							} else if now >= withdrawal.CollectableTime() {
+								withdrawState = "collectable now"
+							}
+							out += "- **Withdrawal:** " + formatGNS(withdrawal.UnDelegateAmount()) + " · " + withdrawState + "\n"
+							if !withdrawal.IsCollected() {
+								packet += "  - Withdrawal " + formatGNS(withdrawal.UnDelegateAmount())
+								packet += " | collectable " + formatTime(withdrawal.CollectableTime())
+								packet += " | " + withdrawState + "\n"
+							}
+						}
+						out += "\n"
+					} else {
+						out += "- Withdrawal history could not be read for this delegation.\n\n"
+					}
+				}
+			}
+			return true
+		})
+		if found == 0 {
+			out += "The delegator index contained no readable delegation records for this address.\n\n"
+			packet += "No readable delegation records.\n"
+		}
+	}
+
+	emissionReward, protocolFees, rewardErr := staker.GetClaimableRewardByAddress(owner)
+	out += "### Claimable governance rewards\n\n"
+	if rewardErr != nil {
+		out += "Reward data could not be read. Verify directly in GnoSwap before acting.\n\n"
+		packet += "Claimable reward data unavailable.\n"
+	} else {
+		out += "- **GNS emission reward:** " + formatGNS(emissionReward) + "\n"
+		for tokenPath, amount := range protocolFees {
+			out += "- **Protocol-fee token:** " + tokenPath + " — " + ufmt.Sprintf("%d", amount) + " raw base units (token decimals not inferred).\n"
+		}
+		out += "\n"
+		packet += "Claimable GNS emission reward: " + formatGNS(emissionReward) + "\n"
+	}
+	return out, packet
+}
+
+func renderLPHandoff(owner address) string {
+	out := "## 3. Liquidity-position handoff\n\n"
+	out += "[Open the existing GnoSwap LP dashboard for this address](" + gsdashSource + owner.String() + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
+	out += "1. Review each position in the existing dashboard.\n"
+	out += "2. Unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
+	out += "3. The NFT can be transferred after unstaking. The checkpoint reward remains payable to the original owner recorded at unstake, even if another account triggers collection. Move any resulting reward tokens from the original address.\n"
+	out += "4. Confirm the NFT and all resulting tokens are visible in the destination account.\n\n"
+	out += "This is contract-derived guidance, not a transaction instruction. Verify the current GnoSwap UI and contract state before signing.\n\n"
+	return out
+}
+
+func renderLiquidHandoff() string {
+	out := "## 4. Liquid token handoff\n\n"
+	out += "- Use [GnoSwap](" + gnoswapSource + ") → Portfolio → Send to move liquid tokens to the new seed-phrase or Ledger account.\n"
+	out += "- Use the [gno.tools wallet scanner](" + walletScannerSource + ") to inspect token and NFT holdings.\n"
+	out += "- A token transfer does not migrate Launchpad deposits, governance lockups, or app-specific position checkpoints.\n\n"
+	return out
+}
+
+func safetyFooter() string {
+	out := "---\n\n"
+	out += "**Safety boundary:** public address only. Never enter a seed phrase, private key, password, email, or social-login credential. ExitMap cannot unlock, transfer, sign for, or recover assets. It is not affiliated with Adena or GnoSwap.\n\n"
+	out += "**Cutoff caveat:** GnoSwap announced 31 December 2026 but did not publish an exact shutdown hour or timezone. ExitMap treats 30 December 10:00 UTC through 1 January 12:00 UTC as an uncertainty window; maturities inside it require confirmation.\n"
+	return out
+}
+
+func validAddress(value string) bool {
+	if len(value) < 30 || len(value) > 50 || !strings.HasPrefix(value, "g1") {
+		return false
+	}
+	for _, ch := range value {
+		if !((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) {
+			return false
+		}
+	}
+	return true
+}
+
+func parsePositiveInt(value string) (int64, bool) {
+	if value == "" {
+		return 0, false
+	}
+	var result int64
+	for _, ch := range value {
+		if ch < '0' || ch > '9' {
+			return 0, false
+		}
+		result = result*10 + int64(ch-'0')
+		if result > 1000000000 {
+			return 0, false
+		}
+	}
+	return result, result > 0
+}
+
+func sunsetClassification(maturity int64) string {
+	if maturity < sunsetEarliestUTC {
+		return "Before the earliest possible cutoff boundary"
+	}
+	if maturity > sunsetLatestUTC {
+		return "After the widest possible cutoff window — high attention"
+	}
+	return "Inside the uncertain cutoff window — confirm with GnoSwap"
+}
+
+func formatGNS(amount int64) string {
+	if amount < 0 {
+		amount = -amount
+		return "-" + ufmt.Sprintf("%d.%06d GNS", amount/gnsScale, amount%gnsScale)
+	}
+	return ufmt.Sprintf("%d.%06d GNS", amount/gnsScale, amount%gnsScale)
+}
+
+func formatTime(timestamp int64) string {
+	if timestamp <= 0 {
+		return "not available"
+	}
+	return time.Unix(timestamp, 0).UTC().Format("2006-01-02 15:04 UTC")
+}
+
+func formatDuration(seconds int64) string {
+	if seconds < 0 {
+		return "unknown"
+	}
+	days := seconds / 86400
+	hours := (seconds % 86400) / 3600
+	if days > 0 {
+		return ufmt.Sprintf("%d days %d hours", days, hours)
+	}
+	if hours > 0 {
+		return ufmt.Sprintf("%d hours", hours)
+	}
+	return ufmt.Sprintf("%d minutes", seconds/60)
+}
+
+func safeText(value string) string {
+	value = strings.ReplaceAll(value, "\n", " ")
+	value = strings.ReplaceAll(value, "\r", " ")
+	value = strings.ReplaceAll(value, "[", "(")
+	value = strings.ReplaceAll(value, "]", ")")
+	return value
+}
