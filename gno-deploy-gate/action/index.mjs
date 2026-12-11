@@ -67,7 +67,7 @@ async function inspectEndpoint(rpc, packagePath, transactionHash, renderCheck) {
   return {
     rpc, height: status?.result?.sync_info?.latest_block_height || null,
     catchingUp: status?.result?.sync_info?.catching_up ?? null,
-    packageStatus, packageReason: safe(meta?.reason), packageVisible,
+    packageStatus, packageReason: safe(meta?.reason), packageQueryError: safe(pkg.log || pkg.error?.message), packageVisible,
     transaction: tx, render, nodeId: status?.result?.node_info?.id || null
   };
 }
@@ -148,7 +148,7 @@ async function main() {
         : usable.every(x => x.packageStatus === 'absent') ? 'absent'
           : allVisible ? 'live' : usable.find(x => x.packageStatus !== 'unknown')?.packageStatus || 'unknown'
       : 'unknown';
-    const reason = usable.find(x => x.packageReason)?.packageReason || '';
+    const reason = usable.find(x => x.packageReason)?.packageReason || usable.find(x => x.packageQueryError)?.packageQueryError || '';
     const height = heights.length ? Math.max(...heights).toLocaleString('en-US') : null;
     const transactionStatus = !transactionHash ? null : txSuccess ? 'confirmed successful'
       : txFailure ? 'included with non-zero execution code'
