@@ -1,0 +1,47 @@
+name: Gno Deploy Gate
+description: Wait for a Gno package to become live and queryable across configured RPC nodes.
+inputs:
+  package-path:
+    description: Full Gno package path (gno.land/r/... or gno.land/p/...)
+    required: true
+  network:
+    description: "Target network: onyx or mainnet"
+    required: false
+    default: onyx
+  transaction-hash:
+    description: Optional Base64 or 64-character hex addpkg transaction hash
+    required: false
+    default: ""
+  timeout-seconds:
+    description: Maximum wait for activation (30-900 seconds)
+    required: false
+    default: "180"
+  poll-interval-seconds:
+    description: Seconds between read-only checks (2-30 seconds)
+    required: false
+    default: "5"
+  render-check:
+    description: Run the optional read-only vm/qrender smoke test for realms
+    required: false
+    default: "true"
+outputs:
+  ready:
+    description: "true when deployment readiness checks pass"
+  package-status:
+    description: Chain package status: live, inert, absent, or unknown
+  block-height:
+    description: Highest block height observed
+  report-json:
+    description: JSON readiness report
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GNO_PACKAGE_PATH: ${{ inputs.package-path }}
+        GNO_NETWORK: ${{ inputs.network }}
+        GNO_TRANSACTION_HASH: ${{ inputs.transaction-hash }}
+        GNO_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        GNO_POLL_INTERVAL_SECONDS: ${{ inputs.poll-interval-seconds }}
+        GNO_RENDER_CHECK: ${{ inputs.render-check }}
+      run: node "${{ github.action_path }}/action/index.mjs"
