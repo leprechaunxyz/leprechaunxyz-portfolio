@@ -13,7 +13,8 @@ const stateLabels = {
   pass: ['PASS', 'ok'],
   fail: ['FAIL', 'bad'],
   warn: ['CHECK', 'warn'],
-  pending: ['WAIT', 'muted']
+  pending: ['WAIT', 'muted'],
+  na: ['N/A', 'muted']
 };
 
 function escapeHtml(value = '') {
@@ -24,20 +25,21 @@ function render(data) {
   const overall = data.overall;
   const title = overall === 'ready' ? 'Deployment is queryable' : overall === 'partial' ? 'Deployment is only partially visible' : 'Package is not yet queryable';
   const sub = overall === 'ready'
-    ? 'The selected RPC can resolve the package. The optional Render smoke test is reported separately.'
+    ? 'The package is queryable across the configured responding RPC endpoints, and those nodes report synchronized status.'
     : overall === 'partial'
-      ? 'At least one check passed, but the package is not fully ready across the available checks.'
-      : 'The package could not be confirmed as queryable at the selected network endpoint. This is not proof that the deployment transaction failed.';
+      ? 'The package is visible somewhere, but one or more configured checks are degraded. Review the node-by-node results before sharing.'
+      : 'No responding RPC endpoint could confirm that this package is queryable. This is not proof that the deployment transaction failed.';
   output.innerHTML = `
     <section class="result-head ${overall}">
       <div><span class="eyebrow">READINESS RESULT</span><h2>${title}</h2><p>${escapeHtml(sub)}</p></div>
-      <div class="score-ring ${overall}"><strong>${data.score}%</strong><span>READY</span></div>
+      <div class="score-ring ${overall}"><strong>${data.passedChecks}/${data.applicableChecks}</strong><span>CHECKS PASS</span></div>
     </section>
     <div class="result-meta"><span><i class="dot live"></i>${escapeHtml(data.networkLabel)}</span><span>RPC height <b>${escapeHtml(data.height || '—')}</b></span><span>Checked <b>${new Date(data.checkedAt).toLocaleTimeString()}</b></span></div>
     <div class="checks">${data.checks.map((check, i) => {
       const [label, cls] = stateLabels[check.status] || stateLabels.pending;
       return `<article class="check-row"><div class="check-index">0${i+1}</div><div class="check-copy"><h3>${escapeHtml(check.title)}</h3><p>${escapeHtml(check.detail)}</p></div><span class="pill ${cls}">${label}</span></article>`;
     }).join('')}</div>
+    <div class="endpoint-list"><div class="endpoint-heading"><span>RPC NODE DETAIL</span><span>${data.endpoints.length} CONFIGURED</span></div>${data.endpoints.map((node, i) => `<div class="endpoint-row"><div><b>0${i+1} · ${escapeHtml(new URL(node.rpc).hostname)}</b><small>${node.error ? escapeHtml(node.error) : 'HEIGHT ' + escapeHtml(node.height || '—') + ' · ' + (node.catchingUp === false ? 'SYNCED' : node.catchingUp === true ? 'CATCHING UP' : 'SYNC UNKNOWN')}</small></div><span class="pill ${node.error || node.packageVisible === false ? 'bad' : node.packageVisible === true ? 'ok' : 'muted'}">${node.error ? 'OFFLINE' : node.packageVisible === true ? 'PACKAGE FOUND' : node.packageVisible === false ? 'NOT FOUND' : 'UNKNOWN'}</span></div>`).join('')}</div>
     <div class="diagnostic-note"><span class="note-mark">i</span><p>${escapeHtml(data.note || 'All checks are read-only. No wallet connection or transaction signing is required.')}</p></div>
     <div class="raw-links"><a href="${escapeHtml(data.explorerUrl)}" target="_blank" rel="noreferrer">Open package in gnoweb ↗</a><button id="copy-report" class="text-button">Copy diagnostic JSON</button></div>
   `;
