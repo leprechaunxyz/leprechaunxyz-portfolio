@@ -2,11 +2,13 @@ package exitmap
 
 import (
 	"chain/runtime"
+	runtimeunsafe "chain/runtime/unsafe"
 	"strings"
 	"time"
 
 	launchpad "gno.land/r/gnoswap/launchpad"
 	staker "gno.land/r/gnoswap/gov/staker"
+	sanitize "gno.land/p/nt/markdown/sanitize/v0"
 	ufmt "gno.land/p/nt/ufmt/v0"
 )
 
@@ -22,6 +24,26 @@ const (
 	walletScannerSource = "https://gno.tools/wallet-scanner/"
 	gnoswapSource       = "https://gnoswap.io"
 )
+
+type DepositStats struct {
+	Total        int64
+	Start        int64
+	End          int64
+	Matches      int
+	Active       int
+	HighAttention int
+	Uncertain    int
+}
+
+type GovernanceStats struct {
+	Delegations          int
+	ActiveDelegations   int
+	PendingWithdrawals  int
+	CollectableWithdrawals int
+	CollectableDelegations int
+	CollectableAmount   int64
+	Urgent              bool
+}
 
 // Render accepts a public address as the first route segment.
 // Routes: /g1... ; /g1.../deposits/from/26 ; /g1.../governance.
@@ -50,19 +72,19 @@ func Render(path string) string {
 			}
 			start = parsed
 		}
-		report, _ := renderDeposits(owner, start)
+		report, _, _ := renderDeposits(owner, start)
 		return pageHeader(owner, now) + report + safetyFooter()
 	}
 	if len(parts) > 1 && parts[1] == "governance" {
-		report, _ := renderGovernance(owner, now)
+		report, _, _ := renderGovernance(owner, now)
 		return pageHeader(owner, now) + report + safetyFooter()
 	}
 
-	deposits, depositPacket := renderDeposits(owner, 1)
-	governance, governancePacket := renderGovernance(owner, now)
+	deposits, depositPacket, depositStats := renderDeposits(owner, 1)
+	governance, governancePacket, governanceStats := renderGovernance(owner, now)
 	out := pageHeader(owner, now)
-	out += "## Exit overview\n\n"
-	out += "This report reads the Onyx GnoSwap contracts directly. It is a migration checklist, not a wallet recovery service.\n\n"
+	out += renderReadinessSummary(depositStats, governanceStats)
+	out += "This report reads the GnoSwap contracts on the connected chain. It is a migration checklist, not a wallet recovery service.\n\n"
 	out += deposits + governance + renderLPHandoff(owner) + renderLiquidHandoff()
 	out += "## Support packet\n\n"
 	out += "Copy the report text below into a GnoSwap support ticket if needed. It contains public on-chain data only. It is not an official ticket and does not guarantee recovery.\n\n"
@@ -105,7 +127,7 @@ func pageHeader(owner address, now int64) string {
 	return out + "> Read-only inspection. No transaction has been sent. All dates and balances are network-specific.\n\n"
 }
 
-func renderDeposits(owner address, start int64) (string, string) {
+func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 	total := launchpad.GetCurrentDepositId()
 	if start < 1 {
 		start = 1
@@ -114,17 +136,18 @@ func renderDeposits(owner address, start int64) (string, string) {
 	out += "Source: [GnoSwap Launchpad proxy](" + launchpadSource + "). Each deposit is checked against its recorded depositor. The scan is bounded to 25 IDs per page; missing IDs are skipped.\n\n"
 	packet := "Launchpad deposits requiring attention:\n"
 	if total <= 0 {
-		return out + "No Launchpad deposits have been allocated on this network yet.\n\n", packet + "None found.\n"
+		return out + "No Launchpad deposits have been allocated on this network yet.\n\n", packet + "None found.\n", DepositStats{Total: total}
 	}
 	if start > total {
 		out += "This page starts after the current deposit counter. Current allocated ID: " + ufmt.Sprintf("%d", total) + ".\n\n"
-		return out, packet + "No records in requested page.\n"
+		return out, packet + "No records in requested page.\n", DepositStats{Total: total, Start: start, End: total}
 	}
 
 	end := start + pageSize - 1
 	if end > total {
 		end = total
 	}
+	stats := DepositStats{Total: total, Start: start, End: end}
 	matches := 0
 	active := 0
 	for id := start; id <= end; id++ {
@@ -136,6 +159,7 @@ func renderDeposits(owner address, start int64) (string, string) {
 			continue
 		}
 		matches++
+		stats.Matches++
 		projectName := deposit.ProjectID()
 		name, nameErr := launchpad.GetProjectName(deposit.ProjectID())
 		if nameErr == nil && name != "" {
@@ -148,6 +172,12 @@ func renderDeposits(owner address, start int64) (string, string) {
 			maturity = "Historical record"
 		} else {
 			active++
+			stats.Active++
+			if deposit.EndTime() > sunsetLatestUTC {
+				stats.HighAttention++
+			} else if deposit.EndTime() >= sunsetEarliestUTC {
+				stats.Uncertain++
+			}
 			packet += "- Deposit #" + deposit.ID() + " | " + projectName
 			packet += " | tier " + ufmt.Sprintf("%d", deposit.Tier()) + " days"
 			packet += " | " + formatGNS(deposit.DepositAmount())
@@ -171,7 +201,8 @@ func renderDeposits(owner address, start int64) (string, string) {
 	}
 	out += "**Scan coverage:** IDs " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + " of " + ufmt.Sprintf("%d", total) + ". Matching records: " + ufmt.Sprintf("%d", matches) + "; active: " + ufmt.Sprintf("%d", active) + ".\n\n"
 	if end < total {
-		out += "Next page route: /" + owner.String() + "/deposits/from/" + ufmt.Sprintf("%d", end+1) + "\n\n"
+		nextRoute := owner.String() + "/deposits/from/" + ufmt.Sprintf("%d", end+1)
+		out += "[Continue scanning the next 25 deposit IDs](" + routeURL(nextRoute) + ")\n\n"
 	}
 	out += "No Launchpad accrued-reward amount is estimated here. The legacy accumulated-reward field is not a reliable live claimable balance. Verify project-token amounts in GnoSwap itself.\n\n"
 	if active == 0 && matches == 0 {
@@ -179,17 +210,20 @@ func renderDeposits(owner address, start int64) (string, string) {
 	} else if active == 0 {
 		packet += "No active deposits in this scanned window.\n"
 	}
-	return out, packet
+	return out, packet, stats
 }
 
-func renderGovernance(owner address, now int64) (string, string) {
+func renderGovernance(owner address, now int64) (string, string, GovernanceStats) {
 	out := "## 2. Governance exit plan\n\n"
 	out += "Source: [GnoSwap Gov Staker proxy](" + governanceSource + "). The lockup is read live from the contract; it is not hard-coded.\n\n"
 	packet := "Governance delegations and withdrawals:\n"
+	stats := GovernanceStats{}
+	latestSafe := int64(0)
 	lockup := staker.GetUnDelegationLockupPeriod()
 	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + ufmt.Sprintf("%d", lockup) + " seconds).\n"
 	if lockup > 0 {
 		latest := sunsetEarliestUTC - lockup - safetyBufferSeconds
+		latestSafe = latest
 		out += "- **Conservative latest undelegation date:** " + formatTime(latest) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
 		if now > latest {
 			out += "- **Timing:** this conservative planning date has passed. Contact GnoSwap support immediately; ExitMap cannot accelerate a lockup.\n"
@@ -223,14 +257,22 @@ func renderGovernance(owner address, now int64) (string, string) {
 					continue
 				}
 				found++
+				stats.Delegations++
+				if delegation.TotalDelegatedAmount() > 0 {
+					stats.ActiveDelegations++
+				}
 				out += "### Delegation #" + ufmt.Sprintf("%d", id) + "\n\n"
-				out += "- **Delegatee:** " + delegatee + "\n"
+				out += "- **Delegatee:** " + sanitize.InlineText(delegatee) + "\n"
 				out += "- **Active delegated:** " + formatGNS(delegation.TotalDelegatedAmount()) + "\n"
 				out += "- **Undelegated, not yet fully collected:** " + formatGNS(delegation.UnDelegatedAmount()-delegation.CollectedAmount()) + "\n"
 				out += "- **Already collected:** " + formatGNS(delegation.CollectedAmount()) + "\n"
 				collectable := staker.GetCollectableWithdrawAmount(id)
+				stats.CollectableAmount += collectable
+				if collectable > 0 {
+					stats.CollectableDelegations++
+				}
 				out += "- **Collectable now:** " + formatGNS(collectable) + "\n\n"
-				packet += "- Delegation #" + ufmt.Sprintf("%d", id) + " to " + delegatee
+				packet += "- Delegation #" + ufmt.Sprintf("%d", id) + " to " + sanitize.InlineText(delegatee)
 				packet += " | active " + formatGNS(delegation.TotalDelegatedAmount())
 				packet += " | collectable now " + formatGNS(collectable) + "\n"
 				withdrawCount := staker.GetDelegationWithdrawCount(id)
@@ -238,6 +280,13 @@ func renderGovernance(owner address, now int64) (string, string) {
 					withdrawals, err := staker.GetDelegationWithdraws(id, 0, withdrawCount)
 					if err == nil {
 						for _, withdrawal := range withdrawals {
+							if !withdrawal.IsCollected() {
+								if now >= withdrawal.CollectableTime() {
+									stats.CollectableWithdrawals++
+								} else {
+									stats.PendingWithdrawals++
+								}
+							}
 							withdrawState := "locked until " + formatTime(withdrawal.CollectableTime())
 							if withdrawal.IsCollected() {
 								withdrawState = "collected"
@@ -273,12 +322,57 @@ func renderGovernance(owner address, now int64) (string, string) {
 	} else {
 		out += "- **GNS emission reward:** " + formatGNS(emissionReward) + "\n"
 		for tokenPath, amount := range protocolFees {
-			out += "- **Protocol-fee token:** " + tokenPath + " — " + ufmt.Sprintf("%d", amount) + " raw base units (token decimals not inferred).\n"
+			out += "- **Protocol-fee token:** " + sanitize.InlineText(tokenPath) + " — " + ufmt.Sprintf("%d", amount) + " raw base units (token decimals not inferred).\n"
 		}
 		out += "\n"
 		packet += "Claimable GNS emission reward: " + formatGNS(emissionReward) + "\n"
 	}
-	return out, packet
+	if latestSafe > 0 && now > latestSafe && stats.ActiveDelegations > 0 {
+		stats.Urgent = true
+	}
+	return out, packet, stats
+}
+
+func renderReadinessSummary(deposits DepositStats, governance GovernanceStats) string {
+	status := "POSITIONS FOUND — REVIEW BEFORE EXIT"
+	if deposits.HighAttention > 0 || governance.Urgent {
+		status = "ACTION REQUIRED"
+	} else if deposits.Uncertain > 0 || governance.PendingWithdrawals > 0 {
+		status = "REVIEW TIMING"
+	} else if deposits.Matches == 0 && governance.Delegations == 0 && deposits.End < deposits.Total {
+		status = "SCAN INCOMPLETE"
+	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 {
+		status = "NO OPEN POSITIONS FOUND IN SCANNED RANGE"
+	}
+	out := "## Exit readiness\n\n"
+	out += "**" + status + "**\n\n"
+	out += "| Area | Result |\n|---|---|\n"
+	if deposits.Total <= 0 {
+		out += "| Launchpad | No deposit IDs allocated on this network |\n"
+	} else {
+		out += "| Launchpad | " + ufmt.Sprintf("%d", deposits.Active) + " active positions; " + ufmt.Sprintf("%d", deposits.HighAttention) + " high-attention; " + ufmt.Sprintf("%d", deposits.Uncertain) + " timing-uncertain |\n"
+		out += "| Deposit coverage | IDs " + ufmt.Sprintf("%d", deposits.Start) + "–" + ufmt.Sprintf("%d", deposits.End) + " of " + ufmt.Sprintf("%d", deposits.Total) + " |\n"
+	}
+	out += "| Governance | " + ufmt.Sprintf("%d", governance.ActiveDelegations) + " active delegations; " + ufmt.Sprintf("%d", governance.PendingWithdrawals) + " locked withdrawals; " + ufmt.Sprintf("%d", governance.CollectableWithdrawals) + " collectable withdrawals |\n"
+	if governance.CollectableAmount > 0 {
+		out += "| Collectable governance amount | " + formatGNS(governance.CollectableAmount) + " |\n"
+	}
+	out += "\n"
+	if deposits.Total > deposits.End {
+		out += "The Launchpad scan is partial. A clean first page does not mean the address has no deposits; continue through the remaining deposit IDs.\n\n"
+	}
+	out += "[Open governance detail](" + routeURL("governance") + ") · [Open first Launchpad page](" + routeURL("deposits/from/1") + ")\n\n"
+	return out
+}
+
+func routeURL(route string) string {
+	host := "https://gno.land"
+	if runtime.ChainID() == "onyx-1" {
+		host = "https://onyx.testnets.gno.land"
+	}
+	pkgPath := runtimeunsafe.CurrentRealm().PkgPath()
+	pkgPath = strings.TrimPrefix(pkgPath, "gno.land/")
+	return host + "/" + pkgPath + ":" + route
 }
 
 func renderLPHandoff(owner address) string {
@@ -412,9 +506,5 @@ func formatDuration(seconds int64) string {
 }
 
 func safeText(value string) string {
-	value = strings.ReplaceAll(value, "\n", " ")
-	value = strings.ReplaceAll(value, "\r", " ")
-	value = strings.ReplaceAll(value, "[", "(")
-	value = strings.ReplaceAll(value, "]", ")")
-	return value
+	return sanitize.InlineText(value)
 }
