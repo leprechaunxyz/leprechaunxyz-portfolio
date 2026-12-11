@@ -527,7 +527,7 @@ func formatGNS(amount int64) string {
 }
 
 func sixDigits(value int64) string {
-	result := formatInt64(int64(value))
+	result := strconv.FormatInt(value, 10)
 	for len(result) < 6 {
 		result = "0" + result
 	}
@@ -567,5 +567,17 @@ func formatDuration(seconds int64) string {
 }
 
 func safeText(value string) string {
-	return safeText(value)
+	value = strings.ReplaceAll(value, "\\", "")
+	value = strings.ReplaceAll(value, "\n", " ")
+	value = strings.ReplaceAll(value, "\r", " ")
+	value = strings.ReplaceAll(value, string(rune(96)), "'")
+	value = strings.ReplaceAll(value, "*", "")
+	value = strings.ReplaceAll(value, "_", "-")
+	value = strings.ReplaceAll(value, "[", "(")
+	value = strings.ReplaceAll(value, "]", ")")
+	value = strings.ReplaceAll(value, "<", "&lt;")
+	value = strings.ReplaceAll(value, ">", "&gt;")
+	value = strings.ReplaceAll(value, "|", "/")
+	value = strings.ReplaceAll(value, "#", "")
+	return value
 }
