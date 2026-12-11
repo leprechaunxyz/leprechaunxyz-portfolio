@@ -117,7 +117,7 @@ test('does not report a live package ready while a newer redeploy is parked', as
   assert.equal(result.data.overall, 'partial');
   assert.equal(result.data.endpoints[0].packageStatus, 'live-pending');
   assert.equal(result.data.checks.find(x => x.title === 'Package activation state').status, 'warn');
-  assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'warn');
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'pending');
 });
 
 test('distinguishes an inert package waiting for approval from an absent package', async () => {
