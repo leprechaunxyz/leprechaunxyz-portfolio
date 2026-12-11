@@ -2,6 +2,9 @@
 
 A read-only deployment readiness checker for Gno.land packages.
 
+**Live app:** https://gno-deploy-gate.pages.dev · **Judge quickstart:** [docs/judge-quickstart.md](docs/judge-quickstart.md)
+
+
 ## Checks
 - RPC reachability and current block height.
 - Optional deployment transaction inclusion and execution result.
