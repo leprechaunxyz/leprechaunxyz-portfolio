@@ -11,7 +11,7 @@ async function rpcGet(base, path, params = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } });
+    const response = await fetch(url, { signal: controller.signal, cache: 'no-store', headers: { accept: 'application/json' } });
     if (!response.ok) throw new Error('RPC HTTP ' + response.status);
     return await response.json();
   } finally {
