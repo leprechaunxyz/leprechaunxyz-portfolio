@@ -129,8 +129,10 @@ export async function onRequestPost({ request }) {
     const concisePkgError = String(pkgError).slice(0, 220);
     const endpointCount = config.rpc.length;
     const allConfiguredResponded = usable.length === endpointCount;
-    const txFoundSuccess = usable.some(x => x.tx?.found && x.tx.code === 0);
-    const txFoundAny = usable.some(x => x.tx?.found);
+    const foundTransactions = usable.filter(x => x.tx?.found);
+    const txFoundSuccess = foundTransactions.length > 0 && foundTransactions.every(x => x.tx.code === 0);
+    const txFoundAny = foundTransactions.length > 0;
+    const txFoundFailure = foundTransactions.some(x => x.tx.code !== 0);
     const inertReason = usable.find(x => x.packageStatus === 'inert' && x.packageMeta?.reason)?.packageMeta?.reason;
     const packageDetail = allEndpointsVisible
       ? 'vm/qpkgmeta_json reports live and vm/qfuncs resolves the package on every responding RPC endpoint.'
@@ -153,7 +155,7 @@ export async function onRequestPost({ request }) {
     const checks = [
       check(allConfiguredResponded ? 'pass' : 'warn', 'RPC endpoint reachability', usable.length + ' of ' + endpointCount + ' configured endpoint(s) responded. Latest observed height: ' + height + '.'),
       check(allSynced ? 'pass' : 'warn', 'Node synchronization', allSynced ? 'Every responding node reports that it is not catching up.' : 'At least one responding node may still be catching up or did not expose sync status.'),
-      ...(transactionHash ? [check(txFoundSuccess ? 'pass' : txFoundAny ? 'fail' : 'warn', 'Deployment transaction', txFoundSuccess ? 'Included successfully at height ' + usable.find(x => x.tx?.found && x.tx.code === 0).tx.height + '.' : txFoundAny ? (usable.find(x => x.tx?.found).tx.log || 'Transaction was included but returned a non-zero execution code.') : 'This RPC did not find the hash. It may be pending, rejected, or not indexed here; absence is not proof of failure.')] : []),
+      ...(transactionHash ? [check(txFoundSuccess ? 'pass' : txFoundAny ? 'fail' : 'warn', 'Deployment transaction', txFoundSuccess ? 'Included successfully at height ' + foundTransactions[0].tx.height + '.' : txFoundFailure ? (foundTransactions.find(x => x.tx.code !== 0).tx.log || 'At least one RPC reports a non-zero execution code.') : 'This RPC did not find the hash. It may be pending, rejected, or not indexed here; absence is not proof of failure.')] : []),
       check(allEndpointsVisible ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package activation state', packageDetail),
       check(!packagePath.includes('/r/') ? 'na' : !pkgVisible ? 'pending' : renderable ? 'pass' : 'warn', 'Read-only realm smoke test', !packagePath.includes('/r/') ? 'Not applicable: this is a pure package path, not a realm.' : !pkgVisible ? 'Not run because no responding endpoint can resolve the package yet.' : renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The realm may still be ready; add a custom read-only function check if it does not implement Render().'),
       check(endpointCount === 1 ? 'na' : usable.length < 2 ? 'warn' : rpcAgreement ? 'pass' : 'warn', 'Independent RPC agreement', consistencyDetail)
@@ -162,7 +164,7 @@ export async function onRequestPost({ request }) {
     const overall = !pkgVisible ? 'blocked' : allConfiguredResponded && allEndpointsVisible && allSynced && (endpointCount === 1 || rpcAgreement) && (!transactionHash || txFoundSuccess) ? 'ready' : 'partial';
     const passedChecks = checks.filter(x => x.status === 'pass').length;
     const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
-    const note = 'Read-only diagnostics only. “Ready” means the package is queryable on every responding configured endpoint and those nodes report synchronized status. A transaction missing from an RPC response may be pending, rejected, or not indexed; absence is not proof of failure. Gno realms are not required to implement Render(). This tool does not submit transactions or inspect private wallet state.';
+    const note = 'Read-only diagnostics only. “Ready” means the package is queryable on every configured responding endpoint, those nodes report synchronized status, and any supplied deployment transaction is confirmed successful. A transaction missing from an RPC response may be pending, rejected, or not indexed; absence is not proof of failure. Gno realms are not required to implement Render(). This tool does not submit transactions or inspect private wallet state.';
     return Response.json({
       packagePath, network: networkKey, networkLabel: config.label, height, checkedAt: new Date().toISOString(),
       overall, passedChecks, applicableChecks, checks, note,
