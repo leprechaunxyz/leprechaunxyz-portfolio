@@ -18,7 +18,7 @@ That is a necessary instruction, but it does not answer the position-specific qu
 
 ## On-chain evidence of the workflow
 
-A live mainnet index of the GnoSwap Launchpad reported 342 stored deposit records and an allocated deposit-ID counter of 342 on 11 December 2026. Those records include withdrawn deposits and are not 342 unique users or proof of 342 affected Social Login accounts. They do show that the Launchpad has real historical position data that a migration planner must inspect. See the [Launchpad realm snapshot](https://gno.land/r/gnoswap/launchpad).
+Public snapshots show hundreds of stored Launchpad deposit IDs. A third-party mainnet indexer reported 342 stored records, while an older crawl of the official realm page showed 330; the discrepancy is a reminder that indexed snapshots can lag or differ. These records include withdrawn deposits and are not a count of unique users or affected Social Login accounts. They do show that the Launchpad has substantial historical position data that a migration planner must inspect. See the [official Launchpad realm](https://gno.land/r/gnoswap/launchpad) and [public indexer snapshot](https://delve.ibs.team/realms/gno.land/r/gnoswap/launchpad).
 
 ## Existing products
 
