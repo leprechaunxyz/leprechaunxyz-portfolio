@@ -229,7 +229,9 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 			out += "> **Timing uncertain:** this maturity falls inside the possible global-timezone cutoff window. Confirm the exact shutdown time with GnoSwap support.\n\n"
 		}
 	}
-	if matches == 0 {
+	if matches == 0 && stats.ReadErrors > 0 {
+		out += "No matching deposits were readable in this ID range; unreadable IDs remain unverified.\n\n"
+	} else if matches == 0 {
 		out += "No deposits owned by this address were found in IDs " + formatInt64(int64(start)) + "–" + formatInt64(int64(end)) + ". This is only this page's scan window, not proof that the address has no deposits elsewhere in the full range.\n\n"
 	}
 	out += "**Scan coverage:** IDs " + formatInt64(int64(start)) + "–" + formatInt64(int64(end)) + " of " + formatInt64(int64(total)) + ". Matching records: " + formatInt64(int64(matches)) + "; active: " + formatInt64(int64(active)) + ".\n\n"
