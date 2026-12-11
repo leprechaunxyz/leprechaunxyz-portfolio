@@ -172,7 +172,8 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
     return response?.data?.address||response?.address||response?.data?.account?.address||response?.account?.address||response?.data?.BaseAccount?.address||"";
   }
   function chainFrom(response){
-    return response?.data?.chainId||response?.data?.chain_id||response?.data?.chainID||response?.chainId||response?.chain_id||response?.network?.chainId||response?.data?.network?.chainId||"";
+    if(typeof response==="string")return response;
+    return response?.data?.chainId||response?.data?.chain_id||response?.data?.chainID||response?.chainId||response?.chain_id||response?.network?.chainId||response?.data?.network?.chainId||response?.data?.network?.chain_id||"";
   }
   async function checkServices(){
     try{
@@ -218,8 +219,8 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
       steps[0]=true;updateProgress();
       try{
         const net=await window.adena.GetNetwork();
-        walletChain=chainFrom(net);
-        $("network-hint").textContent=walletChain?"Wallet network: "+walletChain:"Wallet network details unavailable; verify in Adena.";
+        walletChain=chainFrom(net)||chainFrom(response);
+        $("network-hint").textContent=walletChain?"Wallet network: "+walletChain:"Adena did not expose its selected chain. Reconnect after checking the network in Adena.";
       }catch(e){$("network-hint").textContent="Wallet connected. Check its selected network in Adena.";}
       await verifyNetwork();
     }catch(e){toast(e?.message||"Could not connect to Adena.");}
@@ -232,7 +233,8 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
       const s=await rpc("status",{});
       const chain=s?.node_info?.network;
       if(chain!==CHAIN)throw new Error("The selected RPC is not Onyx.");
-      if(walletChain&&walletChain!==CHAIN)throw new Error("Adena is on "+walletChain+". Switch it to Onyx (onyx-1), then check again.");
+      if(!walletChain)throw new Error("Adena's selected chain could not be verified. Check that Adena is set to Onyx (onyx-1), reconnect, and try again.");
+      if(walletChain!==CHAIN)throw new Error("Adena is on "+walletChain+". Switch it to Onyx (onyx-1), then check again.");
       steps[1]=true;
       $("network-hint").textContent="Wallet and RPC are on Onyx · "+CHAIN+".";
       $("check-network").textContent="Onyx verified ✓";
