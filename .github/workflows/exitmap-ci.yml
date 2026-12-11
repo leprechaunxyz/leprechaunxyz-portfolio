@@ -16,16 +16,5 @@ jobs:
         with:
           go-version: "1.25.9"
           cache: false
-      - name: Install pinned Gno CLI
-        run: go install github.com/gnolang/gno/gnovm/cmd/gno@v1.8.0
-      - name: Format and test Test13 variant
-        run: |
-          gno fmt -w .
-          gno lint .
-          gno test .
-      - name: Format and test mainnet variant
-        working-directory: mainnet
-        run: |
-          gno fmt -w .
-          gno lint .
-          gno test .
+      - name: Run network-aware Gno checks
+        run: bash scripts/check.sh
