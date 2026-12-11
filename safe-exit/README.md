@@ -20,7 +20,7 @@ SafeExit reads public GnoSwap contract state on Onyx and explains which Launchpa
 3. A conservative sunset uncertainty window because the official announcement does not specify an exact hour or timezone.
 4. Live governance undelegation lockup period and a conservative latest undelegation-start estimate with a 24-hour buffer.
 5. User-specific delegation records, pending withdrawal history, collectable amounts and claimable reward reads.
-6. GNS and xGNS balance snapshot (six decimals on Onyx).
+6. GNS and xGNS balance snapshot (six decimals on Onyx); xGNS is shown as governance accounting state, not movable funds.
 7. LP dashboard handoff to the existing gsdash tool rather than duplicating its position scanner.
 8. Copyable, support-ready report text containing only public on-chain facts.
 
