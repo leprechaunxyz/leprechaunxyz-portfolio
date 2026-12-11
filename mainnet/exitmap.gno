@@ -435,7 +435,7 @@ func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
 	out += "[Open the existing GnoSwap LP dashboard for this address](" + gsdashSource + owner.String() + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
 	out += "1. Review each position in the existing dashboard.\n"
-	out += "2. Unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
+	out += "2. Only the recorded depositor can unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
 	out += "3. The NFT can be transferred after unstaking. The checkpoint reward remains payable to the original owner recorded at unstake, even if another account triggers collection. Move any resulting reward tokens from the original address.\n"
 	out += "4. Confirm the NFT and all resulting tokens are visible in the destination account.\n\n"
 	out += "This is contract-derived guidance, not a transaction instruction. Verify the current GnoSwap UI and contract state before signing.\n\n"
