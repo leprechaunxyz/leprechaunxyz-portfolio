@@ -30,7 +30,7 @@ function rpcAbci(url, host) {
     return { result: { response: { ResponseBase: { Error: null, Log: '', Data: btoa(JSON.stringify({ status, reason, pending: status === 'inert' })) } } } };
   }
   if (route.includes('qfuncs')) {
-    const visible = scenario.visibleHosts.includes(host);
+    const visible = scenario.visibleHosts.includes(host) && !scenario.qfuncsFailHosts.includes(host);
     return {
       result: { response: { ResponseBase: {
         Error: null,
@@ -56,6 +56,7 @@ beforeEach(() => {
     visibleHosts: ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'],
     inertHosts: [],
     metaUnsupportedHosts: [],
+    qfuncsFailHosts: [],
     catchingUp: {},
     heights: {},
     offlineHosts: [],
@@ -113,6 +114,13 @@ test('distinguishes an inert package waiting for approval from an absent package
   assert.equal(result.data.overall, 'blocked');
   assert.match(result.data.checks.find(x => x.title === 'Package activation state').detail, /inert/);
   assert.match(result.data.checks.find(x => x.title === 'Package activation state').detail, /approver/);
+});
+
+test('does not call a metadata-live package ready when qfuncs cannot resolve it', async () => {
+  scenario.qfuncsFailHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'blocked');
+  assert.equal(result.data.endpoints[0].packageStatus, 'live-unqueryable');
 });
 
 test('falls back to qfuncs when qpkgmeta_json is unsupported', async () => {
