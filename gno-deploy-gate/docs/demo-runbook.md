@@ -17,9 +17,9 @@
 
 **0:15–0:35 — Browser checker and honest fallback**
 
-“Gno Deploy Gate first tries the configured RPC endpoints. In this Cloudflare deployment, the edge cannot reliably reach those RPC hosts, so the browser checker falls back to the network's gnoweb page. Notice it returns a partial result, not a green ready state. A rendered page is useful evidence of availability, but it cannot prove pending-submission state, transaction success, node sync, or independent RPC agreement.”
+“Gno Deploy Gate first tries the configured RPC endpoints directly from the visitor's browser. If that network cannot reach them, the app falls back through its Pages Function to the network's gnoweb page. In the Cloudflare test environment, that fallback returns a partial result, not a green ready state. A rendered page is useful evidence of availability, but it cannot prove pending-submission state, transaction success, node sync, or independent RPC agreement.”
 
-Enter `gno.land/r/gnoland/wugnot` on Onyx and run the check. Show the RPC timeout rows, the gnoweb fallback pass, and the explicit limitation note.
+Enter `gno.land/r/gnoland/wugnot` on Onyx and run the check. If direct browser RPC succeeds, show the endpoint results. If it does not, show the RPC timeout rows, the gnoweb fallback pass, and the explicit limitation note.
 
 **0:35–1:05 — Direct-RPC CI gate**
 
