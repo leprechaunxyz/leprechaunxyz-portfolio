@@ -54,7 +54,7 @@ No Vercel. No wallet connection, signing key, transaction submission, or private
 
 Gno Playground already supports browser-based coding, testing, and deployment. Gnoscan and gnoweb provide chain exploration and package browsing. The gnoverse/gno-mcp project exposes chain reads, deployment/debugging workflows, and a PackageMeta abstraction backed by `qpkgmeta_json`. We do not claim package metadata queries are novel.
 
-The distinction is a public no-install readiness checker plus a CI gate that applies one explicit policy across configured RPC nodes. See [the ecosystem landscape audit](landscape.md).
+The distinction is a public no-install readiness checker plus a CI gate that applies one explicit policy across configured RPC nodes. See [the architecture diagrams](architecture.md) and [the ecosystem landscape audit](landscape.md).
 
 ## Release status
 
