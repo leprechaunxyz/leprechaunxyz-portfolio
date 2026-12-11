@@ -27,7 +27,7 @@ No wallet connection, signing, transaction submission, private key handling, or 
 
 ## Readiness semantics
 
-- **Ready**: every configured RPC responded, every node reports synchronized status, all nodes report the package as `live`, independent RPCs agree (when more than one is configured), and any supplied deployment transaction is confirmed successful.
+- **Ready**: every configured RPC responded, every node reports synchronized status, all nodes report the latest submission as `live` with no pending redeploy, independent RPCs agree (when more than one is configured), and any supplied deployment transaction is confirmed successful.
 - **Partial**: the package is visible on at least one node, but a supplied transaction is unconfirmed/failed or a configured RPC/node is degraded or inconsistent.
 - **Blocked**: no responding RPC can confirm the package is live.
 
@@ -54,6 +54,6 @@ Add a verification step immediately after your `gnokey maketx addpkg` step. The 
 ```
 
 
-Action outputs: `ready`, `package-status`, `block-height`, and `report-json`. It performs read-only RPC queries only; it does not deploy, sign, or need a wallet.
+Action outputs: `ready`, `package-status`, `block-height`, and `report-json`. Package status can include `live-pending`, `live-unqueryable`, or `mixed` when the newest submission is parked or RPCs disagree. It performs read-only RPC queries only; it does not deploy, sign, or need a wallet.
 
 See [the ecosystem/competitor assessment](docs/landscape.md) for the product boundary and known adjacent tools.
