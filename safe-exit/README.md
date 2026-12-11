@@ -26,7 +26,7 @@ SafeExit reads public GnoSwap contract state on Onyx and explains which Launchpa
 
 ## Repository layout
 
-- realm/ — Gno-native read-only realm and unit tests.
+- r/g1youraddress/safeexit/ — Gno-native read-only realm and unit tests.
 - web/ — responsive public-address entry page; no wallet SDK.
 - docs/contracts.md — verified Onyx proxy API surface and limitations.
 - scripts/test-on-onyx-export.sh — pinned dependency workspace for Gno lint/tests.
@@ -34,7 +34,7 @@ SafeExit reads public GnoSwap contract state on Onyx and explains which Launchpa
 
 ## Build and test
 
-The module path in realm/gnomod.toml is a placeholder. Before deployment, replace it with your own address-based namespace using the command in realm/README.md.
+The module path in r/g1youraddress/safeexit/gnomod.toml is a placeholder. Before deployment, replace it with your own address-based namespace using the instructions in docs/deployment.md. The root gnowork.toml makes local Onyx dependency packages resolvable in the test workspace.
 
 The CI workflow installs a pinned Gno toolchain, formats/lints/tests the realm and runs the Onyx-export compatibility script. A successful JavaScript build is not a substitute for a successful Gno compile.
 
