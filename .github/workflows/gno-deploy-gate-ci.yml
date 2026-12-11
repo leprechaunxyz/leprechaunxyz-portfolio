@@ -1,0 +1,27 @@
+name: Gno Deploy Gate CI
+
+on:
+  push:
+    branches: [gno-deploy-gate-live]
+    paths:
+      - "gno-deploy-gate/**"
+      - ".github/workflows/gno-deploy-gate-ci.yml"
+  pull_request:
+    paths:
+      - "gno-deploy-gate/**"
+      - ".github/workflows/gno-deploy-gate-ci.yml"
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gno-deploy-gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
