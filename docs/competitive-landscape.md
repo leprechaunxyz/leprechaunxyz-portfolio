@@ -27,6 +27,17 @@ That is a necessary instruction, but it does not answer the position-specific qu
 | [GnoSwap Launchpad](https://gno.land/r/gnoswap/launchpad) | Holds time-locked GNS deposits in 30 / 90 / 180 day tiers and exposes the deposit owner and maturity state. | Inspect the caller-bound exit condition and maturity relative to the sunset. |
 | [GnoSwap Gov Staker](https://gno.land/r/gnoswap/gov/staker) | Exposes live undelegation lockup, delegations, withdrawal records and claimable rewards. | Calculate the user's exit timeline from live contract values. |
 
+## Gnome Tavern overlap check
+
+The December 5 Notion directory snapshot lists a dense developer/security group: RealmCheck, RealmGuard, Bastion, Gembok, Ironclad, gno-sentinel, VeriRealm, Assayer, GasScope, RealmFlow, RealmProof, tm2-conformance, Smelt, Cellar and FirstFind. The snapshot groups these under auditing, security, testing/profiling, migration and developer workbenches. Those descriptions are directory claims, not a verification that every entry has a working repository or deployment.
+
+The later public project feed includes:
+- **RealmCheck** — described as a deterministic auditor for Gno.land realms. This overlaps security inspection, not wallet/account exit planning.
+- **HeirRealm** — described as inactivity-triggered asset release. This is adjacent to asset continuity, but it is a custody / succession mechanism rather than a user-driven, deadline-aware position exit report.
+- **Ward** — described as on-chain permissions and cross-realm firewall for agents and treasuries. Different target user and workflow.
+
+The [Gnome Tavern listing](https://dorahacks.io/hackathon/gnome-tavern/detail) is dynamic. Recheck it before submission. Public feeds and listing counts should not be treated as a census of complete products. I could not establish a verified public repository and live deployment for every similarly named entry, so this report does not claim code-level comparison for all of them.
+
 ## Differentiation
 
 ExitMap is not differentiated by inventing new RPC calls. It packages existing public contract reads into a cross-position migration decision:
