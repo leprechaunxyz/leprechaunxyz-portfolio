@@ -104,7 +104,7 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
       <p>Sign one small <span class="mono">Ping()</span> call to the FirstCall realm. It records your first interaction—no token transfer.</p>
       <div class="stepfoot">
         <button class="action" id="ping" disabled>Run first call <span>→</span></button>
-        <div class="mini" id="ping-hint">Your wallet will show the exact realm call before you approve.</div>
+        <div class="mini" id="ping-hint">Your public address will be recorded on-chain. The wallet shows the exact call and network fee before you approve.</div>
       </div>
     </article>
   </section>
@@ -267,8 +267,24 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
         funded=true;steps[2]=true;
         $("balance-hint").textContent=gnot.toLocaleString(undefined,{maximumFractionDigits:4})+" GNOT confirmed on Onyx. You can make your first call.";
         $("check-balance").textContent="Funding confirmed ✓";
-        $("ping").disabled=false;
-        $("ping-hint").textContent="One explicit Ping() call. The wallet shows the realm and function before you approve.";
+        if(!FIRSTCALL_REALM.includes("g1youraddress")){
+          try{
+            const existing=await abci("vm/qeval",FIRSTCALL_REALM+'.HasCalled("'+account+'")');
+            if(/\\(\\s*true\\s+bool\\s*\\)/i.test(existing.data)){
+              steps[3]=true;completed=true;
+              $("ping").disabled=true;$("ping").textContent="First call already recorded ✓";
+              $("ping-hint").textContent="This address has already completed FirstCall. No repeat transaction is needed.";
+              $("complete").classList.add("show");
+              $("result").textContent="ADDRESS  "+account+"\\nREALM    "+FIRSTCALL_REALM+"\\nSTATUS   First call already recorded";
+            }else{
+              $("ping").disabled=false;
+              $("ping-hint").textContent="One explicit Ping() call. Your public address is recorded; the wallet shows the realm and fee before approval.";
+            }
+          }catch(e){$("ping").disabled=false;}
+        }else{
+          $("ping").disabled=true;
+          $("ping-hint").textContent="The FirstCall realm is waiting for its final Onyx deployment.";
+        }
       }else{
         funded=false;steps[2]=false;
         $("balance-hint").textContent="No ugnot balance found yet. Open Faucet Hub, request Onyx funds, then check again.";
