@@ -50,7 +50,7 @@ After deployment, open the realm's empty route and submit a public address in th
 
 - /g1... — account overview
 - report?address=g1... — form submission route
-- /g1.../deposits/from/51 — next 25 Launchpad deposit IDs
+- /g1.../deposits/from/51 — next 50 Launchpad deposit IDs
 - /g1.../governance — governance detail
 
 ## Contract evidence
