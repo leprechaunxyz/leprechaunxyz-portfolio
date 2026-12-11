@@ -98,8 +98,8 @@ export async function onRequestPost({ request }) {
         const metaStatus = ['live', 'inert', 'absent'].includes(String(packageMeta?.status || '').toLowerCase())
           ? String(packageMeta.status).toLowerCase() : null;
         const pkg = await query(rpc, 'qfuncs', packagePath);
-        const packageStatus = metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
-        const packageVisible = metaStatus ? metaStatus === 'live' : pkg.ok;
+        const packageStatus = metaStatus === 'live' ? (pkg.ok ? 'live' : 'live-unqueryable') : metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
+        const packageVisible = packageStatus === 'live';
         const tx = transactionHash ? await txStatus(rpc, transactionHash).catch(error => ({ found: false, error: error.message })) : null;
         let render = null;
         if (packagePath.includes('/r/') && packageVisible) render = await query(rpc, 'qrender', packagePath + ':');
@@ -138,7 +138,9 @@ export async function onRequestPost({ request }) {
         ? 'The chain reports this package as inert (submitted but not enabled).' + (inertReason ? ' Reason: ' + String(inertReason).slice(0, 180) : '')
         : usable.every(x => x.packageStatus === 'absent')
           ? 'The chain reports this package as absent. No submission is recorded at this path.'
-          : pkgVisible ? visibleCount + ' of ' + usable.length + ' responding RPC endpoints report the package as live.'
+          : usable.every(x => x.packageStatus === 'live-unqueryable')
+            ? 'Package metadata reports live, but vm/qfuncs could not resolve it on the responding RPC endpoints.'
+            : pkgVisible ? visibleCount + ' of ' + usable.length + ' responding RPC endpoints report the package as live.'
             : concisePkgError;
     const consistencyDetail = usable.length === 1
       ? 'Only one RPC endpoint is configured for this network; independent cross-node agreement cannot be established.'
