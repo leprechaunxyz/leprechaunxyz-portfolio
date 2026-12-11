@@ -98,14 +98,17 @@ export async function onRequestPost({ request }) {
         const metaStatus = ['live', 'inert', 'absent'].includes(String(packageMeta?.status || '').toLowerCase())
           ? String(packageMeta.status).toLowerCase() : null;
         const pkg = await query(rpc, 'qfuncs', packagePath);
-        const packageStatus = metaStatus === 'live' ? (pkg.ok ? 'live' : 'live-unqueryable') : metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
-        const packageVisible = packageStatus === 'live';
+        const packageStatus = metaStatus === 'live'
+          ? packageMeta?.pending ? (pkg.ok ? 'live-pending' : 'live-pending-unqueryable') : (pkg.ok ? 'live' : 'live-unqueryable')
+          : metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
+        const packageVisible = ['live', 'live-pending'].includes(packageStatus) && pkg.ok;
+        const packageReady = packageStatus === 'live' && pkg.ok;
         const tx = transactionHash ? await txStatus(rpc, transactionHash).catch(error => ({ found: false, error: error.message })) : null;
         let render = null;
-        if (packagePath.includes('/r/') && packageVisible) render = await query(rpc, 'qrender', packagePath + ':');
-        return { rpc, chain, metaQuery, packageMeta, packageStatus, packageVisible, pkg, tx, render, error: null };
+        if (packagePath.includes('/r/') && packageReady) render = await query(rpc, 'qrender', packagePath + ':');
+        return { rpc, chain, metaQuery, packageMeta, packageStatus, packageVisible, packageReady, pkg, tx, render, error: null };
       } catch (error) {
-        return { rpc, chain: null, metaQuery: null, packageMeta: null, packageStatus: 'unknown', packageVisible: false, pkg: null, tx: null, render: null, error: error.name === 'AbortError' ? 'RPC timed out' : error.message };
+        return { rpc, chain: null, metaQuery: null, packageMeta: null, packageStatus: 'unknown', packageVisible: false, packageReady: false, pkg: null, tx: null, render: null, error: error.name === 'AbortError' ? 'RPC timed out' : error.message };
       }
     }));
 
@@ -114,9 +117,11 @@ export async function onRequestPost({ request }) {
 
     const primary = usable[0];
     const visibleCount = usable.filter(x => x.packageVisible).length;
+    const readyCount = usable.filter(x => x.packageReady).length;
     const pkgVisible = visibleCount > 0;
     const allEndpointsVisible = visibleCount === usable.length;
-    const renderable = packagePath.includes('/r/') && usable.some(x => x.render?.ok);
+    const allEndpointsReady = readyCount === usable.length;
+    const renderable = packagePath.includes('/r/') && usable.some(x => x.packageReady && x.render?.ok);
     const heights = usable.map(x => Number(x.chain.height || 0));
     const minHeight = Math.min(...heights);
     const maxHeight = Math.max(...heights);
@@ -134,8 +139,10 @@ export async function onRequestPost({ request }) {
     const txFoundAny = foundTransactions.length > 0;
     const txFoundFailure = foundTransactions.some(x => x.tx.code !== 0);
     const inertReason = usable.find(x => x.packageStatus === 'inert' && x.packageMeta?.reason)?.packageMeta?.reason;
-    const packageDetail = allEndpointsVisible
+    const packageDetail = allEndpointsReady
       ? 'vm/qpkgmeta_json reports live and vm/qfuncs resolves the package on every responding RPC endpoint.'
+      : usable.every(x => x.packageStatus === 'live-pending')
+        ? 'The existing package remains queryable, but the chain reports a newer submission is pending and is not active yet.' + (inertReason ? ' Reason: ' + String(inertReason).slice(0, 180) : '')
       : usable.every(x => x.packageStatus === 'inert')
         ? 'The chain reports this package as inert (submitted but not enabled).' + (inertReason ? ' Reason: ' + String(inertReason).slice(0, 180) : '')
         : usable.every(x => x.packageStatus === 'absent')
@@ -156,15 +163,15 @@ export async function onRequestPost({ request }) {
       check(allConfiguredResponded ? 'pass' : 'warn', 'RPC endpoint reachability', usable.length + ' of ' + endpointCount + ' configured endpoint(s) responded. Latest observed height: ' + height + '.'),
       check(allSynced ? 'pass' : 'warn', 'Node synchronization', allSynced ? 'Every responding node reports that it is not catching up.' : 'At least one responding node may still be catching up or did not expose sync status.'),
       ...(transactionHash ? [check(txFoundSuccess ? 'pass' : txFoundAny ? 'fail' : 'warn', 'Deployment transaction', txFoundSuccess ? 'Included successfully at height ' + foundTransactions[0].tx.height + '.' : txFoundFailure ? (foundTransactions.find(x => x.tx.code !== 0).tx.log || 'At least one RPC reports a non-zero execution code.') : 'This RPC did not find the hash. It may be pending, rejected, or not indexed here; absence is not proof of failure.')] : []),
-      check(allEndpointsVisible ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package activation state', packageDetail),
+      check(allEndpointsReady ? 'pass' : pkgVisible ? 'warn' : 'fail', 'Package activation state', packageDetail),
       check(!packagePath.includes('/r/') ? 'na' : !pkgVisible ? 'pending' : renderable ? 'pass' : 'warn', 'Read-only realm smoke test', !packagePath.includes('/r/') ? 'Not applicable: this is a pure package path, not a realm.' : !pkgVisible ? 'Not run because no responding endpoint can resolve the package yet.' : renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The realm may still be ready; add a custom read-only function check if it does not implement Render().'),
       check(endpointCount === 1 ? 'na' : usable.length < 2 ? 'warn' : rpcAgreement ? 'pass' : 'warn', 'Independent RPC agreement', consistencyDetail)
     ];
 
-    const overall = !pkgVisible ? 'blocked' : allConfiguredResponded && allEndpointsVisible && allSynced && (endpointCount === 1 || rpcAgreement) && (!transactionHash || txFoundSuccess) ? 'ready' : 'partial';
+    const overall = !pkgVisible ? 'blocked' : allConfiguredResponded && allEndpointsReady && allSynced && (endpointCount === 1 || rpcAgreement) && (!transactionHash || txFoundSuccess) ? 'ready' : 'partial';
     const passedChecks = checks.filter(x => x.status === 'pass').length;
     const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
-    const note = 'Read-only diagnostics only. “Ready” means the package is queryable on every configured responding endpoint, those nodes report synchronized status, and any supplied deployment transaction is confirmed successful. A transaction missing from an RPC response may be pending, rejected, or not indexed; absence is not proof of failure. Gno realms are not required to implement Render(). This tool does not submit transactions or inspect private wallet state.';
+    const note = 'Read-only diagnostics only. “Ready” means the latest package submission is live (not parked), queryable on every configured responding endpoint, those nodes report synchronized status, and any supplied deployment transaction is confirmed successful. A transaction missing from an RPC response may be pending, rejected, or not indexed; absence is not proof of failure. Gno realms are not required to implement Render(). This tool does not submit transactions or inspect private wallet state.';
     return Response.json({
       packagePath, network: networkKey, networkLabel: config.label, height, checkedAt: new Date().toISOString(),
       overall, passedChecks, applicableChecks, checks, note,
@@ -173,7 +180,7 @@ export async function onRequestPost({ request }) {
       endpoints: endpointResults.map(x => ({
         rpc: x.rpc, height: x.chain?.height || null, catchingUp: x.chain?.catchingUp ?? null,
         packageStatus: x.packageStatus, packageReason: x.packageMeta?.reason || null,
-        packageVisible: x.packageVisible ?? null, transactionFound: x.tx?.found ?? null, error: x.error
+        packageVisible: x.packageVisible ?? null, packageReady: x.packageReady ?? null, transactionFound: x.tx?.found ?? null, error: x.error
       }))
     }, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
