@@ -22,7 +22,7 @@ A Gno-native Render realm that accepts a public address and reads GnoSwap contra
 
 ## Why Gno
 
-The product runs as a Gno realm and reads GnoSwap's deployed realm APIs directly. It is not a generic off-chain dashboard pretending to be Gno-native. Runtime chain ID detection distinguishes Onyx testnet from Gno.land mainnet.
+The product runs as a Gno realm and reads GnoSwap's deployed realm APIs directly. It is not a generic off-chain dashboard pretending to be Gno-native. Runtime chain ID detection distinguishes Test13 testnet from Gno.land mainnet.
 
 ## Differentiation
 
@@ -43,7 +43,7 @@ Wallet scanners and explorers expose holdings and history. Gsdash exposes LP pos
 - On-chain imports: GnoSwap Launchpad and Gov Staker public proxies.
 - Bounded 25-ID Launchpad pagination.
 - Read-only delegation and withdrawal tree inspection.
-- Chain-aware output for Onyx (onyx-1) and mainnet (gnoland-1).
+- Chain-aware output for Test13 (test-13) and mainnet (gnoland1).
 - Gno CLI formatter, linter and unit tests in GitHub Actions.
 
 ## Known limitations
