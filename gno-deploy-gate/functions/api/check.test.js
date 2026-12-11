@@ -146,6 +146,23 @@ test('reports partial when RPC nodes disagree on package visibility', async () =
   assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'warn');
 });
 
+test('warns when configured RPC heights diverge beyond tolerance', async () => {
+  scenario.heights = {
+    'rpc.onyx.testnets.gno.land': 1000,
+    'rpc.latest.testnets.gno.land': 1015
+  };
+  const result = await check(base);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'warn');
+});
+
+test('does not report ready while a node is catching up', async () => {
+  scenario.catchingUp = { 'rpc.latest.testnets.gno.land': true };
+  const result = await check(base);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'Node synchronization').status, 'warn');
+});
+
 test('does not report ready when one configured RPC is unavailable', async () => {
   scenario.offlineHosts = ['rpc.latest.testnets.gno.land'];
   const result = await check(base);
@@ -190,6 +207,12 @@ test('rejects malformed JSON with a client error', async () => {
   const request = new Request('https://app.example/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{broken' });
   const response = await onRequestPost({ request });
   assert.equal(response.status, 400);
+});
+
+test('accepts a valid Base64 transaction hash format', async () => {
+  const result = await check({ ...base, transactionHash: '37tmp7LKR0QIpfmmwLXkM3n86E9Sc46E1gq33JLlu8g=' });
+  assert.equal(result.status, 200);
+  assert.equal(result.data.checks.find(x => x.title === 'Deployment transaction').status, 'warn');
 });
 
 test('rejects malformed transaction hashes', async () => {
