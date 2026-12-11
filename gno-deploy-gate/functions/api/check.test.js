@@ -1,0 +1,159 @@
+import test, { afterEach, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { onRequestPost } from './check.js';
+
+const originalFetch = globalThis.fetch;
+let scenario;
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
+}
+
+function rpcStatus(host) {
+  const height = scenario.heights?.[host] ?? 1000;
+  return {
+    result: {
+      sync_info: { latest_block_height: String(height), catching_up: scenario.catchingUp?.[host] ?? false },
+      node_info: { id: host }
+    }
+  };
+}
+
+function rpcAbci(url, host) {
+  const route = url.searchParams.get('path') || '';
+  if (route.includes('qfuncs')) {
+    const visible = scenario.visibleHosts.includes(host);
+    return {
+      result: { response: { ResponseBase: {
+        Error: null,
+        Log: visible ? '' : 'package not found: gno.land/r/gnoland/test',
+        Data: ''
+      } } }
+    };
+  }
+  if (route.includes('qrender')) {
+    return {
+      result: { response: { ResponseBase: {
+        Error: scenario.renderFails ? 'Render method is not defined' : null,
+        Log: scenario.renderFails ? 'Render method is not defined' : '',
+        Data: ''
+      } } }
+    };
+  }
+  return { result: { response: { ResponseBase: { Error: null, Log: '', Data: '' } } } };
+}
+
+beforeEach(() => {
+  scenario = {
+    visibleHosts: ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'],
+    catchingUp: {},
+    heights: {},
+    offlineHosts: [],
+    renderFails: false,
+    tx: 'not-found'
+  };
+
+  globalThis.fetch = async (input) => {
+    const url = new URL(input);
+    const host = url.hostname;
+    if (scenario.offlineHosts.includes(host)) return new Response('offline', { status: 503 });
+    if (url.pathname.endsWith('/status')) return json(rpcStatus(host));
+    if (url.pathname.endsWith('/abci_query')) return json(rpcAbci(url, host));
+    if (url.pathname.endsWith('/tx')) {
+      if (scenario.tx === 'not-found') return json({ error: { message: 'tx not found' } });
+      if (scenario.tx === 'failed') return json({ result: { height: '999', tx_result: { code: 7, log: 'execution failed' } } });
+      return json({ result: { height: '1001', tx_result: { code: 0, log: '' } } });
+    }
+    return json({}, 404);
+  };
+});
+
+afterEach(() => { globalThis.fetch = originalFetch; });
+
+async function check(body) {
+  const request = new Request('https://app.example/api/check', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const response = await onRequestPost({ request });
+  return { status: response.status, data: await response.json() };
+}
+
+const realm = 'gno.land/r/gnoland/test';
+const base = { packagePath: realm, network: 'onyx' };
+
+test('rejects invalid package paths before making RPC calls', async () => {
+  const result = await check({ packagePath: 'https://example.com', network: 'onyx' });
+  assert.equal(result.status, 400);
+  assert.match(result.data.error, /valid gno.land/);
+});
+
+test('reports ready only when both configured Onyx RPCs agree and are synced', async () => {
+  const result = await check(base);
+  assert.equal(result.status, 200);
+  assert.equal(result.data.overall, 'ready');
+  assert.equal(result.data.endpoints.length, 2);
+  assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'pass');
+});
+
+test('blocks a package that is not visible to any responding RPC', async () => {
+  scenario.visibleHosts = [];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'blocked');
+  assert.equal(result.data.checks.find(x => x.title === 'Package queryability').status, 'fail');
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'pending');
+});
+
+test('reports partial when RPC nodes disagree on package visibility', async () => {
+  scenario.visibleHosts = ['rpc.onyx.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'Package queryability').status, 'warn');
+  assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'warn');
+});
+
+test('does not report ready when one configured RPC is unavailable', async () => {
+  scenario.offlineHosts = ['rpc.latest.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'RPC endpoint reachability').status, 'warn');
+});
+
+test('reports partial while a supplied transaction hash is not found', async () => {
+  const result = await check({ ...base, transactionHash: '0'.repeat(64) });
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'Deployment transaction').status, 'warn');
+});
+
+test('reports ready when the supplied transaction is included successfully', async () => {
+  scenario.tx = 'success';
+  const result = await check({ ...base, transactionHash: '0'.repeat(64) });
+  assert.equal(result.data.overall, 'ready');
+  assert.equal(result.data.checks.find(x => x.title === 'Deployment transaction').status, 'pass');
+});
+
+test('does not report ready when a supplied transaction execution failed', async () => {
+  scenario.tx = 'failed';
+  const result = await check({ ...base, transactionHash: '0'.repeat(64) });
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.checks.find(x => x.title === 'Deployment transaction').status, 'fail');
+});
+
+test('treats Render as optional and excludes it from readiness', async () => {
+  scenario.renderFails = true;
+  const result = await check(base);
+  assert.equal(result.data.overall, 'ready');
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'warn');
+});
+
+test('marks Render not applicable for pure packages', async () => {
+  const result = await check({ packagePath: 'gno.land/p/gnoland/stdlibs', network: 'onyx' });
+  assert.equal(result.data.overall, 'ready');
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'na');
+});
+
+test('rejects malformed transaction hashes', async () => {
+  const result = await check({ ...base, transactionHash: 'not-a-hash' });
+  assert.equal(result.status, 400);
+});
