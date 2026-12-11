@@ -117,8 +117,7 @@ func renderAccountReport(owner address, now int64) string {
 func renderLanding() string {
 	out := "# ExitMap\n\n"
 	out += "### Know what must move before Social Login ends.\n\n"
-	out += "Enter a public Gno address in this realm's route to inspect GnoSwap Launchpad deposits and governance withdrawals.\n\n"
-	out += "Enter the public address below. ExitMap reads the GnoSwap contracts deployed on this same chain.\n\n"
+	out += "Inspect Launchpad deposits and governance withdrawals for any public Gno address. Paste it below to generate a read-only exit report.\n\n"
 	out += "<gno-form path=\"report\">\n"
 	out += "<gno-input name=\"address\" type=\"text\" placeholder=\"Public Gno address (g1...)\" required=\"true\" description=\"Public address only. Never enter a seed phrase or private key.\" />\n"
 	out += "</gno-form>\n\n"
@@ -136,7 +135,7 @@ func renderLanding() string {
 }
 
 func renderInvalidAddress() string {
-	return "# Address not recognised\n\nEnter a public Gno address beginning with g1. This basic format check does not prove that the address has activity.\n\nNever enter a seed phrase, private key, password, or social-login credential.\n"
+	return "# Address not recognised\n\nEnter a valid public Gno bech32 address beginning with g1. ExitMap checks its address checksum; this does not prove that the address has activity.\n\nNever enter a seed phrase, private key, password, or social-login credential.\n"
 }
 
 func renderInvalidPage() string {
@@ -148,7 +147,9 @@ func pageHeader(owner address, now int64) string {
 	out += "**Network:** " + networkLabel() + "  \n"
 	out += "**Public address:** " + owner.String() + "  \n"
 	out += "**Read at:** " + formatTime(now) + "\n\n"
-	return out + "> Read-only inspection. No transaction has been sent. All dates and balances are network-specific.\n\n"
+	out += "> Read-only inspection. No transaction has been sent. All dates and balances are network-specific.\n\n"
+	out += "[Account summary](" + routeURL(owner.String()) + ") · [Launchpad deposits](" + routeURL(owner.String()+"/deposits/from/1") + ") · [Governance](" + routeURL(owner.String()+"/governance") + ")\n\n"
+	return out
 }
 
 func renderDeposits(owner address, start int64) (string, string, DepositStats) {
