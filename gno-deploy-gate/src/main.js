@@ -95,7 +95,7 @@ form.addEventListener('submit', async (event) => {
 
 demo.addEventListener('click', () => {
   input.value = 'gno.land/r/gnoland/wugnot';
-  network.value = 'mainnet';
+  network.value = 'onyx';
   form.requestSubmit();
 });
 
