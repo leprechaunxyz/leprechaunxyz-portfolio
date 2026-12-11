@@ -8,6 +8,7 @@ if [ "$#" -gt 0 ]; then MODE="$1"; fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 EXPORT="$TMP/tx-exports"
+GNO_SOURCE="$TMP/gno"
 WORK="$TMP/workspace"
 PKG="r/g1youraddress/safeexit"
 
@@ -15,6 +16,11 @@ git init "$EXPORT" >/dev/null
 git -C "$EXPORT" remote add origin https://github.com/gnolang/tx-exports.git
 git -C "$EXPORT" fetch --depth 1 origin "$PIN"
 git -C "$EXPORT" checkout --detach FETCH_HEAD
+
+# The prebuilt gno binary needs the matching source checkout for stdlibs.
+# Onyx v1.8.1-rc.1 is code-identical to the v1.8.1 release.
+git clone --depth 1 --branch v1.8.1 https://github.com/gnolang/gno.git "$GNO_SOURCE"
+export GNOROOT="$GNO_SOURCE"
 
 mkdir -p "$WORK/p" "$WORK/r"
 cp -R "$EXPORT/onyx.gno.land/extracted/p/." "$WORK/p/"
