@@ -2,56 +2,101 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1014" />
 <meta name="description" content="Verify whether a Gno package is live and queryable before you share it." />
 <meta property="og:title" content="Gno Deploy Gate" />
 <meta property="og:description" content="Check Gno deployment readiness." />
-<title>Gno Deploy Gate — Readiness Checker</title>
+<title>Gno Deploy Gate — Package Readiness</title>
 </head>
 <body>
-<div class="shell">
-<header class="topbar">
-  <a class="brand" href="/" aria-label="Gno Deploy Gate home"><span class="brand-mark">⌁</span><span>GNO DEPLOY GATE<small>PACKAGE READINESS</small></span></a>
-  <a class="top-link" href="https://github.com/leprechaunxyz/leprechaunxyz-portfolio/tree/gno-deploy-gate-live/gno-deploy-gate" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
-</header>
-<main>
-  <section class="page-intro">
-    <div><span class="eyebrow">GNOLAND · READ-ONLY CHECK</span><h1>Is your package <em>ready?</em></h1><p>Enter a package path. Get the readiness verdict first; open the technical evidence only if you need it.</p></div>
-    <div class="read-only"><span class="read-only-dot"></span> NO WALLET · NO TRANSACTIONS</div>
-  </section>
-  <section class="checker panel" aria-labelledby="checker-title">
-    <div class="section-heading"><div><span class="step-label">01 / CHECK</span><h2 id="checker-title">Package details</h2></div><span class="section-hint">Takes a few seconds</span></div>
-    <form id="check-form">
-      <div class="form-grid">
-        <div class="field package-field"><label for="package-path">PACKAGE PATH</label><input id="package-path" required placeholder="gno.land/r/yourname/yourrealm" autocomplete="off" /></div>
-        <div class="field network-field"><label for="network">NETWORK</label><select id="network"><option value="onyx">Onyx Testnet</option><option value="mainnet">Gno Mainnet</option></select></div>
-        <div class="field tx-field"><label for="tx-hash">DEPLOY TRANSACTION <span>OPTIONAL</span></label><input id="tx-hash" type="text" placeholder="Paste transaction hash" autocomplete="off" /></div>
-      </div>
-      <div class="form-actions"><button class="primary" id="run-check" type="submit">Check package readiness <span>→</span></button><button class="secondary" id="demo-path" type="button">Use example package</button></div>
-    </form>
-  </section>
-  <section class="results" id="results" aria-live="polite" aria-label="Readiness result">
-    <div class="empty-state"><span class="step-label">02 / RESULT</span><h2>Your result will appear here.</h2><p>Run a check to see a clear readiness verdict and the reason behind it.</p></div>
-  </section>
-  <section class="automation">
-    <details>
-      <summary><span><span class="step-label">03 / AUTOMATE</span><strong>Run the same check in GitHub Actions</strong><small>Optional · Add readiness checks to your deployment pipeline</small></span><span class="expand-mark">+</span></summary>
-      <div class="automation-body">
-        <p>Use the GitHub Action to make package readiness part of your release process. It polls Gno and reports whether the package is live and queryable.</p>
-        <div class="code-top"><span>GITHUB ACTIONS · YAML</span><button id="copy-action" type="button">COPY</button></div>
-        <pre><code>- name: Verify Gno deployment
+<div class="app-shell">
+  <aside class="side-rail">
+    <a class="brand" href="#home" aria-label="Gno Deploy Gate home"><span class="brand-mark">⌁</span><span>GNO DEPLOY GATE<small>PACKAGE READINESS</small></span></a>
+    <div class="rail-caption">WORKSPACE</div>
+    <nav class="tab-nav" aria-label="Main navigation">
+      <button class="nav-item active" type="button" data-tab="home"><span class="nav-icon">⌂</span><span>Home</span></button>
+      <button class="nav-item" type="button" data-tab="check"><span class="nav-icon">＋</span><span>New check</span></button>
+      <button class="nav-item" type="button" data-tab="results"><span class="nav-icon">◷</span><span>Results</span><span class="nav-count" id="result-indicator"></span></button>
+    </nav>
+    <div class="rail-bottom">
+      <div class="read-only"><span class="read-only-dot"></span> READ-ONLY · NO WALLET</div>
+      <a class="rail-link" href="https://github.com/leprechaunxyz/leprechaunxyz-portfolio/tree/gno-deploy-gate-live/gno-deploy-gate" target="_blank" rel="noreferrer">GitHub repository ↗</a>
+      <small>GNO DEPLOY GATE · BETA</small>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="mobile-topbar">
+      <a class="brand" href="#home"><span class="brand-mark">⌁</span><span>GNO DEPLOY GATE<small>PACKAGE READINESS</small></span></a>
+      <span class="status-chip"><i></i> READ-ONLY</span>
+    </header>
+    <main>
+      <section class="app-page active" id="page-home" data-page="home">
+        <div class="welcome-block">
+          <span class="eyebrow">GNOLAND · DEPLOYMENT WORKSPACE</span>
+          <h1>Know before<br/><em>you share.</em></h1>
+          <p>Check that your Gno package is live and callable before you integrate it or announce a release.</p>
+          <button class="primary home-cta" type="button" data-go="check">Start a package check <span>→</span></button>
+        </div>
+        <div class="home-section-title"><div><span class="section-kicker">YOUR WORKSPACE</span><h2>What do you need to do?</h2></div></div>
+        <div class="action-grid">
+          <button class="action-card" type="button" data-go="check"><span class="action-icon">＋</span><span><strong>Check a package</strong><small>Verify package status, functions and network responses.</small></span><b>→</b></button>
+          <button class="action-card" type="button" data-go="results"><span class="action-icon">◷</span><span><strong>View latest result</strong><small>See the most recent readiness verdict and technical evidence.</small></span><b>→</b></button>
+        </div>
+        <section class="info-panel">
+          <div class="info-mark">i</div><div><strong>Why check?</strong><p>A successful package submission does not always mean the package is active. Deploy Gate checks network evidence so you don't mistake “submitted” for “ready to use.”</p></div>
+        </section>
+        <section class="automation home-automation">
+          <details>
+            <summary><span><span class="step-label">FOR TEAMS</span><strong>Automate checks with GitHub Actions</strong><small>Run readiness verification as part of your release pipeline.</small></span><span class="expand-mark">+</span></summary>
+            <div class="automation-body">
+              <p>Use the GitHub Action to poll Gno and report whether the package is live and queryable.</p>
+              <div class="code-top"><span>GITHUB ACTIONS · YAML</span><button id="copy-action" type="button">COPY</button></div>
+              <pre><code>- name: Verify Gno deployment
   uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live
   with:
     package-path: ${{ vars.GNO_PACKAGE_PATH }}
     network: onyx
     timeout-seconds: 180</code></pre>
-        <a href="https://github.com/leprechaunxyz/leprechaunxyz-portfolio/tree/gno-deploy-gate-live/gno-deploy-gate" target="_blank" rel="noreferrer">Read setup instructions ↗</a>
-      </div>
-    </details>
-  </section>
-</main>
-<footer><span>GNO DEPLOY GATE</span><span>READ-ONLY PACKAGE DIAGNOSTICS</span></footer>
+              <a href="https://github.com/leprechaunxyz/leprechaunxyz-portfolio/tree/gno-deploy-gate-live/gno-deploy-gate" target="_blank" rel="noreferrer">Read setup instructions ↗</a>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <section class="app-page" id="page-check" data-page="check">
+        <div class="page-heading"><span class="eyebrow">NEW VERIFICATION</span><h1>Check a <em>package.</em></h1><p>Enter the package you deployed. We'll check whether the network confirms it's ready to use.</p></div>
+        <section class="checker panel" aria-labelledby="checker-title">
+          <div class="section-heading"><div><span class="step-label">PACKAGE DETAILS</span><h2 id="checker-title">What should we check?</h2></div><span class="section-hint">Read-only</span></div>
+          <form id="check-form">
+            <div class="form-grid">
+              <div class="field package-field"><label for="package-path">PACKAGE PATH</label><input id="package-path" required placeholder="gno.land/r/yourname/yourrealm" autocomplete="off" /></div>
+              <div class="field network-field"><label for="network">NETWORK</label><select id="network"><option value="onyx">Onyx Testnet</option><option value="mainnet">Gno Mainnet</option></select></div>
+              <div class="field tx-field"><label for="tx-hash">DEPLOY TRANSACTION <span>OPTIONAL</span></label><input id="tx-hash" type="text" placeholder="Paste transaction hash" autocomplete="off" /></div>
+            </div>
+            <p class="field-help">The package path and network are required. Add a transaction hash if you have one.</p>
+            <div class="form-actions"><button class="primary" id="run-check" type="submit">Check readiness <span>→</span></button><button class="secondary" id="demo-path" type="button">Try example package</button></div>
+          </form>
+        </section>
+        <div class="privacy-note"><span>✓</span><p>No wallet connection. No signing. No transactions sent. This check only reads public network data.</p></div>
+      </section>
+
+      <section class="app-page" id="page-results" data-page="results">
+        <div class="page-heading compact-heading"><span class="eyebrow">VERIFICATION REPORT</span><h1>Package <em>results.</em></h1><p>Your latest readiness verdict and the evidence behind it.</p></div>
+        <section class="results" id="results" aria-live="polite" aria-label="Readiness result">
+          <div class="empty-state"><span class="step-label">NO CHECKS YET</span><h2>Your first result will appear here.</h2><p>Run a package check to see whether your deployment is ready to use.</p><button class="primary" type="button" data-go="check">Start a check <span>→</span></button></div>
+        </section>
+      </section>
+    </main>
+    <footer><span>GNO DEPLOY GATE</span><span>READ-ONLY PACKAGE DIAGNOSTICS</span></footer>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="bottom-item active" type="button" data-tab="home"><span>⌂</span><small>Home</small></button>
+    <button class="bottom-item" type="button" data-tab="check"><span>＋</span><small>Check</small></button>
+    <button class="bottom-item" type="button" data-tab="results"><span>◷</span><small>Results</small><i id="mobile-result-indicator"></i></button>
+  </nav>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body>
