@@ -414,11 +414,13 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	status := "POSITIONS FOUND — REVIEW BEFORE EXIT"
 	if deposits.HighAttention > 0 || deposits.Matured > 0 || governance.Urgent || governance.CollectableWithdrawals > 0 || governance.HasClaimableRewards {
 		status = "ACTION REQUIRED"
+	} else if governance.GovernanceDataIncomplete || !governance.RewardDataAvailable {
+		status = "REVIEW — INCOMPLETE GOVERNANCE DATA"
 	} else if deposits.Uncertain > 0 || governance.PendingWithdrawals > 0 {
 		status = "REVIEW TIMING"
 	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards && deposits.End < deposits.Total {
 		status = "SCAN INCOMPLETE"
-	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards {
+	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards && !governance.GovernanceDataIncomplete && governance.RewardDataAvailable {
 		status = "NO ACTIVE LAUNCHPAD / GOVERNANCE POSITIONS IN SCANNED RANGE"
 	}
 	out := "## Exit readiness\n\n"
@@ -430,9 +432,17 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 		out += "| Launchpad | " + formatInt64(int64(deposits.Active)) + " not withdrawn; " + formatInt64(int64(deposits.Matured)) + " matured; " + formatInt64(int64(deposits.HighAttention)) + " after cutoff; " + formatInt64(int64(deposits.Uncertain)) + " timing-uncertain |\n"
 		out += "| Deposit coverage | IDs " + formatInt64(int64(deposits.Start)) + "–" + formatInt64(int64(deposits.End)) + " of " + formatInt64(int64(deposits.Total)) + " |\n"
 	}
-	out += "| Governance | " + formatInt64(int64(governance.ActiveDelegations)) + " active delegations; " + formatInt64(int64(governance.PendingWithdrawals)) + " locked withdrawals; " + formatInt64(int64(governance.CollectableWithdrawals)) + " collectable withdrawals |\n"
-	if governance.HasClaimableRewards {
+	governanceResult := formatInt64(int64(governance.ActiveDelegations)) + " active delegations; " + formatInt64(int64(governance.PendingWithdrawals)) + " locked withdrawals; " + formatInt64(int64(governance.CollectableWithdrawals)) + " collectable withdrawals"
+	if governance.GovernanceDataIncomplete {
+		governanceResult += "; some records could not be read"
+	}
+	out += "| Governance | " + governanceResult + " |\n"
+	if !governance.RewardDataAvailable {
+		out += "| Claimable governance rewards | Could not be read; verify directly in GnoSwap |\n"
+	} else if governance.HasClaimableRewards {
 		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + formatInt64(int64(governance.ProtocolFeeTokens)) + " protocol-fee token entries |\n"
+	} else {
+		out += "| Claimable governance rewards | No claimable rewards returned by the contract |\n"
 	}
 	if runtime.ChainID() == "onyx-1" {
 		out += "| LP inventory | Not indexed in the Onyx demo; use the mainnet instance for real positions |\n"
@@ -446,6 +456,9 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	out += "\n"
 	if deposits.Total > deposits.End {
 		out += "The Launchpad scan is partial. A clean first page does not mean the address has no deposits; continue through the remaining deposit IDs.\n\n"
+	}
+	if governance.GovernanceDataIncomplete {
+		out += "Governance data is incomplete. Do not treat missing records as proof that no positions exist; verify the address directly in GnoSwap.\n\n"
 	}
 	out += "[Open governance detail](" + routeURL(owner.String() + "/governance") + ") · [Open first Launchpad page](" + routeURL(owner.String() + "/deposits/from/1") + ")\n\n"
 	return out
