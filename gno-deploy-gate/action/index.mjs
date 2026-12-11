@@ -49,6 +49,19 @@ function normalizeSmokeExpression(value, packagePath) {
   return raw;
 }
 
+function normalizeSmokeExpression(value, packagePath) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (raw.length > 512 || /[\r\n;]/.test(raw) || !raw.startsWith(packagePath + '.')) {
+    throw new Error('Read-only function check must be a single expression for the selected package, 512 characters or fewer.');
+  }
+  const call = raw.slice(packagePath.length + 1);
+  if (!/^([A-Z][A-Za-z0-9_]*)\(\)$/.test(call)) {
+    throw new Error('Use a zero-argument exported function call for this exact package, for example ' + packagePath + '.Health().');
+  }
+  return raw;
+}
+
 async function rpcGet(base, path, params = {}) {
   const url = new URL(path, base);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
@@ -73,7 +86,7 @@ async function query(base, route, data) {
   return { ok: !error && !/package not found|invalid package|not available/i.test(log), error, log, decoded };
 }
 
-async function inspectEndpoint(rpc, packagePath, transactionHash, renderCheck) {
+async function inspectEndpoint(rpc, packagePath, transactionHash, renderCheck, smokeExpression) {
   const [status, metaQuery] = await Promise.all([
     rpcGet(rpc, '/status'),
     query(rpc, 'qpkgmeta_json', packagePath)
@@ -96,11 +109,14 @@ async function inspectEndpoint(rpc, packagePath, transactionHash, renderCheck) {
   const render = renderCheck && packagePath.includes('/r/') && packageReady
     ? await query(rpc, 'qrender', packagePath + ':').catch(error => ({ ok: false, log: safe(error.message) }))
     : null;
+  const smoke = smokeExpression && packageReady
+    ? await query(rpc, 'qeval', smokeExpression).catch(error => ({ ok: false, log: safe(error.message) }))
+    : null;
   return {
     rpc, height: status?.result?.sync_info?.latest_block_height || null,
     catchingUp: status?.result?.sync_info?.catching_up ?? null,
     packageStatus, packageReason: safe(meta?.reason), packageQueryError: safe(pkg.log || pkg.error?.message), packageVisible, packageReady,
-    transaction: tx, render, nodeId: status?.result?.node_info?.id || null
+    transaction: tx, render, smoke, nodeId: status?.result?.node_info?.id || null
   };
 }
 
@@ -127,9 +143,10 @@ function appendSummary(report, ready, elapsedSeconds) {
     '- **Highest block:** ' + (report.height || '—'),
     '- **Elapsed:** ' + elapsedSeconds + 's',
     report.transactionStatus ? '- **Transaction:** ' + report.transactionStatus : '',
+    report.smokeExpression ? '- **Function smoke:** ' + safe(report.smokeStatus) + ' (`' + safe(report.smokeExpression) + '`)' : '',
     '',
-    '| RPC endpoint | Package | Height | Sync |',
-    '|---|---|---:|---|',
+    '| RPC endpoint | Package | Height | Sync | Function smoke |',
+    '|---|---|---:|---|---|',
     rows,
     '',
     report.reason ? '**Chain reason:** ' + safe(report.reason) : '',
@@ -148,6 +165,7 @@ async function main() {
   const timeoutSeconds = Math.max(30, Math.min(900, Number(process.env.GNO_TIMEOUT_SECONDS || 180)));
   const pollSeconds = Math.max(2, Math.min(30, Number(process.env.GNO_POLL_INTERVAL_SECONDS || 5)));
   const renderCheck = String(process.env.GNO_RENDER_CHECK || 'true').toLowerCase() !== 'false';
+  const smokeExpression = normalizeSmokeExpression(process.env.GNO_SMOKE_EXPRESSION || '', packagePath);
 
   if (!config) throw new Error('Unsupported network. Choose onyx or mainnet.');
     validatePackagePath(packagePath);
@@ -159,7 +177,7 @@ async function main() {
 
   while (Date.now() < deadline) {
     const endpoints = await Promise.all(config.rpc.map(async rpc => {
-      try { return await inspectEndpoint(rpc, packagePath, transactionHash, renderCheck); }
+      try { return await inspectEndpoint(rpc, packagePath, transactionHash, renderCheck, smokeExpression); }
       catch (error) { return { rpc, error: safe(error.message), packageStatus: 'unknown', packageVisible: false, height: null, catchingUp: null }; }
     }));
     const usable = endpoints.filter(x => !x.error && x.height);
@@ -175,6 +193,8 @@ async function main() {
     const foundTransactions = usable.filter(x => x.transaction?.found);
     const txSuccess = !transactionHash || (foundTransactions.length > 0 && foundTransactions.every(x => x.transaction.code === 0));
     const txFailure = Boolean(transactionHash && foundTransactions.some(x => x.transaction.code !== 0));
+    const smokeSuccess = !smokeExpression || (usable.length === config.rpc.length && usable.every(x => x.smoke?.ok));
+    const smokeStatus = !smokeExpression ? 'not-configured' : smokeSuccess ? 'passed' : allReady ? 'failed' : 'pending';
     const packageStatuses = [...new Set(usable.map(x => x.packageStatus))];
     const packageStatus = packageStatuses.length === 1 ? packageStatuses[0] : packageStatuses.length > 1 ? 'mixed' : 'unknown';
     const reason = usable.find(x => x.packageReason)?.packageReason || usable.find(x => x.packageQueryError)?.packageQueryError || '';
@@ -184,15 +204,16 @@ async function main() {
         : 'not yet found by a responding RPC';
     lastReport = {
       packagePath, network: networkKey, networkLabel: config.label, packageStatus, height,
-      transactionStatus, reason, endpoints, checkedAt: new Date().toISOString()
+      transactionStatus, smokeExpression: smokeExpression || null, smokeStatus, reason, endpoints, checkedAt: new Date().toISOString()
     };
     if (txFailure) break;
-    if (allReady && allSynced && agreement && txSuccess) {
+    if (allReady && allSynced && agreement && txSuccess && smokeSuccess) {
       const elapsed = Math.round((Date.now() - started) / 1000);
       appendOutput('ready', 'true');
       appendOutput('package-status', packageStatus);
       appendOutput('block-height', height);
       appendOutput('report-json', JSON.stringify(lastReport));
+      appendOutput('smoke-status', smokeStatus);
       appendSummary(lastReport, true, elapsed);
       console.log('Deploy Gate: package is live and queryable on all configured RPC endpoints.');
       return;
@@ -211,6 +232,7 @@ async function main() {
   appendOutput('package-status', finalReport.packageStatus || 'unknown');
   appendOutput('block-height', finalReport.height || '');
   appendOutput('report-json', JSON.stringify(finalReport));
+  appendOutput('smoke-status', finalReport.smokeStatus || 'not-configured');
   appendSummary(finalReport, false, elapsed);
   if (finalReport.transactionStatus === 'included with non-zero execution code') {
     throw new Error('Deployment transaction was included but failed. Inspect the job summary for the transaction result.');
