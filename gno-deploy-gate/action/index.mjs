@@ -54,8 +54,8 @@ async function inspectEndpoint(rpc, packagePath, transactionHash, renderCheck) {
   const metaStatus = ['live', 'inert', 'absent'].includes(String(meta?.status || '').toLowerCase())
     ? String(meta.status).toLowerCase() : null;
   const pkg = await query(rpc, 'qfuncs', packagePath);
-  const packageStatus = metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
-  const packageVisible = metaStatus ? metaStatus === 'live' : pkg.ok;
+  const packageStatus = metaStatus === 'live' ? (pkg.ok ? 'live' : 'live-unqueryable') : metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
+  const packageVisible = packageStatus === 'live';
   const tx = transactionHash ? await rpcGet(rpc, '/tx', { hash: '0x' + transactionHash, prove: 'false' }).then(result => {
     if (result?.error || !result?.result) return { found: false };
     const txResult = result.result.tx_result || {};
