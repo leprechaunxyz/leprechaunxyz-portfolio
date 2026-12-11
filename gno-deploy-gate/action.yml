@@ -29,7 +29,7 @@ outputs:
     description: "true when deployment readiness checks pass"
     value: ${{ steps.gate.outputs.ready }}
   package-status:
-    description: Chain package status: live, inert, absent, or unknown
+    description: "Chain package status: live, inert, absent, or unknown"
     value: ${{ steps.gate.outputs.package-status }}
   block-height:
     description: Highest block height observed
