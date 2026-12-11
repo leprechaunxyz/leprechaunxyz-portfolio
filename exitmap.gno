@@ -83,7 +83,7 @@ func Render(path string) string {
 	deposits, depositPacket, depositStats := renderDeposits(owner, 1)
 	governance, governancePacket, governanceStats := renderGovernance(owner, now)
 	out := pageHeader(owner, now)
-	out += renderReadinessSummary(depositStats, governanceStats)
+	out += renderReadinessSummary(owner, depositStats, governanceStats)
 	out += "This report reads the GnoSwap contracts on the connected chain. It is a migration checklist, not a wallet recovery service.\n\n"
 	out += deposits + governance + renderLPHandoff(owner) + renderLiquidHandoff()
 	out += "## Support packet\n\n"
@@ -333,7 +333,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 	return out, packet, stats
 }
 
-func renderReadinessSummary(deposits DepositStats, governance GovernanceStats) string {
+func renderReadinessSummary(owner address, deposits DepositStats, governance GovernanceStats) string {
 	status := "POSITIONS FOUND — REVIEW BEFORE EXIT"
 	if deposits.HighAttention > 0 || governance.Urgent {
 		status = "ACTION REQUIRED"
@@ -361,7 +361,7 @@ func renderReadinessSummary(deposits DepositStats, governance GovernanceStats) s
 	if deposits.Total > deposits.End {
 		out += "The Launchpad scan is partial. A clean first page does not mean the address has no deposits; continue through the remaining deposit IDs.\n\n"
 	}
-	out += "[Open governance detail](" + routeURL("governance") + ") · [Open first Launchpad page](" + routeURL("deposits/from/1") + ")\n\n"
+	out += "[Open governance detail](" + routeURL(owner.String() + "/governance") + ") · [Open first Launchpad page](" + routeURL(owner.String() + "/deposits/from/1") + ")\n\n"
 	return out
 }
 
