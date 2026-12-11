@@ -1,10 +1,12 @@
 # ExitMap
 
+[![Gno checks](https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/workflows/exitmap-ci.yml/badge.svg?branch=exitmap-hackathon)](https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/workflows/exitmap-ci.yml?query=branch%3Aexitmap-hackathon)
+
 **A read-only GnoSwap account exit planner for the Adena / GnoSwap Social Login sunset.**
 
 Enter a public Gno address in the deployed realm to see Launchpad deposits, governance lockups and withdrawals, LP handoff guidance, and a copyable support summary.
 
-> ExitMap never asks for a seed phrase or private key. It cannot sign, transfer, unlock, or recover assets.
+> ExitMap never asks for a seed phrase or private key. It cannot sign, transfer, unlock, or recover assets. It is an independent community tool, not an official Gno.land, GnoSwap or Adena product.
 
 ## Why this exists
 
