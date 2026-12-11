@@ -37,12 +37,12 @@ function escapeHtml(value = '') {
 
 function render(data) {
   const overall = data.overall;
-  const title = overall === 'ready' ? 'Deployment is queryable' : overall === 'partial' ? 'Deployment is only partially visible' : 'Package is not yet queryable';
+  const title = overall === 'ready' ? 'Deployment is ready to share' : overall === 'partial' ? 'Readiness is not yet confirmed' : 'Package is not yet queryable';
   const sub = overall === 'ready'
-    ? 'The package is queryable across the configured responding RPC endpoints, and those nodes report synchronized status.'
+    ? 'The latest package submission is active and queryable across every configured responding RPC endpoint, and those nodes report synchronized status.'
     : overall === 'partial'
-      ? 'The package is visible somewhere, but one or more configured checks are degraded. Review the node-by-node results before sharing.'
-      : 'No responding RPC endpoint could confirm that this package is queryable. This is not proof that the deployment transaction failed.';
+      ? 'The package may be visible, but one or more readiness checks are degraded. Review the node-by-node results before sharing.'
+      : 'No responding RPC endpoint could confirm that the latest package submission is active and queryable. This is not proof that the deployment transaction failed.';
   output.innerHTML = `
     <section class="result-head ${overall}">
       <div><span class="eyebrow">READINESS RESULT</span><h2>${title}</h2><p>${escapeHtml(sub)}</p></div>
