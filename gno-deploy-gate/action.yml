@@ -1,4 +1,4 @@
-name: Gno Deploy Gate
+name: Deploy Gate
 description: Wait for a Gno package to become live and queryable across configured RPC nodes.
 inputs:
   package-path:
