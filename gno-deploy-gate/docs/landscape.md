@@ -21,8 +21,10 @@ Primary protocol references:
 | Existing tool | What it already does | Gno Deploy Gate's boundary |
 |---|---|---|
 | [Gno Playground](https://play.gno.land/) | Browser-based code writing, testing, deployment, and function execution. | Playground is a build/deploy environment; this project is a post-deployment verification gate that can run independently of the deploy UI. |
-| [Gnoscan](https://gnoscan.io/) | Explorer for transactions, blocks, addresses, and contracts. | An explorer helps inspect chain records; this tool checks package activation and queryability across RPC nodes and can fail a CI job. |
-| [gnoweb](https://gno.land/) | Browse realms/packages, source, and realm rendering. | gnoweb is the public browsing surface; this tool checks the deployment before a team shares the gnoweb URL. |
+| [Gnoscan](https://gnoscan.io/) | Official explorer for transactions, blocks, addresses, tokens, realms, and contracts; supports Mainnet and Onyx. | An explorer helps inspect chain records; this tool checks package activation and queryability across RPC nodes and can fail a CI job. |
+| [GNO/SCOPE](https://gnoland.app/) | Explorer and network observability: execution feed, validator pulse, independent RPC probes, indexer lag, and uptime. | This is a meaningful overlap on RPC observability. Deploy Gate narrows the job to package lifecycle and callable readiness, then exposes that policy as a CI gate. |
+| [GnoLens](https://gnolens.ruangnode.com/) | Independent explorer with live blocks, transactions, failed calls, realms, network and indexer views. | Useful for investigating chain activity after the fact; Deploy Gate checks a specific package's release readiness before it is shared. |
+| [gnoweb](https://gno.land/) | Official web interface for browsing realms/packages, source, and realm rendering. | gnoweb is the public browsing surface; this tool checks the deployment before a team shares the gnoweb URL. |
 | [gnoverse/gno-mcp](https://github.com/gnoverse/gno-mcp) | MCP server and agent workflows for chain reads/writes, deployment, debugging, indexer history, and parked-package handling. Its `PackageMeta` abstraction is backed by `vm/qpkgmeta_json`. | This is the strongest adjacent developer tool. It is an agent/MCP workflow; this project provides a no-install public browser check plus a reusable GitHub Actions gate and cross-RPC readiness policy. It does overlap at the package-status primitive, so we do not claim that primitive as novel. |
 
 Official ecosystem listings: [gno.land ecosystem](https://gno.land/ecosystem).
