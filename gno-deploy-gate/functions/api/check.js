@@ -1,0 +1,101 @@
+const NETWORKS = {
+  mainnet: { label: 'Gno Mainnet', rpc: ['https://rpc.gno.land:443'], explorer: 'https://gno.land' },
+  onyx: { label: 'Onyx Testnet', rpc: ['https://rpc.onyx.testnets.gno.land:443', 'https://rpc.latest.testnets.gno.land:443'], explorer: 'https://latest.testnets.gno.land' }
+};
+
+const hex = (value) => '0x' + Array.from(new TextEncoder().encode(value), b => b.toString(16).padStart(2, '0')).join('');
+
+async function rpcGet(base, path, params = {}) {
+  const url = new URL(path, base);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error(`RPC HTTP ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function status(base) {
+  const result = await rpcGet(base, '/status');
+  return {
+    height: result?.result?.sync_info?.latest_block_height || null,
+    catchingUp: result?.result?.sync_info?.catching_up ?? null,
+    node: result?.result?.node_info?.id || null
+  };
+}
+
+async function query(base, route, data) {
+  const result = await rpcGet(base, '/abci_query', { path: '"vm/' + route + '"', data: hex(data), prove: 'false' });
+  const response = result?.result?.response?.ResponseBase;
+  const error = response?.Error;
+  const log = response?.Log || '';
+  let decoded = '';
+  if (response?.Data) {
+    try { decoded = atob(response.Data); } catch { decoded = ''; }
+  }
+  return { ok: !error && !/package not found|invalid package|not available/i.test(log), error, log, decoded };
+}
+
+function check(status, title, detail) { return { status, title, detail }; }
+
+export async function onRequestPost({ request }) {
+  try {
+    const body = await request.json();
+    const packagePath = String(body.packagePath || '').trim().replace(//+$/, '');
+    const networkKey = body.network === 'onyx' ? 'onyx' : body.network === 'mainnet' ? 'mainnet' : null;
+    if (!networkKey) return Response.json({ error: 'Choose a supported network.' }, { status: 400 });
+    if (!/^gno\.land\/(r|p)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/.test(packagePath)) {
+      return Response.json({ error: 'Enter a valid gno.land/r/... or gno.land/p/... package path.' }, { status: 400 });
+    }
+
+    const config = NETWORKS[networkKey];
+    const endpointResults = await Promise.all(config.rpc.map(async (rpc) => {
+      try {
+        const chain = await status(rpc);
+        const pkg = await query(rpc, 'qfuncs', packagePath);
+        let render = null;
+        if (packagePath.includes('/r/')) render = await query(rpc, 'qrender', packagePath + ':');
+        return { rpc, chain, pkg, render, error: null };
+      } catch (error) {
+        return { rpc, chain: null, pkg: null, render: null, error: error.name === 'AbortError' ? 'RPC timed out' : error.message };
+      }
+    }));
+
+    const usable = endpointResults.filter(x => x.chain);
+    if (!usable.length) return Response.json({ error: 'Could not reach the selected Gno RPC endpoint. Try again or switch network.' }, { status: 502 });
+
+    const primary = endpointResults[0];
+    const pkgVisible = usable.some(x => x.pkg?.ok);
+    const renderable = packagePath.includes('/p/') || usable.some(x => x.render?.ok);
+    const heights = usable.map(x => Number(x.chain.height || 0));
+    const height = Math.max(...heights).toLocaleString('en-US');
+    const allSynced = usable.every(x => x.chain.catchingUp === false);
+    const consistency = usable.length > 1
+      ? (usable.every(x => x.pkg?.ok === usable[0].pkg?.ok) ? 'RPC endpoints agree on package visibility.' : 'RPC endpoints disagree. This can indicate node/indexer propagation lag; wait and check again.')
+      : 'One public RPC endpoint was checked. A second independent endpoint was not available for this network.';
+
+    const checks = [
+      check('pass', 'RPC endpoint reachable', `${usable.length} of ${config.rpc.length} configured endpoint(s) responded. Latest observed height: ${height}.`),
+      check(allSynced ? 'pass' : 'warn', 'Node synchronization', allSynced ? 'The responding node reports that it is not catching up.' : 'The node may still be catching up or did not expose sync status.'),
+      check(pkgVisible ? 'pass' : 'fail', 'Package visible to application queries', pkgVisible ? 'vm/qfuncs resolved the package on at least one responding endpoint.' : (primary.pkg?.log || primary.pkg?.error?.message || 'The package was not resolved by vm/qfuncs. It may be pending activation, or this RPC may be behind.')),
+      check(packagePath.includes('/p/') || renderable ? 'pass' : 'warn', packagePath.includes('/r/') ? 'Optional realm Render smoke test' : 'Pure package query', packagePath.includes('/r/') ? (renderable ? 'vm/qrender completed without submitting a transaction.' : 'Render() is optional in Gno. The package can still be ready; add a custom read-only function check if your realm does not implement Render().') : 'Pure packages do not expose a realm Render method; package visibility is checked through vm/qfuncs.'),
+      check(usable.length > 1 && endpointResults.some(x => x.error) ? 'warn' : 'pass', 'RPC consistency', consistency)
+    ];
+
+    const passed = checks.filter(x => x.status === 'pass').length;
+    const score = Math.round((passed / checks.length) * 100);
+    const overall = pkgVisible && allSynced ? 'ready' : pkgVisible ? 'partial' : 'blocked';
+    const note = 'Read-only diagnostics only. Gno realms are not required to implement Render(). This tool does not submit transactions, inspect private wallet state, or guarantee that every downstream indexer has caught up. A missing package response is not proof that addpkg failed.';
+    return Response.json({
+      packagePath, network: networkKey, networkLabel: config.label, height, checkedAt: new Date().toISOString(),
+      overall, score, checks, note, explorerUrl: `${config.explorer}/${packagePath.replace('gno.land/', '')}`,
+      endpoints: endpointResults.map(x => ({ rpc: x.rpc, height: x.chain?.height || null, error: x.error }))
+    }, { headers: { 'cache-control': 'no-store' } });
+  } catch (error) {
+    return Response.json({ error: error.message || 'Unexpected diagnostic error.' }, { status: 500 });
+  }
+}
