@@ -16,6 +16,10 @@ That is a necessary instruction, but it does not answer the position-specific qu
 - What happens to an LP NFT and its outstanding reward checkpoint after unstaking?
 - What public on-chain evidence should the user provide to support?
 
+## On-chain evidence of the workflow
+
+A live mainnet index of the GnoSwap Launchpad reported 342 stored deposit records and an allocated deposit-ID counter of 342 on 11 December 2026. Those records include withdrawn deposits and are not 342 unique users or proof of 342 affected Social Login accounts. They do show that the Launchpad has real historical position data that a migration planner must inspect. See the [Launchpad realm snapshot](https://gno.land/r/gnoswap/launchpad).
+
 ## Existing products
 
 | Product | Verified public capability | ExitMap boundary |
