@@ -14,7 +14,6 @@ A package reported as `inert` has been submitted but is not yet enabled; the che
 ## Run locally
 ```sh
 npm install
-npm install
 npm test
 npm run build
 npm run dev
@@ -25,11 +24,17 @@ The `functions/api/check.js` endpoint runs as a Cloudflare Pages Function. The a
 ## Scope
 No wallet connection, signing, transaction submission, private key handling, or paid action. Supports Gno mainnet and Onyx testnet.
 
+## Network access and fallback
+
+The browser checker attempts direct RPC queries first. In this Cloudflare Pages deployment, requests from the Pages edge to the configured raw RPC hosts timed out during live verification, while the network's gnoweb frontend remained reachable. When this happens, the browser checker verifies whether gnoweb can render the package page and returns an advisory **partial** result, never **ready**. This fallback does not prove pending-submission state, transaction success, node synchronization, or independent RPC agreement.
+
+Use the GitHub Actions gate for direct-RPC release verification from the CI runner. Its live Onyx smoke runs on a six-hour schedule or by manual workflow dispatch because public RPC availability can fluctuate.
+
 ## Readiness semantics
 
 - **Ready**: every configured RPC responded, every node reports synchronized status, all nodes report the latest submission as `live` with no pending redeploy, independent RPCs agree (when more than one is configured), and any supplied deployment transaction is confirmed successful.
-- **Partial**: the package is visible on at least one node, but a supplied transaction is unconfirmed/failed or a configured RPC/node is degraded or inconsistent.
-- **Blocked**: no responding RPC can confirm the package is live.
+- **Partial**: one or more checks are degraded, or the gnoweb fallback rendered the page without direct RPC verification.
+- **Blocked**: neither direct RPC checks nor the gnoweb fallback can confirm package availability.
 
 A `live` package with `pending: true` is reported as `live-pending`: the existing version may still be queryable, but the latest redeployment is parked and is not treated as ready. The score is a count of passed applicable checks, not a probability or guarantee. `Render()` is optional in Gno and does not block readiness.
 
