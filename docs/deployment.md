@@ -20,20 +20,11 @@ Never put a private key, seed phrase, key export, or wallet password in this rep
 
 ## 2. Install the pinned Gno CLI and test both variants
 
-    go install github.com/gnolang/gno/gnovm/cmd/gno@v1.8.0
+The Test13 and mainnet Gov Staker packages expose different APIs. The check script fetches the pinned Gno toolchain and the pinned chain exports, then lints and tests each source variant against the correct network package snapshot:
 
-Test13 package:
+    make check
 
-    gno fmt -w .
-    gno lint .
-    gno test .
-
-Mainnet package:
-
-    cd mainnet
-    gno fmt -w .
-    gno lint .
-    gno test .
+The script uses Gno CLI v1.8.0 and tx-exports commit 1455bd0cbea4b6c0da65365b0a61c50e12be6953. It does not need a wallet or signer.
 
 ## 3. Deploy the hackathon demo to Test13
 
