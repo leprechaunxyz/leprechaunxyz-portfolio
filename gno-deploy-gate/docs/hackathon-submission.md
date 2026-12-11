@@ -1,4 +1,4 @@
-# Gno Deploy Gate — Hackathon brief
+# Deploy Gate — Hackathon brief
 
 ## One-line pitch
 
@@ -12,7 +12,7 @@ This leaves a handoff gap between "the deploy transaction returned" and "the rea
 
 ## Solution
 
-Gno Deploy Gate turns that sequence into one check:
+Deploy Gate turns that sequence into one check:
 
 1. Accept a Gno package path and optional deployment transaction hash.
 2. Read the chain's authoritative `vm/qpkgmeta_json` package state.
