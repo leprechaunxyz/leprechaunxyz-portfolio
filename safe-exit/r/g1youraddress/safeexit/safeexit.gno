@@ -1,7 +1,7 @@
 package safeexit
 
 import (
-	"fmt"
+	"gno.land/p/nt/ufmt/v0"
 	"strconv"
 	"strings"
 	"time"
@@ -27,7 +27,7 @@ func formatAmount(amount int64) string {
 		sign = "-"
 		amount = -amount
 	}
-	return fmt.Sprintf("%s%d.%06d", sign, amount/1000000, amount%1000000)
+	return ufmt.Sprintf("%s%d.%06d", sign, amount/1000000, amount%1000000)
 }
 
 func formatDate(timestamp int64) string {
@@ -45,12 +45,12 @@ func formatDuration(seconds int64) string {
 	hours := (seconds % 86400) / 3600
 	minutes := (seconds % 3600) / 60
 	if days > 0 {
-		return fmt.Sprintf("%d days, %d hours", days, hours)
+		return ufmt.Sprintf("%d days, %d hours", days, hours)
 	}
 	if hours > 0 {
-		return fmt.Sprintf("%d hours, %d minutes", hours, minutes)
+		return ufmt.Sprintf("%d hours, %d minutes", hours, minutes)
 	}
-	return fmt.Sprintf("%d minutes", minutes)
+	return ufmt.Sprintf("%d minutes", minutes)
 }
 
 func safeUndelegationDeadline(lockupSeconds int64) int64 {
@@ -82,7 +82,7 @@ func parsePublicAddress(raw string) (address, bool) {
 }
 
 func realmURL(path string) string {
-	return fmt.Sprintf("https://%s/%s", realmPath, strings.Trim(path, "/"))
+	return ufmt.Sprintf("https://%s/%s", realmPath, strings.Trim(path, "/"))
 }
 
 func latestDepositPageStart(currentID int64) int64 {
@@ -116,7 +116,7 @@ func renderHome() string {
 }
 
 func renderInvalidAddress(raw string) string {
-	return fmt.Sprintf("# SafeExit\n\n## Address not valid\n\nThe route segment %q is not a valid Gno address.\n\nReturn to the SafeExit entry page and enter a public address beginning with g1. The address is only used for read-only contract queries; no wallet connection is required.", raw)
+	return ufmt.Sprintf("# SafeExit\n\n## Address not valid\n\nThe route segment %q is not a valid Gno address.\n\nReturn to the SafeExit entry page and enter a public address beginning with g1. The address is only used for read-only contract queries; no wallet connection is required.", raw)
 }
 
 func renderAccount(addr address) string {
@@ -133,10 +133,10 @@ func renderAccount(addr address) string {
 		delegateeCount = userDelegations.Size()
 	}
 
-	depositURL := realmURL(fmt.Sprintf("%s/deposits/from/%d", addr.String(), latestStart))
-	governanceURL := realmURL(fmt.Sprintf("%s/governance", addr.String()))
+	depositURL := realmURL(ufmt.Sprintf("%s/deposits/from/%d", addr.String(), latestStart))
+	governanceURL := realmURL(ufmt.Sprintf("%s/governance", addr.String()))
 
-	return fmt.Sprintf("# SafeExit — Account readiness\n\n"+
+	return ufmt.Sprintf("# SafeExit — Account readiness\n\n"+
 		"**Network:** Onyx Testnet (onyx-1)\n"+
 		"**Account:** %s\n\n"+
 		"## Token balance snapshot\n\n"+
@@ -186,7 +186,7 @@ func renderDepositPage(addr address, requestedStart int64) string {
 		endID = currentID
 	}
 
-	report := fmt.Sprintf("# Launchpad deposits\n\n"+
+	report := ufmt.Sprintf("# Launchpad deposits\n\n"+
 		"**Account:** %s  \n"+
 		"**Network:** Onyx Testnet  \n"+
 		"**Scan window:** deposit IDs %d–%d of %d\n\n"+
@@ -214,7 +214,7 @@ func renderDepositPage(addr address, requestedStart int64) string {
 		withdrawnTime := deposit.WithdrawnTime()
 		status := classifyDeposit(endTime, withdrawnTime)
 
-		report += fmt.Sprintf("### Deposit #%s — %s\n\n"+
+		report += ufmt.Sprintf("### Deposit #%s — %s\n\n"+
 			"- **Project:** %s (%s)\n"+
 			"- **Tier:** %d days\n"+
 			"- **GNS principal:** %s\n"+
@@ -229,20 +229,20 @@ func renderDepositPage(addr address, requestedStart int64) string {
 		report += "No deposits owned by this address were found in this 25-ID window. This does **not** prove the account has no deposits; use the older/newer page links to cover the remaining ID range.\n\n"
 	}
 	if skipped > 0 {
-		report += fmt.Sprintf("**Coverage warning:** %d deposit IDs returned read errors and were skipped. Treat this page as partial and retry before acting.\n\n", skipped)
+		report += ufmt.Sprintf("**Coverage warning:** %d deposit IDs returned read errors and were skipped. Treat this page as partial and retry before acting.\n\n", skipped)
 	}
 	if startID > 1 {
 		previous := startID - depositPageSize
 		if previous < 1 {
 			previous = 1
 		}
-		report += fmt.Sprintf("[← Older deposits](%s)  \n", realmURL(fmt.Sprintf("%s/deposits/from/%d", addr.String(), previous)))
+		report += ufmt.Sprintf("[← Older deposits](%s)  \n", realmURL(ufmt.Sprintf("%s/deposits/from/%d", addr.String(), previous)))
 	}
 	if endID < currentID {
 		next := endID + 1
-		report += fmt.Sprintf("[Newer deposits →](%s)  \n", realmURL(fmt.Sprintf("%s/deposits/from/%d", addr.String(), next)))
+		report += ufmt.Sprintf("[Newer deposits →](%s)  \n", realmURL(ufmt.Sprintf("%s/deposits/from/%d", addr.String(), next)))
 	}
-	report += fmt.Sprintf("\n[Back to account summary](%s)\n\n", realmURL(addr.String()))
+	report += ufmt.Sprintf("\n[Back to account summary](%s)\n\n", realmURL(addr.String()))
 	report += "## What the classifications mean\n\n" +
 		"- **Maturity before the earliest plausible cutoff:** the tier ends before the conservative cutoff window. Verify that withdrawal is available in GnoSwap and complete it before the cutoff if you intend to move the principal.\n" +
 		"- **Cutoff-time uncertainty:** maturity falls inside the range created by the unspecified shutdown timezone. Confirm the actual schedule with GnoSwap support.\n" +
@@ -258,7 +258,7 @@ func renderGovernance(addr address) string {
 	userDelegations := staker.GetDelegatorDelegations(addr)
 	allDelegations := staker.GetDelegations()
 
-	report := fmt.Sprintf("# Governance and undelegation report\n\n"+
+	report := ufmt.Sprintf("# Governance and undelegation report\n\n"+
 		"**Account:** %s  \n"+
 		"**Live undelegation lockup:** %s  \n"+
 		"**Conservative latest undelegation start:** **%s**\n\n"+
@@ -277,8 +277,8 @@ func renderGovernance(addr address) string {
 				return false
 			}
 			for _, id := range ids {
-				entry, found := allDelegations.Get(strconv.FormatInt(id, 10))
-				if !found {
+				entry := allDelegations.Get(strconv.FormatInt(id, 10))
+				if entry == nil {
 					withdrawalErrors++
 					continue
 				}
@@ -292,7 +292,7 @@ func renderGovernance(addr address) string {
 				}
 
 				delegationCount++
-				report += fmt.Sprintf("## Delegation #%d\n\n"+
+				report += ufmt.Sprintf("## Delegation #%d\n\n"+
 					"- **Delegatee:** %s\n"+
 					"- **Active delegated amount:** %s token units\n"+
 					"- **Amount in undelegation:** %s token units\n"+
@@ -317,7 +317,7 @@ func renderGovernance(addr address) string {
 					report += "Withdrawal history could not be read for this delegation. Retry before acting.\n\n"
 					continue
 				}
-				report += fmt.Sprintf("### Withdrawal records (%d of %d)\n\n", len(withdrawals), withdrawalCount)
+				report += ufmt.Sprintf("### Withdrawal records (%d of %d)\n\n", len(withdrawals), withdrawalCount)
 				for _, withdrawal := range withdrawals {
 					status := "PENDING — confirm collectability in GnoSwap"
 					if withdrawal.IsCollected() {
@@ -329,13 +329,13 @@ func renderGovernance(addr address) string {
 					} else if withdrawal.CollectableTime() > sunsetLatestUTC {
 						status = "MAY REMAIN LOCKED BEYOND THE SUNSET WINDOW"
 					}
-					report += fmt.Sprintf("- **%s** — amount %s token units; created %s; collectable %s; collected %s token units.\n",
+					report += ufmt.Sprintf("- **%s** — amount %s token units; created %s; collectable %s; collected %s token units.\n",
 						status, formatAmount(withdrawal.UnDelegateAmount()), formatDate(withdrawal.UnDelegatedAt()),
 						formatDate(withdrawal.CollectableTime()), formatAmount(withdrawal.CollectedAmount()))
 				}
 				report += "\n"
 				if withdrawalCount > shown {
-					report += fmt.Sprintf("Only the first %d withdrawal records are shown. %d additional records require another page or direct GnoSwap review.\n\n", shown, withdrawalCount-shown)
+					report += ufmt.Sprintf("Only the first %d withdrawal records are shown. %d additional records require another page or direct GnoSwap review.\n\n", shown, withdrawalCount-shown)
 				}
 			}
 			return false
@@ -346,7 +346,7 @@ func renderGovernance(addr address) string {
 		report += "No readable delegation records were resolved from the address index. The report is partial; do not treat this as proof that no governance position exists.\n\n"
 	}
 	if withdrawalErrors > 0 {
-		report += fmt.Sprintf("**Coverage warning:** %d governance entries or withdrawal histories could not be fully read. Retry and verify directly before acting.\n\n", withdrawalErrors)
+		report += ufmt.Sprintf("**Coverage warning:** %d governance entries or withdrawal histories could not be fully read. Retry and verify directly before acting.\n\n", withdrawalErrors)
 	}
 
 	emissionReward, protocolFees, rewardErr := staker.GetClaimableRewardByAddress(addr)
@@ -354,13 +354,13 @@ func renderGovernance(addr address) string {
 	if rewardErr != nil {
 		report += "The claimable reward query returned an error. SafeExit will not estimate or fabricate a reward amount; verify in GnoSwap.\n\n"
 	} else {
-		report += fmt.Sprintf("- **Claimable GNS emission:** %s GNS\n", formatAmount(emissionReward))
+		report += ufmt.Sprintf("- **Claimable GNS emission:** %s GNS\n", formatAmount(emissionReward))
 		if len(protocolFees) == 0 {
 			report += "- **Protocol-fee rewards:** none reported by the live query.\n\n"
 		} else {
 			report += "- **Protocol-fee rewards:** amounts below are raw token base units; decimals vary by token path.\n"
 			for tokenPath, amount := range protocolFees {
-				report += fmt.Sprintf("  - %s: %d base units\n", tokenPath, amount)
+				report += ufmt.Sprintf("  - %s: %d base units\n", tokenPath, amount)
 			}
 			report += "\n"
 		}
@@ -373,7 +373,7 @@ func renderGovernance(addr address) string {
 		"4. Move liquid GNS only after confirming the destination and wallet instructions.\n" +
 		"5. Keep the original address accessible until all withdrawals and rewards have been collected.\n\n" +
 		"SafeExit is read-only. It does not call Undelegate, CollectUndelegatedGns, or any token-transfer method.\n\n"
-	report += fmt.Sprintf("[Back to account summary](https://gno.land/r/g1youraddress/safeexit/%s)\n", addr.String())
+	report += ufmt.Sprintf("[Back to account summary](https://gno.land/r/g1youraddress/safeexit/%s)\n", addr.String())
 	return report
 }
 
