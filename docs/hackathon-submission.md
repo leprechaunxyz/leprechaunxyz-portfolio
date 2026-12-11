@@ -4,6 +4,19 @@
 
 ExitMap is a read-only Gno account exit planner that shows Social Login users which GnoSwap positions can be moved, which require waiting, and which remain tied to the original address.
 
+## DoraHacks short description
+
+ExitMap reads a public Gno address and turns GnoSwap Launchpad deposits, governance lockups and LP exit checkpoints into a read-only, deadline-aware migration plan. It shows what can be collected, what is still locked, and what remains tied to the original account—without requesting keys or submitting transactions.
+
+## Submission assets
+
+- **Project name:** ExitMap (no Gno prefix or implied official affiliation).
+- **Public repository:** https://github.com/leprechaunxyz/leprechaunxyz-portfolio/tree/exitmap-hackathon
+- **README:** https://github.com/leprechaunxyz/leprechaunxyz-portfolio/blob/exitmap-hackathon/README.md
+- **Onyx / Test17 deployment:** pending deployer namespace and local signer.
+- **Demo video:** script prepared in [docs/demo-video-script.md](demo-video-script.md); recording is pending the live deployment and a permissioned demo address.
+- **Demo video target:** under three minutes.
+
 ## Problem
 
 Adena and GnoSwap announced that Social Login support will end by 31 December 2026. Moving liquid tokens is straightforward through GnoSwap Portfolio → Send, but that does not explain app-specific positions with maturity dates, caller-bound withdrawal rights, governance cooldowns or LP reward checkpoints.
