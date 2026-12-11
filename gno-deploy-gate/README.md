@@ -10,6 +10,7 @@ A read-only deployment readiness checker for Gno.land packages.
 - Optional deployment transaction inclusion and execution result.
 - Authoritative package activation state through `vm/qpkgmeta_json` (`live`, `inert`, `absent`) with `vm/qfuncs` fallback for older RPCs.
 - Optional realm render smoke test through `vm/qrender`.
+- Optional custom read-only exported-function smoke test through `vm/qeval` on every configured RPC endpoint. This checks actual callable behavior, not just package metadata; primitive arguments only.
 - Agreement across configured RPC endpoints, including package status and block-height drift.
 
 A package reported as `inert` has been submitted but is not yet enabled; the checker displays the chain-provided reason. `absent` means the chain has no package at that path. A missing transaction response may mean pending, rejected, or not indexed. Gno realms are not required to implement `Render()`.
