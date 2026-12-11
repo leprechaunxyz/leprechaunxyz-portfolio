@@ -14,6 +14,9 @@ A missing transaction response may mean pending, rejected, or not indexed. A mis
 ## Run locally
 ```sh
 npm install
+npm install
+npm test
+npm run build
 npm run dev
 ```
 
