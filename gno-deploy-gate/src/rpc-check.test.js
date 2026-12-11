@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkRpcReadiness } from './rpc-check.js';
 
@@ -93,7 +93,7 @@ function mockFetch(input) {
   return Promise.resolve(json({}, 404));
 }
 
-test.beforeEach(() => {
+beforeEach(() => {
   scenario = {
     visibleHosts: [...ONYX_HOSTS],
     inertHosts: [],
