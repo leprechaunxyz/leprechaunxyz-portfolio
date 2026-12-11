@@ -71,10 +71,18 @@ function check(status, title, detail) { return { status, title, detail }; }
 
 export async function onRequestPost({ request }) {
   try {
-    const body = await request.json();
-    const packagePath = String(body.packagePath || '').trim().replace(/\/+$/, '');
+    const contentLength = Number(request.headers.get('content-length') || 0);
+    if (contentLength > 4096) return Response.json({ error: 'Request body is too large.' }, { status: 413 });
+    let body;
+    try { body = await request.json(); } catch { return Response.json({ error: 'Send a valid JSON request body.' }, { status: 400 }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return Response.json({ error: 'Request body must be a JSON object.' }, { status: 400 });
+    const rawPackagePath = String(body.packagePath || '').trim();
+    if (rawPackagePath.length > 220) return Response.json({ error: 'Package path is too long.' }, { status: 400 });
+    const packagePath = rawPackagePath.replace(/\/+$/, '');
     const networkKey = body.network === 'onyx' ? 'onyx' : body.network === 'mainnet' ? 'mainnet' : null;
-    const transactionHash = body.transactionHash ? normalizeTxHash(body.transactionHash) : null;
+    const rawTransactionHash = typeof body.transactionHash === 'string' ? body.transactionHash.trim() : body.transactionHash ? String(body.transactionHash) : '';
+    if (rawTransactionHash.length > 100) return Response.json({ error: 'Transaction hash is too long.' }, { status: 400 });
+    const transactionHash = rawTransactionHash ? normalizeTxHash(rawTransactionHash) : null;
     if (!networkKey) return Response.json({ error: 'Choose a supported network.' }, { status: 400 });
     if (body.transactionHash && !transactionHash) return Response.json({ error: 'Transaction hash must be a 32-byte Base64 or 64-character hexadecimal hash.' }, { status: 400 });
     if (!/^gno\.land\/(r|p)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/.test(packagePath)) {
