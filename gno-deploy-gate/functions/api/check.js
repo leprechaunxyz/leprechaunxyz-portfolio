@@ -107,7 +107,7 @@ async function checkGnowebFallback(config, packagePath) {
   }
 }
 
-async function gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, endpointResults) {
+async function gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, smokeExpression, endpointResults) {
   const fallback = await checkGnowebFallback(config, packagePath);
   const fallbackDetail = fallback.rendered
     ? 'The network web interface rendered this package page: ' + fallback.title + '. This is an advisory fallback, not direct RPC or multi-node verification.'
@@ -120,6 +120,7 @@ async function gnowebFallbackResponse(config, networkKey, packagePath, transacti
     ...(transactionHash ? [check('warn', 'Deployment transaction', 'The transaction could not be checked because direct RPC endpoints are unavailable.')] : []),
     check(fallback.rendered ? 'pass' : fallback.notFound ? 'fail' : 'warn', 'Gno web fallback', fallbackDetail),
     check('warn', 'Package activation state', 'Package metadata and callable query visibility could not be checked directly. A rendered gnoweb page does not establish the status of a newer pending submission.'),
+    ...(smokeExpression ? [check('warn', 'Read-only function smoke test', 'Not run: vm/qeval requires direct RPC access, which was unavailable. The gnoweb fallback cannot verify exported function behavior.')] : []),
     check('warn', 'Independent RPC agreement', 'No direct RPC endpoints responded, so cross-node agreement cannot be established.')
   ];
   const passedChecks = checks.filter(x => x.status === 'pass').length;
@@ -132,6 +133,7 @@ async function gnowebFallbackResponse(config, networkKey, packagePath, transacti
     passedChecks, applicableChecks, checks, note,
     explorerUrl: fallback.url,
     transactionHash: transactionHash || null,
+    smokeExpression: smokeExpression || null,
     fallbackMode: true,
     endpoints: endpointResults.map(x => ({
       rpc: x.rpc, height: null, catchingUp: null,
@@ -163,7 +165,7 @@ export async function onRequestPost({ request }) {
     }
     const config = NETWORKS[networkKey];
     if (body.fallbackOnly === true) {
-      return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, config.rpc.map(rpc => ({ rpc, error: 'Direct RPC was unavailable from the browser.' })));
+      return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, String(body.smokeExpression || '').trim(), config.rpc.map(rpc => ({ rpc, error: 'Direct RPC was unavailable from the browser.' })));
     }
     const endpointResults = await Promise.all(config.rpc.map(async (rpc) => {
       try {
@@ -188,7 +190,7 @@ export async function onRequestPost({ request }) {
     }));
 
     const usable = endpointResults.filter(x => x.chain);
-    if (!usable.length) return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, endpointResults);
+    if (!usable.length) return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, String(body.smokeExpression || '').trim(), endpointResults);
 
     const primary = usable[0];
     const visibleCount = usable.filter(x => x.packageVisible).length;
