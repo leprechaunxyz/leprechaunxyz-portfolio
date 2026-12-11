@@ -98,10 +98,10 @@ function appendSummary(report, ready, elapsedSeconds) {
   if (!file) return;
   const rows = report.endpoints.map(node =>
     '| ' + new URL(node.rpc).hostname + ' | ' + safe(node.packageStatus).toUpperCase() +
-    ' | ' + (node.height || '—') + ' | ' + (node.catchingUp === false ? 'Synced' : 'Not synced') + ' |'
+    ' | ' + (node.height || '—') + ' | ' + (node.catchingUp === false ? 'Synced' : 'Not synced') + ' | ' + (node.smoke ? (node.smoke.ok ? 'Pass' : 'Fail') : '—') + ' |'
   ).join('\n');
   const summary = [
-    '## Gno Deploy Gate',
+    '## Deploy Gate',
     '',
     ready ? '### Deployment ready' : '### Deployment not confirmed',
     '',
@@ -180,11 +180,11 @@ async function main() {
       appendOutput('block-height', height);
       appendOutput('report-json', JSON.stringify(lastReport));
       appendSummary(lastReport, true, elapsed);
-      console.log('Gno Deploy Gate: package is live and queryable on all configured RPC endpoints.');
+      console.log('Deploy Gate: package is live and queryable on all configured RPC endpoints.');
       return;
     }
     const inert = endpoints.find(x => x.packageStatus === 'inert' && x.packageReason)?.packageReason;
-    console.log('Gno Deploy Gate: ' + packageStatus + ' · ' + visible + '/' + config.rpc.length + ' RPCs live · height ' + (height || 'unavailable') + (inert ? ' · ' + safe(inert) : ''));
+    console.log('Deploy Gate: ' + packageStatus + ' · ' + visible + '/' + config.rpc.length + ' RPCs live · height ' + (height || 'unavailable') + (inert ? ' · ' + safe(inert) : ''));
     await new Promise(resolve => setTimeout(resolve, pollSeconds * 1000));
   }
 
@@ -205,6 +205,6 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error('Gno Deploy Gate failed: ' + safe(error.message));
+  console.error('Deploy Gate failed: ' + safe(error.message));
   process.exitCode = 1;
 });
