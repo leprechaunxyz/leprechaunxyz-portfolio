@@ -62,11 +62,23 @@ function render(data) {
       <div class="checks">${checks || '<p class="no-data">No individual checks were returned.</p>'}</div>
       <div class="endpoint-list"><div class="endpoint-heading"><span>RPC NODE DETAIL</span><span>${(data.endpoints || []).length} CONFIGURED</span></div>${endpoints || '<p class="no-data">No endpoint details returned.</p>'}</div>
       <div class="diagnostic-note"><span>i</span><p>${escapeHtml(data.note || 'All checks are read-only. No wallet connection or transaction signing is required.')}</p></div>
-      <div class="raw-links"><a href="${escapeHtml(data.explorerUrl || '#')}" target="_blank" rel="noreferrer">Open package in gnoweb ↗</a><button id="copy-report" class="text-button">Copy diagnostic JSON</button></div>
+      <div class="raw-links"><a href="${escapeHtml(data.explorerUrl || '#')}" target="_blank" rel="noreferrer">Open package in gnoweb ↗</a><button id="copy-report" class="text-button">Copy diagnostic JSON</button><button id="download-report" class="text-button">Download report</button></div>
     </details>`;
   $('#copy-report')?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
     $('#copy-report').textContent = 'COPIED';
+  });
+  $('#download-report')?.addEventListener('click', () => {
+    const report = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(report);
+    const link = document.createElement('a');
+    const safePackage = String(data.packagePath || 'gno-package').replace(/[^a-z0-9._-]+/gi, '-');
+    link.href = url;
+    link.download = `gno-deploy-gate-${safePackage}-${data.network || 'network'}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   });
 }
 
