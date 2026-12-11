@@ -9,6 +9,22 @@ const button = $('#run-check');
 const output = $('#results');
 const demo = $('#demo-path');
 const copyAction = $('#copy-action');
+
+function showTab(name) {
+  document.querySelectorAll('[data-page]').forEach((page) => page.classList.toggle('active', page.dataset.page === name));
+  document.querySelectorAll('[data-tab]').forEach((button) => {
+    const active = button.dataset.tab === name;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.go), { once: true }));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.go)));
+
 const actionSnippet = [
   '- name: Verify Gno deployment',
   '  uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live',
@@ -42,6 +58,9 @@ function verdict(overall) {
 }
 
 function render(data) {
+  try { localStorage.setItem('gno-deploy-gate:last-result', JSON.stringify(data)); } catch {}
+  $('#result-indicator')?.classList.add('has-result');
+  $('#mobile-result-indicator')?.classList.add('has-result');
   const result = verdict(data.overall);
   const checks = (data.checks || []).map((check, i) => {
     const [label, cls] = stateLabels[check.status] || stateLabels.pending;
@@ -96,6 +115,7 @@ form.addEventListener('submit', async (event) => {
   if (!rawPkg) return;
   const pkg = rawPkg.startsWith('gno.land/') ? rawPkg : 'gno.land/' + rawPkg.split('/').filter(Boolean).join('/');
   button.disabled = true;
+  showTab('results');
   button.innerHTML = '<span class="spinner"></span> Checking…';
   output.innerHTML = '<div class="loading-card"><div class="loader"></div><div><strong>Checking package readiness</strong><p>Contacting Gno and verifying package visibility. Your result will appear here.</p></div></div>';
   output.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -127,3 +147,10 @@ demo.addEventListener('click', () => {
   form.requestSubmit();
 });
 
+
+try {
+  const saved = localStorage.getItem('gno-deploy-gate:last-result');
+  if (saved) render(JSON.parse(saved));
+} catch {
+  localStorage.removeItem('gno-deploy-gate:last-result');
+}
