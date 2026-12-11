@@ -79,8 +79,12 @@ async function checkGnowebFallback(config, packagePath) {
       headers: { accept: 'text/html' }
     });
     const html = await response.text();
-    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]
-      ?.replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim() || '';
+    const titleOpen = html.toLowerCase().indexOf('<title');
+    const titleStart = titleOpen >= 0 ? html.indexOf('>', titleOpen) + 1 : -1;
+    const titleEnd = titleStart > 0 ? html.toLowerCase().indexOf('</title>', titleStart) : -1;
+    const title = titleStart > 0 && titleEnd > titleStart
+      ? html.slice(titleStart, titleEnd).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+      : '';
     const notFound = response.status === 404 || /page not found|realm not found|package not found/i.test(title);
     return {
       url,
