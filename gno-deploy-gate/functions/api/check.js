@@ -28,6 +28,22 @@ async function status(base) {
   };
 }
 
+function validatePackagePath(value) {
+  const path = String(value || '').trim().replace(/\/+$/, '');
+  if (path.length > 256) throw new Error('Gno package paths cannot exceed 256 characters.');
+  const parts = path.split('/');
+  if (parts.length < 4 || parts[0] !== 'gno.land' || !['r', 'p'].includes(parts[1]) || !parts[2] || parts.slice(2).some(part => !/^[A-Za-z0-9._-]+$/.test(part))) {
+    throw new Error('Enter a valid gno.land/r/... or gno.land/p/... package path.');
+  }
+  const tail = parts.slice(3);
+  const hasVersion = /^v[0-9]+$/.test(tail[tail.length - 1]);
+  const packageName = tail[hasVersion ? tail.length - 2 : tail.length - 1];
+  if (!packageName || !/^[a-z][a-z0-9_]+$/.test(packageName) || (hasVersion && /^v[0-9]+$/.test(tail[tail.length - 2]))) {
+    throw new Error('The final Gno package name must be a lowercase Go identifier (at least two characters); a single trailing version suffix such as /v1 is optional.');
+  }
+  return path;
+}
+
 function normalizeTxHash(value) {
   const raw = String(value || '').trim();
   if (/^(0x)?[0-9a-fA-F]{64}$/.test(raw)) return raw.replace(/^0x/i, '').toLowerCase();
@@ -160,9 +176,7 @@ export async function onRequestPost({ request }) {
     const transactionHash = rawTransactionHash ? normalizeTxHash(rawTransactionHash) : null;
     if (!networkKey) return Response.json({ error: 'Choose a supported network.' }, { status: 400 });
     if (body.transactionHash && !transactionHash) return Response.json({ error: 'Transaction hash must be a 32-byte Base64 or 64-character hexadecimal hash.' }, { status: 400 });
-    if (!/^gno\.land\/(r|p)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/.test(packagePath)) {
-      return Response.json({ error: 'Enter a valid gno.land/r/... or gno.land/p/... package path.' }, { status: 400 });
-    }
+        try { validatePackagePath(packagePath); } catch (error) { return Response.json({ error: error.message }, { status: 400 }); }
     const config = NETWORKS[networkKey];
     if (body.fallbackOnly === true) {
       return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, String(body.smokeExpression || '').trim(), config.rpc.map(rpc => ({ rpc, error: 'Direct RPC was unavailable from the browser.' })));
