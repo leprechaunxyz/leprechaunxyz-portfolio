@@ -21,10 +21,10 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 
 - Gno-native Render realm importing the deployed GnoSwap Launchpad and Gov Staker proxy packages.
 - Native GnoWeb address form and public-address-only route. No wallet connection or credentials.
-- Launchpad deposit scan paginated in 50-ID windows; missing IDs are skipped.
-- Live Gov Staker undelegation lockup and per-delegation withdrawal records.
+- Launchpad deposit scan paginated in 50-ID windows; unreadable IDs are counted and flagged rather than treated as empty.
+- Live Gov Staker undelegation lockup and per-delegation withdrawal records, with bounded scans and incomplete-read warnings.
 - Conservative sunset uncertainty window: 2026-12-30 10:00 UTC through 2027-01-01 12:00 UTC.
-- Existing LP and wallet tools are linked rather than duplicated.
+- Mainnet links to existing LP and wallet tools rather than duplicating them; Onyx explicitly marks LP inventory as not indexed.
 - Claimable governance rewards are shown only when the on-chain getter returns them. Launchpad accrued-reward amounts are intentionally not estimated because the legacy accumulated-reward field is not a reliable current claimable amount.
 - Runtime chain-ID detection distinguishes Onyx from Gno.land mainnet and refuses unsupported networks.
 - One Gno source supports both current Onyx/Test17 and mainnet; the pinned GnoSwap exports expose the same Launchpad, Gov Staker and LP-staker APIs on both.
@@ -66,7 +66,7 @@ See [docs/contract-audit.md](docs/contract-audit.md).
 ExitMap is not another generic wallet scanner or LP dashboard:
 
 - [gno.tools Wallet Scanner](https://gno.tools/wallet-scanner/) covers native tokens, GRC20s and supported NFT collections.
-- [Gno.Observer](https://gno.observer/) exposes wallet holdings and transaction history.
+- [Gno.Observer](https://gno.observer/) exposes wallet holdings and history, but its own page notes that live history is testnet-only.
 - [GnoSwap gsdash](https://gno.land/r/moul/x/gsdash/v0) provides LP-position inventory.
 - [GnoSwap Portfolio → Send](https://gnoswap.io) is the official liquid-token migration route.
 
@@ -79,7 +79,7 @@ See [docs/competitive-landscape.md](docs/competitive-landscape.md).
 - The Onyx instance is for demo and test; use the mainnet instance to inspect real mainnet holdings.
 - The cutoff's exact hour and timezone are unpublished. Dates in the uncertainty window are not treated as definitely before or after the sunset.
 - Launchpad scan coverage is explicit and bounded. A page with no matches is not proof that no deposits exist outside that page.
-- LP inventory is delegated to gsdash; ExitMap does not duplicate it.
+- Mainnet LP inventory links to gsdash; the Onyx demo marks LP inventory as not indexed because gsdash is absent from the current Onyx export snapshot.
 - Static analysis of contract behavior is not a guarantee of recovery or asset safety.
 - A source commit is not a live deployment. The realm must be compiled, tested and deployed before it is usable.
 
@@ -89,4 +89,4 @@ See [docs/competitive-landscape.md](docs/competitive-landscape.md).
 - [ ] Run the pinned Gno formatter, linter and tests against both Onyx and mainnet exports.
 - [ ] Deploy the Onyx / Test17 demo and verify empty and non-empty addresses.
 - [ ] Record the Onyx realm URL and capture the demo.
-- [ ] Deploy the separate mainnet variant only after Onyx validation, and label it as mainnet.
+- [ ] Deploy the same source separately to mainnet only after Onyx validation, and label it as mainnet.
