@@ -8,6 +8,20 @@ const button = $('#run-check');
 const output = $('#results');
 const demo = $('#demo-path');
 const timestamp = $('#updated-at');
+const copyAction = $('#copy-action');
+const actionSnippet = [
+  '- name: Verify Gno deployment',
+  '  uses: leprechaunxyz/leprechaunxyz-portfolio/gno-deploy-gate@gno-deploy-gate-live',
+  '  with:',
+  '    package-path: ${{ vars.GNO_PACKAGE_PATH }}',
+  '    network: onyx',
+  '    timeout-seconds: 180'
+].join('\n');
+
+copyAction?.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(actionSnippet);
+  copyAction.textContent = 'COPIED';
+});
 
 const stateLabels = {
   pass: ['PASS', 'ok'],
