@@ -1,4 +1,5 @@
 import './style.css';
+import { checkRpcReadiness } from './rpc-check.js';
 
 const $ = (s) => document.querySelector(s);
 const form = $('#check-form');
@@ -75,16 +76,27 @@ form.addEventListener('submit', async (event) => {
   const pkg = rawPkg.startsWith('gno.land/') ? rawPkg : 'gno.land/' + rawPkg.split('/').filter(Boolean).join('/');
   button.disabled = true;
   button.innerHTML = '<span class="spinner"></span> Checking network…';
-  output.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Querying the chain. Checking package visibility and read-only execution.</p></div>';
+  output.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Querying Gno RPC directly from your browser. Checking package activation and callable visibility.</p></div>';
   try {
-    const response = await fetch('/api/check', {
-      method: 'POST',
-      headers: {'content-type':'application/json'},
-      body: JSON.stringify({packagePath:pkg, network:network.value, transactionHash:$('#tx-hash').value.trim()})
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'The diagnostic request failed.');
-    render(data);
+    const request = {
+      packagePath: pkg,
+      network: network.value,
+      transactionHash: $('#tx-hash').value.trim()
+    };
+    const direct = await checkRpcReadiness({ ...request, timeoutMs: 7000 });
+    if (direct.available) {
+      render(direct.data);
+    } else {
+      output.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Direct RPC is unreachable from this browser network. Checking the network web interface for an advisory fallback.</p></div>';
+      const response = await fetch('/api/check', {
+        method: 'POST',
+        headers: {'content-type':'application/json'},
+        body: JSON.stringify(request)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'The diagnostic request failed.');
+      render(data);
+    }
   } catch (error) {
     showError(error.message || 'Network request failed.');
   } finally {
