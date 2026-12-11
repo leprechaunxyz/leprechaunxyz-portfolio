@@ -108,6 +108,7 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
       </div>
       <div class="report-actions">
         <button class="secondary" id="copy">Copy report summary</button>
+        <button class="secondary" id="anchor">Anchor receipt ↗</button>
         <button class="secondary" id="recheck">Re-check chain</button>
       </div>
       <p class="notice" id="report-note">A read-only snapshot. RPC/query-node availability can affect what is visible at the moment of checking. “Unknown” is never treated as “failed” or “safe.”</p>
@@ -123,7 +124,8 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
     mainnet:{name:"Gno mainnet",chain:"gnoland-1",rpc:"https://rpc.gno.land:443",explorer:"https://gnoscan.io"}
   };
   const $=id=>document.getElementById(id);
-  let lastInput=null,lastSummary="";
+  let lastInput=null,lastSummary="",lastReport=null;
+  const PROOFLINE_REALM="gno.land/r/g1youraddress/proofline";
   function b64(s){return btoa(unescape(encodeURIComponent(s)));}
   function fromB64(s){if(!s)return "";return decodeURIComponent(escape(atob(s)));}
   function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600);}
@@ -164,6 +166,7 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
   }
   function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function render(data){
+    lastReport=data;
     showReport();
     $("report-title").textContent=data.title||"Deployment verification";
     $("report-path").textContent=data.pkg;
@@ -232,6 +235,7 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
     }
   }
   function sample(){
+    lastInput=null;
     const pkg="gno.land/r/g13ghwscxa04n67c9x5n83xtmh2n5rshjhsezsrn/tavern";
     const tx="DJRl1nNaK7totdNacvtQuBkQO4wgMp1bbGp492vI9Xg=";
     $("pkg").value=pkg;$("tx").value=tx;$("network").value="onyx";
@@ -254,6 +258,34 @@ label{display:block;font-size:12px;font-weight:650;margin-bottom:8px;color:#3842
     finally{btn.disabled=false;btn.innerHTML='<span>Verify on-chain state</span><span aria-hidden="true">↗</span>';}
   });
   $("sample").addEventListener("click",sample);
+  $("anchor").addEventListener("click",anchorReceipt);
+
+  async function anchorReceipt(){
+    if(!lastInput||!lastReport){toast("Run a live verification first.");return;}
+    if(PROOFLINE_REALM.includes("g1youraddress")){toast("The on-chain receipt registry is not deployed yet.");return;}
+    if(!window.adena){toast("Adena wallet is required to anchor a receipt.");return;}
+    const button=$("anchor");button.disabled=true;button.textContent="Preparing wallet request…";
+    try{
+      if(window.adena.AddEstablish)await window.adena.AddEstablish("Proofline");
+      const accountResponse=await window.adena.GetAccount();
+      const caller=accountResponse?.data?.address||accountResponse?.address||accountResponse?.data?.account?.address;
+      if(!caller)throw new Error("Adena did not return a connected account address.");
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(lastSummary));
+      const reportHash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+      const network=lastInput.network==="onyx"?"onyx-1":"gnoland-1";
+      const statusMap={"Verified live":"VERIFIED","Awaiting activation":"PENDING","State mismatch":"MISMATCH"};
+      const recordStatus=statusMap[lastReport.overall]||"INCOMPLETE";
+      const height=String(Number(lastReport.txHeight||lastReport.latestHeight||0));
+      const result=await window.adena.DoContract({messages:[{type:"/vm.m_call",value:{caller,func:"Record",send:"",pkg_path:PROOFLINE_REALM,args:[lastInput.pkg,lastInput.tx,reportHash,network,recordStatus,height]}}],gasFee:1,gasWanted:3000000});
+      if(result?.status!=="success"&&result?.data?.status!=="success"&&result?.type!=="TRANSACTION_SENT")throw new Error(result?.message||"Wallet did not confirm the transaction.");
+      const hash=result?.data?.hash||result?.data?.txHash||"submitted";
+      lastReport.evidence.push(["On-chain receipt anchor",hash]);
+      render(lastReport);
+      toast("Receipt anchor submitted from "+caller.slice(0,8)+"…");
+    }catch(err){toast(err?.message||"Receipt anchoring failed.");}
+    finally{button.disabled=false;button.textContent="Anchor receipt ↗";}
+  }
+
   $("back").addEventListener("click",showHome);
   $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(lastSummary);toast("Report summary copied.");}catch(e){toast("Clipboard unavailable in this browser.");}});
   $("recheck").addEventListener("click",()=>{if(lastInput){$("home").classList.remove("hidden");$("report").classList.add("hidden");$("verify-form").requestSubmit();}else if($("pkg").value&&$("tx").value){$("home").classList.remove("hidden");$("report").classList.add("hidden");$("verify-form").requestSubmit();}else toast("Enter a package path and transaction hash first.");});
