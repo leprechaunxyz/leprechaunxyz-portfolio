@@ -30,7 +30,7 @@ A Gno-native Render realm that accepts a public address and reads GnoSwap contra
 - Launchpad deposit inventory with principal, tier, maturity and sunset-risk classification.
 - Governance delegations, live undelegation lockup, withdrawal records and collectable amounts.
 - LP exit-checkpoint guidance that distinguishes the returned NFT from rewards pinned to the original owner.
-- Links to existing wallet tools and mainnet gsdash rather than duplicating them; the Onyx demo explicitly marks LP inventory as unavailable.
+- Links to existing wallet tools and chain-specific gsdash deployments rather than duplicating their full LP inventory; the Onyx copy is address-namespaced and marked experimental.
 - A copyable support summary based only on public chain state.
 
 ## Why Gno
@@ -61,7 +61,7 @@ Wallet scanners and explorers expose holdings and history. Gsdash exposes LP pos
 
 ## Known limitations
 
-- Mainnet LP inventory is linked to gsdash rather than duplicated; the current Onyx export snapshot does not include gsdash, so the testnet demo marks that area as not indexed.
+- Mainnet LP inventory links to `r/moul/x/gsdash/v0`; Onyx links to its address-namespaced gsdash copy. Both are community dashboards marked experimental and unaudited.
 - The cutoff hour and timezone are unpublished.
 - The initial product is scoped to GnoSwap and the Social Login sunset, not every Gno protocol.
 - Mainnet deployment and live address verification must be completed before the tool is presented as production-ready.
