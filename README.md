@@ -55,7 +55,7 @@ After deployment, open the realm's empty route and submit a public address in th
 
 ## Contract evidence
 
-The integration was audited against the Onyx and mainnet exports at commit:
+The integration was audited against the Test13 and mainnet exports at commit:
 
 gnolang/tx-exports@1455bd0cbea4b6c0da65365b0a61c50e12be6953
 
