@@ -2,7 +2,7 @@
 set -euo pipefail
 
 GNO_VERSION="${GNO_VERSION:-v1.8.0}"
-TX_EXPORTS_SHA="1455bd0cbea4b6c0da65365b0a61c50e12be6953"
+TX_EXPORTS_SHA="6082a8408c45aed9a62c97fb599b778bb96b722f"
 WORKDIR="${TMPDIR:-/tmp}/exitmap-gno-check"
 GNO_ROOT="$WORKDIR/gno"
 TX_ROOT="$WORKDIR/tx-exports"
