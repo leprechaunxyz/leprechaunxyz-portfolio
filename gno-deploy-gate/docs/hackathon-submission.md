@@ -33,7 +33,7 @@ Open the live checker: https://gno-deploy-gate.pages.dev
 - Onyx known-good realm: `gno.land/r/gnoland/wugnot`
 - Negative control: `gno.land/r/gnoland/not-a-real-realm-2026` (expected absent/blocked)
 
-The GitHub Actions live integration job has successfully checked the known-good realm `gno.land/r/gnoland/wugnot` against both configured Onyx RPC endpoints and asserted `ready=true` with package status `live`. The app also supports Mainnet, but this release's automated live smoke test targets Onyx. The negative-control absent-package behavior and pending redeploy edge cases are covered by the regression suite. Read-only realm rendering is exercised when available, but is not a readiness requirement.
+The GitHub Actions live integration job has successfully checked the known-good realm `gno.land/r/gnoland/wugnot` against both configured Onyx RPC endpoints and asserted `ready=true` with package status `live` (run: https://github.com/leprechaunxyz/leprechaunxyz-portfolio/actions/runs/48814521438). Public RPC availability can fluctuate, so the live smoke is scheduled/manual rather than blocking every push. The app also supports Mainnet, but this release's automated live smoke test targets Onyx. The negative-control absent-package behavior and pending redeploy edge cases are covered by the regression suite. Read-only realm rendering is exercised when available, but is not a readiness requirement.
 
 ## Edge-network fallback
 
