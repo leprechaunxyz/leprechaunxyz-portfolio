@@ -1,25 +1,27 @@
 # GnoSwap contract audit
 
-**Source snapshot:** gnolang/tx-exports commit 6082a8408c45aed9a62c97fb599b778bb96b722f.
+**Source snapshot:** gnolang/tx-exports commit 6082a8408c45aed9a62c97fb599b778bb96b722f (updated 11 December 2026).
 
-This records the API boundary used by ExitMap. It is not an audit of the whole GnoSwap protocol. The Test13 and mainnet proxy packages are not API-identical, so the repository maintains separate Gno source variants.
+The Onyx / Test17 and mainnet exports expose the same GnoSwap Launchpad, Gov Staker and LP-staker APIs used by ExitMap. The repository therefore maintains one source file and validates it against both chain export snapshots.
+
+This is a focused integration audit, not an audit of the entire GnoSwap protocol.
 
 ## Launchpad
 
 Sources:
-- [Test13 Launchpad proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/launchpad/proxy.gno)
-- [Test13 Launchpad getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
-- [Test13 deposit type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/launchpad/deposit.gno)
-- [Mainnet Launchpad proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/launchpad/proxy.gno)
-- [Mainnet Launchpad getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
+- [Onyx Launchpad proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
+- [Onyx Launchpad v2 getter](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/launchpad/v2/getter.gno)
+- [Onyx deposit type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/launchpad/deposit.gno)
+- [Mainnet Launchpad proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/launchpad/getter.gno)
+- [Mainnet Launchpad v2 getter](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/launchpad/v2/getter.gno)
 
 Verified API facts:
 - GetCurrentDepositId() returns the allocated deposit counter.
-- GetDeposit(string) returns a Deposit value on mainnet and a pointer on Test13; both expose the accessors used by ExitMap.
-- The depositor is checked with Deposit.IsDepositor(address). Missing Test13 records can return a nil deposit, so the Test13 variant explicitly skips nil records.
+- GetDeposit(string) returns a Deposit value and an error on both networks.
+- The depositor is checked with Deposit.IsDepositor(address). There is no deposit-owner transfer method in the reviewed public proxy.
 - Deposit accessors include ID(), ProjectID(), Tier(), DepositAmount(), EndTime(), and IsWithdrawn().
 - Project names are resolved with GetProjectName(projectID).
-- CollectDepositGns checks the original depositor and requires the tier to have ended. The reviewed public proxy has no deposit-owner transfer method.
+- CollectDepositGns checks the original depositor and requires the tier to have ended.
 - GNS uses six decimal places in the audited package version.
 
 Important limitation:
@@ -27,40 +29,33 @@ Important limitation:
 
 ## Governance Staker
 
-### Test13 API
-
 Sources:
-- [Test13 Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
-- [Test13 getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
-- [Test13 delegation type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/delegation.gno)
-- [Test13 withdrawal type](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/gov/staker/delegation_withdraw.gno)
-
-Test13 exposes GetDelegatorDelegateeCount(address), GetDelegatorDelegateeAddresses(address, offset, count), GetUserDelegationIDs(delegator, delegatee), and GetDelegation(id). The Test13 source uses these methods and applies bounded caps to delegatees, delegation IDs and withdrawal records.
-
-### Mainnet API
-
-Sources:
+- [Onyx Gov Staker getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
+- [Onyx Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
+- [Mainnet Gov Staker getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
 - [Mainnet Gov Staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/gov/staker/proxy.gno)
-- [Mainnet getters](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/gov/staker/getters.gno)
 
-Mainnet exposes GetDelegatorDelegations(address) and GetDelegations() read-only trees. The mainnet source iterates those trees; it does not call the Test13-only GetDelegation(id) getter.
+Verified API facts on both networks:
+- GetUnDelegationLockupPeriod() reads the live lockup in seconds.
+- GetDelegatorDelegations(address) returns a read-only tree keyed by delegatee; each value contains delegation IDs.
+- GetDelegations() returns a read-only tree keyed by decimal delegation ID. ExitMap reads these trees; it does not call a nonexistent GetDelegation(id) getter.
+- GetDelegationWithdrawCount(id), GetDelegationWithdraws(id, offset, count), and GetCollectableWithdrawAmount(id) expose withdrawal history and collectable totals.
+- GetClaimableRewardByAddress(address) exposes claimable GNS emission and protocol-fee token amounts.
 
-### Shared governance behavior
-
-Both variants read GetUnDelegationLockupPeriod(), GetDelegationWithdrawCount(id), GetDelegationWithdraws(id, offset, count), GetCollectableWithdrawAmount(id), and GetClaimableRewardByAddress(address). The lockup is read live, never hard-coded.
-
-## LP staker exit behavior differs by network
+## LP staker exit checkpoint
 
 Sources:
-- [Test13 staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/staker/proxy.gno)
-- [Test13 staker implementation](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/test13.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
+- [Onyx staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/staker/proxy.gno)
+- [Onyx staker implementation](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/onyx.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
 - [Mainnet staker proxy](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/staker/proxy.gno)
 - [Mainnet staker implementation](https://github.com/gnolang/tx-exports/blob/6082a8408c45aed9a62c97fb599b778bb96b722f/mainnet.gno.land/extracted/r/gnoswap/staker/v1/staker.gno)
 
-- **Test13:** only the recorded depositor can call UnStakeToken. It invokes reward collection for pending internal GNS and external rewards before unstaking, then returns the LP NFT to the original owner. The user must inspect the transaction result and move any reward tokens paid to the original address separately. This Test13 demo does not claim to inventory LP positions.
-- **Mainnet:** only the recorded depositor can call UnStakeToken. It records an exit checkpoint and returns the NFT to the original owner. CollectReward, CollectEmissionReward and CollectExternalIncentiveReward can collect checkpoint rewards; the payout remains pinned to the original owner captured at unstake. The NFT can be transferred after unstaking, but rewards paid to the old address still need to be moved from that address. The mainnet version links to [gsdash](https://gno.land/r/moul/x/gsdash/v0) instead of duplicating its LP inventory.
-
-These differences are why the two network variants are kept separate.
+Verified behavior on both networks:
+- Only the recorded depositor can call UnStakeToken.
+- UnStakeToken returns the LP NFT to its original owner and records an exit checkpoint; it does not settle the checkpoint reward during the unstake call.
+- CollectReward, CollectEmissionReward and CollectExternalIncentiveReward can collect checkpoint rewards permissionlessly.
+- The checkpoint's reward recipient remains the original owner recorded at unstake. The NFT can be transferred after unstaking, but rewards paid to the old address still need to be moved from that address.
+- ExitMap links to the existing [gsdash position dashboard](https://gno.land/r/moul/x/gsdash/v0) on mainnet rather than duplicating its LP inventory. The current Onyx export snapshot does not include gsdash, so the Onyx demo explicitly does not claim to inventory LP positions.
 
 ## Cutoff handling
 
@@ -70,7 +65,7 @@ The governance planning date is earliest possible cutoff minus the live undelega
 
 ## Network safety
 
-- Test13 uses chain ID test-13.
-- Gno.land mainnet / Betanet uses chain ID gnoland1.
-- The Test13 source only accepts test-13; the mainnet source only accepts gnoland1.
-- Each deployment reads its own chain state. Testnet data is never presented as mainnet data.
+- Onyx / Test17 uses chain ID onyx-1.
+- Gno.land mainnet uses chain ID gnoland-1.
+- The realm detects its runtime chain ID, labels reports accordingly and rejects unsupported networks.
+- Testnet state is never presented as mainnet state.
