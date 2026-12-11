@@ -445,7 +445,7 @@ func routeURL(route string) string {
 func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
 	out += "This Test13 demo does not claim to inventory LP positions. The Test13 staker proxy has a different exit flow from mainnet.\n\n"
-	out += "On Test13, UnStakeToken invokes reward collection before unstaking and returns the LP NFT to the original owner. Check the transaction result for collected reward amounts, then move any reward tokens from the original address separately. The NFT can be transferred after it is returned.\n\n"
+	out += "On Test13, only the recorded depositor can call UnStakeToken. The call collects pending internal GNS and external rewards before unstaking, then returns the LP NFT to the original owner. Check the transaction result for collected reward amounts, then move those reward tokens from the original address separately. The NFT can be transferred after it is returned.\n\n"
 	out += "For real Social Login holdings, use the separate mainnet ExitMap deployment. Mainnet uses a different exit-checkpoint flow and links to the existing LP dashboard.\n\n"
 	out += "Verify the current GnoSwap UI and contract state before signing. ExitMap never submits the unstake transaction.\n\n"
 	return out
