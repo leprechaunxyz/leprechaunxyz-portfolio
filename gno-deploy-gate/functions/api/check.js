@@ -113,7 +113,7 @@ export async function onRequestPost({ request }) {
     }));
 
     const usable = endpointResults.filter(x => x.chain);
-    if (!usable.length) return Response.json({ error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.' }, { status: 502 });
+    if (!usable.length) return Response.json({ error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.', endpoints: endpointResults.map(x => ({ rpc: x.rpc, error: x.error || 'No chain status returned.' })) }, { status: 502, headers: { 'cache-control': 'no-store' } });
 
     const primary = usable[0];
     const visibleCount = usable.filter(x => x.packageVisible).length;
