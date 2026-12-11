@@ -18,7 +18,6 @@ function showTab(name) {
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.go), { once: true }));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
