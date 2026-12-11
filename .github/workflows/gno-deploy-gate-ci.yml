@@ -1,4 +1,4 @@
-name: Gno Deploy Gate CI
+name: Deploy Gate CI
 
 on:
   push:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: Branch containing the Gno Deploy Gate release
+        description: Branch containing the Deploy Gate release
         required: true
         type: choice
         options:
