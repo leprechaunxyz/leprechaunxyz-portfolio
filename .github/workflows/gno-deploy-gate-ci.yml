@@ -11,6 +11,17 @@ on:
       - "gno-deploy-gate/**"
       - ".github/workflows/gno-deploy-gate-ci.yml"
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch containing the Gno Deploy Gate release
+        required: true
+        type: choice
+        options:
+          - gno-deploy-gate-live
+        default: gno-deploy-gate-live
+
+permissions:
+  contents: read
 
 jobs:
   test-and-build:
@@ -20,6 +31,8 @@ jobs:
         working-directory: gno-deploy-gate
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_branch || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -34,6 +47,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
       - name: Verify a known Onyx realm with the composite action
         id: gate
         uses: ./gno-deploy-gate
