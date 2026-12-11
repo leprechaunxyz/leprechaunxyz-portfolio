@@ -26,7 +26,7 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 - Launchpad deposit scan paginated in 50-ID windows; unreadable IDs are counted and flagged rather than treated as empty.
 - Live Gov Staker undelegation lockup and per-delegation withdrawal records, with bounded scans and incomplete-read warnings.
 - Conservative sunset uncertainty window: 2026-12-30 10:00 UTC through 2027-01-01 12:00 UTC.
-- Mainnet links to existing LP and wallet tools rather than duplicating them; Onyx explicitly marks LP inventory as not indexed.
+- Links to existing LP and wallet tools rather than duplicating them. Onyx uses an address-namespaced gsdash copy; both dashboard deployments are marked experimental and unaudited.
 - Claimable governance rewards are shown only when the on-chain getter returns them. Launchpad accrued-reward amounts are intentionally not estimated because the legacy accumulated-reward field is not a reliable current claimable amount.
 - Runtime chain-ID detection distinguishes Onyx from Gno.land mainnet and refuses unsupported networks.
 - One Gno source supports both current Onyx/Test17 and mainnet; the pinned GnoSwap exports expose the same Launchpad, Gov Staker and LP-staker APIs on both.
@@ -81,7 +81,7 @@ See [docs/competitive-landscape.md](docs/competitive-landscape.md) and the [unde
 - The Onyx instance is for demo and test; use the mainnet instance to inspect real mainnet holdings.
 - The cutoff's exact hour and timezone are unpublished. Dates in the uncertainty window are not treated as definitely before or after the sunset.
 - Launchpad scan coverage is explicit and bounded. A page with no matches is not proof that no deposits exist outside that page.
-- Mainnet LP inventory links to gsdash; the Onyx demo marks LP inventory as not indexed because gsdash is absent from the current Onyx export snapshot.
+- Mainnet links to `r/moul/x/gsdash/v0`; Onyx links to its address-namespaced gsdash deployment. Both are community dashboards marked experimental and unaudited.
 - Static analysis of contract behavior is not a guarantee of recovery or asset safety.
 - A source commit is not a live deployment. The realm must be compiled, tested and deployed before it is usable.
 
