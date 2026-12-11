@@ -415,15 +415,15 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 
 func renderReadinessSummary(owner address, deposits DepositStats, governance GovernanceStats) string {
 	status := "POSITIONS FOUND — REVIEW BEFORE EXIT"
-	if deposits.HighAttention > 0 || deposits.Matured > 0 || governance.Urgent || governance.CollectableWithdrawals > 0 || governance.HasClaimableRewards {
+	if deposits.HighAttention > 0 || deposits.Matured > 0 || governance.Urgent || governance.CollectableWithdrawals > 0 || governance.CollectableAmount > 0 || governance.HasClaimableRewards {
 		status = "ACTION REQUIRED"
 	} else if governance.GovernanceDataIncomplete || !governance.RewardDataAvailable {
 		status = "REVIEW — INCOMPLETE GOVERNANCE DATA"
 	} else if deposits.Uncertain > 0 || governance.PendingWithdrawals > 0 {
 		status = "REVIEW TIMING"
-	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards && deposits.End < deposits.Total {
+	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && governance.CollectableAmount == 0 && !governance.HasClaimableRewards && deposits.End < deposits.Total {
 		status = "SCAN INCOMPLETE"
-	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards && !governance.GovernanceDataIncomplete && governance.RewardDataAvailable {
+	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && governance.CollectableAmount == 0 && !governance.HasClaimableRewards && !governance.GovernanceDataIncomplete && governance.RewardDataAvailable {
 		status = "NO ACTIVE LAUNCHPAD / GOVERNANCE POSITIONS IN SCANNED RANGE"
 	}
 	out := "## Exit readiness\n\n"
