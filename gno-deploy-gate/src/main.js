@@ -65,7 +65,7 @@ function render(data) {
     const [label, cls] = stateLabels[check.status] || stateLabels.pending;
     return `<article class="check-row"><span class="check-index">${String(i+1).padStart(2,'0')}</span><div class="check-copy"><h3>${escapeHtml(check.title)}</h3><p>${escapeHtml(check.detail)}</p></div><span class="pill ${cls}">${label}</span></article>`;
   }).join('');
-  const endpoints = (data.endpoints || []).map((node, i) => `<div class="endpoint-row"><div><b>${String(i+1).padStart(2,'0')} · ${escapeHtml(safeHostname(node.rpc))}</b><small>${node.error ? escapeHtml(node.error) : 'HEIGHT ' + escapeHtml(node.height || '—') + ' · ' + (node.catchingUp === false ? 'SYNCED' : node.catchingUp === true ? 'CATCHING UP' : 'SYNC UNKNOWN')}</small></div><span class="pill ${node.error || node.packageStatus === 'absent' ? 'bad' : node.packageStatus === 'live' ? 'ok' : 'warn'}">${node.error ? 'OFFLINE' : escapeHtml(String(node.packageStatus || 'UNKNOWN').toUpperCase())}</span></div>`).join('');
+  const endpoints = (data.endpoints || []).map((node, i) => `<div class="endpoint-row"><div><b>${String(i+1).padStart(2,'0')} · ${escapeHtml(safeHostname(node.rpc))}</b><small>${node.error ? escapeHtml(node.error) : 'HEIGHT ' + escapeHtml(node.height || '—') + ' · ' + (node.catchingUp === false ? 'SYNCED' : node.catchingUp === true ? 'CATCHING UP' : 'SYNC UNKNOWN') + (node.smokeOk === true ? ' · FUNCTION PASS' : node.smokeOk === false ? ' · FUNCTION FAIL' : '')}</small></div><span class="pill ${node.error || node.packageStatus === 'absent' || node.smokeOk === false ? 'bad' : node.packageStatus === 'live' && (node.smokeOk !== null && node.smokeOk !== false) ? 'ok' : 'warn'}">${node.error ? 'OFFLINE' : escapeHtml(String(node.packageStatus || 'UNKNOWN').toUpperCase())}</span></div>`).join('');
   output.innerHTML = `
     <div class="result-section-heading"><span class="step-label">02 / RESULT</span><span class="checked-at">CHECKED ${escapeHtml(new Date(data.checkedAt).toLocaleTimeString())}</span></div>
     <section class="verdict-card ${escapeHtml(data.overall)}">
@@ -119,7 +119,7 @@ form.addEventListener('submit', async (event) => {
   output.innerHTML = '<div class="loading-card"><div class="loader"></div><div><strong>Checking package readiness</strong><p>Contacting Gno and verifying package visibility. Your result will appear here.</p></div></div>';
   output.scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
-    const request = { packagePath: pkg, network: network.value, transactionHash: $('#tx-hash').value.trim() };
+    const request = { packagePath: pkg, network: network.value, transactionHash: $('#tx-hash').value.trim(), smokeExpression: $('#smoke-expression').value.trim() };
     const direct = await checkRpcReadiness({ ...request, timeoutMs: 7000 });
     if (direct.available) {
       render(direct.data);
@@ -136,7 +136,7 @@ form.addEventListener('submit', async (event) => {
     output.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } finally {
     button.disabled = false;
-    button.textContent = 'Check package readiness →';
+    button.textContent = 'Check readiness →';
   }
 });
 
