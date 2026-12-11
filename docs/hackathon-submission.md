@@ -41,7 +41,7 @@ Wallet scanners and explorers expose holdings and history. Gsdash exposes LP pos
 
 - Gno Render realm.
 - On-chain imports: GnoSwap Launchpad and Gov Staker public proxies.
-- Bounded 25-ID Launchpad pagination.
+- Bounded 50-ID Launchpad pagination.
 - Read-only delegation and withdrawal tree inspection.
 - Chain-aware output for Test13 (test-13) and mainnet (gnoland1).
 - Gno CLI formatter, linter and unit tests in GitHub Actions.
