@@ -103,6 +103,14 @@ test('rejects invalid package paths before making RPC calls', async () => {
   assert.match(result.data.error, /valid gno.land/);
 });
 
+test('returns per-endpoint diagnostics when every RPC is unreachable', async () => {
+  scenario.offlineHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.status, 502);
+  assert.equal(result.data.endpoints.length, 2);
+  assert.ok(result.data.endpoints.every(x => x.error === 'RPC HTTP 503'));
+});
+
 test('reports ready only when both configured Onyx RPCs agree and are synced', async () => {
   const result = await check(base);
   assert.equal(result.status, 200);
