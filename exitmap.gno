@@ -132,7 +132,7 @@ func renderLanding() string {
 	out += "<gno-form path=\"report\">\n"
 	out += "<gno-input name=\"address\" type=\"text\" placeholder=\"Public Gno address (g1...)\" required=\"true\" description=\"Public address only. Never enter a seed phrase or private key.\" />\n"
 	out += "</gno-form>\n\n"
-	out += "Connected network: " + networkLabel() + ". No wallet connection, private key, email, or social-login credential is required.\n\n"
+	out += "Connected network: " + networkLabel() + ". This is the hackathon testnet demo; real Social Login positions live on mainnet and require the separate mainnet deployment. No wallet connection, private key, email, or social-login credential is required.\n\n"
 	out += "### What it checks\n\n"
 	out += "- Launchpad deposits, owner, principal, tier and maturity date.\n"
 	out += "- Governance delegations, undelegation lockups and pending withdrawal dates.\n"
@@ -183,7 +183,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 	active := 0
 	for id := start; id <= end; id++ {
 		deposit, err := launchpad.GetDeposit(ufmt.Sprintf("%d", id))
-		if err != nil {
+		if err != nil || deposit == nil {
 			continue
 		}
 		if !deposit.IsDepositor(owner) {
@@ -419,7 +419,7 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	if governance.HasClaimableRewards {
 		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + ufmt.Sprintf("%d", governance.ProtocolFeeTokens) + " protocol-fee token entries |\n"
 	}
-	out += "| LP inventory | Not scanned here — use [gsdash](" + gsdashSource + owner.String() + ") |\n"
+	out += "| LP inventory | Not scanned by the Test13 demo; use the separate mainnet deployment for real account positions |\n"
 	out += "| Liquid tokens | Not scanned here — use [GnoSwap Portfolio → Send](" + gnoswapSource + ") and [wallet scanner](" + walletScannerSource + ") |\n"
 	if governance.CollectableAmount > 0 {
 		out += "| Collectable governance amount | " + formatGNS(governance.CollectableAmount) + " |\n"
@@ -444,12 +444,10 @@ func routeURL(route string) string {
 
 func renderLPHandoff(owner address) string {
 	out := "## 3. Liquidity-position handoff\n\n"
-	out += "[Open the existing GnoSwap LP dashboard for this address](" + gsdashSource + owner.String() + "). ExitMap deliberately does not duplicate its LP inventory.\n\n"
-	out += "1. Review each position in the existing dashboard.\n"
-	out += "2. Unstake the position NFT. Unstaking returns the NFT and creates an exit-reward checkpoint; it does not pay that reward immediately.\n"
-	out += "3. The NFT can be transferred after unstaking. The checkpoint reward remains payable to the original owner recorded at unstake, even if another account triggers collection. Move any resulting reward tokens from the original address.\n"
-	out += "4. Confirm the NFT and all resulting tokens are visible in the destination account.\n\n"
-	out += "This is contract-derived guidance, not a transaction instruction. Verify the current GnoSwap UI and contract state before signing.\n\n"
+	out += "This Test13 demo does not claim to inventory LP positions. The Test13 staker proxy has a different exit flow from mainnet.\n\n"
+	out += "On Test13, UnStakeToken invokes reward collection before unstaking and returns the LP NFT to the original owner. Check the transaction result for collected reward amounts, then move any reward tokens from the original address separately. The NFT can be transferred after it is returned.\n\n"
+	out += "For real Social Login holdings, use the separate mainnet ExitMap deployment. Mainnet uses a different exit-checkpoint flow and links to the existing LP dashboard.\n\n"
+	out += "Verify the current GnoSwap UI and contract state before signing. ExitMap never submits the unstake transaction.\n\n"
 	return out
 }
 
