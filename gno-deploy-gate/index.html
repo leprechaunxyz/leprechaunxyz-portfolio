@@ -26,7 +26,7 @@
     <div class="panel-label"><strong>Run a readiness check</strong><span>READ ONLY · NO WALLET</span></div>
     <div class="field">
       <label for="package-path">GNO PACKAGE PATH</label>
-      <div class="input-wrap"><span class="input-prefix">gno /</span><input id="package-path" required value="" placeholder="r/your-address/your-realm" autocomplete="off" /></div>
+      <div class="input-wrap"><span class="input-prefix">PATH</span><input id="package-path" required value="" placeholder="r/your-address/your-realm" autocomplete="off" /></div>
     </div>
     <div class="field">
       <label for="tx-hash">DEPLOY TRANSACTION HASH <span class="muted">· OPTIONAL</span></label>
@@ -37,15 +37,15 @@
       <select id="network"><option value="onyx">Onyx Testnet · onyx-1</option><option value="mainnet">Gno Mainnet · gnoland-1</option></select>
     </div>
     <div class="form-actions"><button class="primary" id="run-check" type="submit">Run readiness check</button><button class="secondary" id="demo-path" type="button">Try example ↗</button></div>
-    <p class="helper">Checks RPC health, transaction inclusion (if supplied), package visibility and optional read-only realm rendering. No transaction is ever submitted.</p>
+    <p class="helper">Checks RPC health, package activation, callable query visibility, optional transaction inclusion and optional read-only realm rendering. No transaction is ever submitted.</p>
   </form>
   <aside class="panel signal-card">
     <div class="signal-top"><span class="eyebrow">WHY THIS EXISTS</span><span class="signal-tag">GNO NATIVE</span></div>
     <div><h2>Submitted isn't the same as ready.</h2><p>Separate transaction acceptance from package activation and queryability. Surface RPC disagreement instead of hiding it behind a green check.</p></div>
-    <div class="signal-bottom"><div class="mini-stat"><strong>01</strong><span>TX INCLUDED</span></div><div class="mini-stat"><strong>02</strong><span>PACKAGE VISIBLE</span></div><div class="mini-stat"><strong>03</strong><span>REALM CHECKED</span></div></div>
+    <div class="signal-bottom"><div class="mini-stat"><strong>01</strong><span>PACKAGE STATE</span></div><div class="mini-stat"><strong>02</strong><span>RPC AGREEMENT</span></div><div class="mini-stat"><strong>03</strong><span>REALM CHECKED</span></div></div>
   </aside>
 </section>
-<section class="results" id="results"><div class="empty-state"><div class="empty-icon">⌁</div><span class="eyebrow">AWAITING PACKAGE PATH</span><h2>Know before you share.</h2><p>Enter a deployed Gno package path to verify what the network can actually see — not just what a transaction explorer says was submitted.</p><div class="empty-steps"><span>01 · Chain health</span><span>02 · Package visibility</span><span>03 · Read-only execution</span></div></div></section>
+<section class="results" id="results"><div class="empty-state"><div class="empty-icon">⌁</div><span class="eyebrow">AWAITING PACKAGE PATH</span><h2>Know before you share.</h2><p>Enter a deployed Gno package path to verify what the network can actually see — not just what a transaction explorer says was submitted.</p><div class="empty-steps"><span>01 · Chain health</span><span>02 · Package activation</span><span>03 · Realm smoke test</span></div></div></section>
 <section class="ci-section">
   <div class="ci-copy">
     <span class="eyebrow">AUTOMATE THE LAST MILE</span>
