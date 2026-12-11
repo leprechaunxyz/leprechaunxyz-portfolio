@@ -1,0 +1,39 @@
+name: SafeExit Gno CI
+
+on:
+  push:
+    branches: [safe-exit-live]
+    paths:
+      - "safe-exit/**"
+      - ".github/workflows/safe-exit-ci.yml"
+  pull_request:
+    paths:
+      - "safe-exit/**"
+      - ".github/workflows/safe-exit-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Gno realm verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Gno toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/gnolang/gno/v1.8.1/misc/install.sh | sh
+          echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
+      - name: Format, lint and test against pinned Onyx exports
+        run: make -C safe-exit verify
+      - name: Check static entry-page JavaScript
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('safe-exit/web/index.html', 'utf8');
+          const match = html.match(/<script>([\s\S]*?)<\/script>/);
+          if (!match) throw new Error('SafeExit entry page has no inline script');
+          fs.writeFileSync('/tmp/safe-exit-inline.js', match[1]);
+          NODE
+          node --check /tmp/safe-exit-inline.js
