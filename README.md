@@ -27,18 +27,18 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 - Existing LP and wallet tools are linked rather than duplicated.
 - Claimable governance rewards are shown only when the on-chain getter returns them. Launchpad accrued-reward amounts are intentionally not estimated because the legacy accumulated-reward field is not a reliable current claimable amount.
 - Runtime chain-ID detection distinguishes Test13 from Gno.land mainnet and refuses unsupported networks.
-- Separate Test13 and mainnet source variants account for the different GnoSwap Gov Staker proxy APIs deployed on each chain.
+- One Gno source supports both current Onyx/Test17 and mainnet; the pinned GnoSwap exports expose the same Launchpad, Gov Staker and LP-staker APIs on both.
 
 ## Networks and deployment
 
-The project contains two source variants because GnoSwap's Gov Staker APIs differ between Test13 and mainnet:
+The same source supports both networks because the current GnoSwap APIs used by ExitMap are compatible:
 
 | Purpose | Chain ID | RPC |
 |---|---|---|
-| Hackathon demo / test | test-13 (Test13) | https://rpc.test13.testnets.gno.land:443 |
-| Real user holdings | gnoland1 (Betanet/mainnet) | https://rpc.gno.land:443 |
+| Hackathon demo / test | onyx-1 (Onyx / Test17) | https://rpc.onyx.testnets.gno.land:443 |
+| Real user holdings | gnoland-1 (Gno.land mainnet) | https://rpc.gno.land:443 |
 
-The realm reads contracts on the chain where it is deployed. A Test13 report is testnet data; it must never be presented as a user's mainnet position report.
+The realm reads contracts on the chain where it is deployed. An Onyx report is testnet data; it must never be presented as a user's mainnet position report.
 
 The package path must use the deployer's public address namespace, for example gno.land/r/<your-g1-address>/exitmap. Update gnomod.toml to exactly match that path before deployment. Address-based namespaces do not need a separate name registration.
 
@@ -76,7 +76,7 @@ See [docs/competitive-landscape.md](docs/competitive-landscape.md).
 
 ## Limitations
 
-- The Test13 instance is for demo and test; use the mainnet instance to inspect real mainnet holdings.
+- The Onyx instance is for demo and test; use the mainnet instance to inspect real mainnet holdings.
 - The cutoff's exact hour and timezone are unpublished. Dates in the uncertainty window are not treated as definitely before or after the sunset.
 - Launchpad scan coverage is explicit and bounded. A page with no matches is not proof that no deposits exist outside that page.
 - LP inventory is delegated to gsdash; ExitMap does not duplicate it.
@@ -85,8 +85,8 @@ See [docs/competitive-landscape.md](docs/competitive-landscape.md).
 
 ## Hackathon checklist
 
-- [ ] Set the package module path to the deployer's public address namespace in both gnomod.toml files.
-- [ ] Run pinned Gno formatter, linter and tests for both source variants.
-- [ ] Deploy the Test13 demo and verify empty and non-empty addresses.
-- [ ] Record the Test13 realm URL and capture the demo.
+- [ ] Set the package module path in gnomod.toml to the deployer's public address namespace.
+- [ ] Run the pinned Gno formatter, linter and tests against both Onyx and mainnet exports.
+- [ ] Deploy the Onyx / Test17 demo and verify empty and non-empty addresses.
+- [ ] Record the Onyx realm URL and capture the demo.
 - [ ] Deploy the separate mainnet variant only after Test13 validation, and label it as mainnet.
