@@ -76,7 +76,7 @@
               <div class="field tx-field"><label for="tx-hash">DEPLOY TRANSACTION <span>OPTIONAL</span></label><input id="tx-hash" type="text" placeholder="Paste transaction hash" autocomplete="off" /></div>
               <div class="field smoke-field"><label for="smoke-expression">READ-ONLY FUNCTION CHECK <span>OPTIONAL</span></label><input id="smoke-expression" type="text" placeholder="gno.land/r/yourname/yourrealm.Health()" autocomplete="off" spellcheck="false" /></div>
             </div>
-            <p class="field-help">The package path and network are required. Add a transaction hash or exported function call to verify more of the release.</p>
+            <p class="field-help">The package path and network are required. The optional function check calls an exported Gno function in read-only mode; primitive arguments only.</p>
             <div class="form-actions"><button class="primary" id="run-check" type="submit">Check readiness <span>→</span></button><button class="secondary" id="demo-path" type="button">Try example package</button></div>
           </form>
         </section>
