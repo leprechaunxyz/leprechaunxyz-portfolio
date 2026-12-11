@@ -72,7 +72,7 @@ ExitMap is not another generic wallet scanner or LP dashboard:
 
 ExitMap owns the missing cross-position exit decision: Launchpad maturity, caller-bound governance cooldowns, LP exit-reward ownership and support escalation in one report.
 
-See [docs/competitive-landscape.md](docs/competitive-landscape.md).
+See [docs/competitive-landscape.md](docs/competitive-landscape.md) and the [under-three-minute demo script](docs/demo-video-script.md).
 
 ## Limitations
 
