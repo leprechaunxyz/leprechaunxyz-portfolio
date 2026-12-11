@@ -13,6 +13,7 @@ import (
 
 const (
 	pageSize            = 50
+	maxGovernanceRecords = 100
 	gnsScale            = 1000000
 	sunsetEarliestUTC   = 1798624800 // 2026-12-30 10:00 UTC.
 	sunsetLatestUTC     = 1798804800 // 2027-01-01 12:00 UTC.
@@ -44,8 +45,10 @@ type GovernanceStats struct {
 	CollectableAmount   int64
 	ClaimableEmission   int64
 	ProtocolFeeTokens   int
-	HasClaimableRewards bool
-	Urgent              bool
+	HasClaimableRewards     bool
+	RewardDataAvailable     bool
+	GovernanceDataIncomplete bool
+	Urgent                  bool
 }
 
 // Render accepts a public address as the first route segment.
@@ -249,13 +252,12 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 	lockup := staker.GetUnDelegationLockupPeriod()
 	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + formatInt64(int64(lockup)) + " seconds).\n"
 	if lockup > 0 {
-		latest := sunsetEarliestUTC - lockup - safetyBufferSeconds
-		latestSafe = latest
-		out += "- **Conservative latest undelegation date:** " + formatTime(latest) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
-		if now > latest {
+		latestSafe = sunsetEarliestUTC - lockup - safetyBufferSeconds
+		out += "- **Conservative latest undelegation date:** " + formatTime(latestSafe) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
+		if now > latestSafe {
 			out += "- **Timing:** this conservative planning date has passed. Contact GnoSwap support immediately; ExitMap cannot accelerate a lockup.\n"
 		} else {
-			out += "- **Timing:** " + formatDuration(latest-now) + " remain before the conservative planning date.\n"
+			out += "- **Timing:** " + formatDuration(latestSafe-now) + " remain before the conservative planning date.\n"
 		}
 	} else {
 		out += "- **Planning date:** unavailable because the live lockup value is not positive.\n"
@@ -268,19 +270,34 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 		packet += "No delegations returned.\n"
 	} else {
 		allDelegations := staker.GetDelegations()
+		if allDelegations == nil {
+			stats.GovernanceDataIncomplete = true
+		}
+		treeSize := delegatorTree.Size()
+		if treeSize > maxGovernanceRecords {
+			treeSize = maxGovernanceRecords
+			stats.GovernanceDataIncomplete = true
+		}
 		found := 0
-		delegatorTree.IterateByOffset(0, delegatorTree.Size(), func(delegatee string, rawIDs any) bool {
+		delegatorTree.IterateByOffset(0, treeSize, func(delegatee string, rawIDs any) bool {
 			ids, ok := rawIDs.([]int64)
 			if !ok {
+				stats.GovernanceDataIncomplete = true
 				return true
+			}
+			if len(ids) > maxGovernanceRecords {
+				ids = ids[:maxGovernanceRecords]
+				stats.GovernanceDataIncomplete = true
 			}
 			for _, id := range ids {
 				raw := allDelegations.Get(formatInt64(int64(id)))
 				if raw == nil {
+					stats.GovernanceDataIncomplete = true
 					continue
 				}
 				delegation, ok := raw.(*staker.Delegation)
 				if !ok || delegation.DelegateFrom().String() != owner.String() {
+					stats.GovernanceDataIncomplete = true
 					continue
 				}
 				found++
@@ -302,7 +319,12 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 				packet += "- Delegation #" + formatInt64(int64(id)) + " to " + safeText(delegatee)
 				packet += " | active " + formatGNS(delegation.TotalDelegatedAmount())
 				packet += " | collectable now " + formatGNS(collectable) + "\n"
+
 				withdrawCount := staker.GetDelegationWithdrawCount(id)
+				if withdrawCount > maxGovernanceRecords {
+					withdrawCount = maxGovernanceRecords
+					stats.GovernanceDataIncomplete = true
+				}
 				if withdrawCount > 0 {
 					withdrawals, err := staker.GetDelegationWithdraws(id, 0, withdrawCount)
 					if err == nil {
@@ -329,19 +351,31 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 						}
 						out += "\n"
 					} else {
+						stats.GovernanceDataIncomplete = true
 						out += "- Withdrawal history could not be read for this delegation.\n\n"
+						packet += "Warning: withdrawal history read failed for delegation #" + formatInt64(int64(id)) + ".\n"
 					}
 				}
 			}
 			return true
 		})
 		if found == 0 {
-			out += "The delegator index contained no readable delegation records for this address.\n\n"
-			packet += "No readable delegation records.\n"
+			if stats.GovernanceDataIncomplete {
+				out += "No readable delegation records were returned; the governance scan is incomplete.\n\n"
+				packet += "Warning: governance index data was incomplete.\n"
+			} else {
+				out += "No readable delegation records were returned for this address.\n\n"
+				packet += "No readable delegation records.\n"
+			}
+		}
+		if stats.GovernanceDataIncomplete {
+			out += "> **Partial governance scan:** a bounded record cap was reached or one or more contract reads failed. Do not treat missing rows as proof that no positions exist.\n\n"
+			packet += "Warning: governance scan incomplete; some records may be omitted.\n"
 		}
 	}
 
 	emissionReward, protocolFees, rewardErr := staker.GetClaimableRewardByAddress(owner)
+	stats.RewardDataAvailable = rewardErr == nil
 	stats.ClaimableEmission = emissionReward
 	stats.ProtocolFeeTokens = 0
 	for _, amount := range protocolFees {
@@ -349,9 +383,10 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 			stats.ProtocolFeeTokens++
 		}
 	}
-	stats.HasClaimableRewards = emissionReward > 0 || stats.ProtocolFeeTokens > 0
+	stats.HasClaimableRewards = rewardErr == nil && (emissionReward > 0 || stats.ProtocolFeeTokens > 0)
 	out += "### Claimable governance rewards\n\n"
 	if rewardErr != nil {
+		stats.GovernanceDataIncomplete = true
 		out += "Reward data could not be read. Verify directly in GnoSwap before acting.\n\n"
 		packet += "Claimable reward data unavailable.\n"
 	} else {
