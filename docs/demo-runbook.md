@@ -14,7 +14,7 @@ Target duration: 2–3 minutes.
 
 1. Open the realm's empty route. Explain that the tool is read-only and needs only a public address.
 2. Open the address with a Launchpad deposit. Show the deposit owner check, principal, tier, maturity and sunset classification.
-3. If there are more than 25 allocated deposit IDs, show the explicit page coverage and next-page route. Explain that an empty page is not proof that the whole history is empty.
+3. If there are more than 50 allocated deposit IDs, show the explicit page coverage and next-page route. Explain that an empty page is not proof that the whole history is empty.
 4. Show governance delegation amounts, live lockup, withdrawal dates and collectable-now amounts.
 5. Show the LP handoff link to gsdash. Explain that unstaking returns the NFT, while the exit checkpoint remains payable to the original owner.
 6. Show the support packet and safety boundary.
