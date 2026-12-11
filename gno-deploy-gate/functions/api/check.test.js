@@ -26,8 +26,9 @@ function rpcAbci(url, host) {
       return { result: { response: { ResponseBase: { Error: 'unknown query', Log: 'query not found', Data: '' } } } };
     }
     const status = scenario.inertHosts.includes(host) ? 'inert' : scenario.visibleHosts.includes(host) ? 'live' : 'absent';
-    const reason = status === 'inert' ? 'waiting for a package approver to enable it' : '';
-    return { result: { response: { ResponseBase: { Error: null, Log: '', Data: btoa(JSON.stringify({ status, reason, pending: status === 'inert' })) } } } };
+    const pending = status === 'inert' || scenario.pendingHosts.includes(host);
+    const reason = pending ? 'waiting for a package approver to enable it' : '';
+    return { result: { response: { ResponseBase: { Error: null, Log: '', Data: btoa(JSON.stringify({ status, reason, pending })) } } } };
   }
   if (route.includes('qfuncs')) {
     const visible = scenario.visibleHosts.includes(host) && !scenario.qfuncsFailHosts.includes(host);
@@ -55,6 +56,7 @@ beforeEach(() => {
   scenario = {
     visibleHosts: ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'],
     inertHosts: [],
+    pendingHosts: [],
     metaUnsupportedHosts: [],
     qfuncsFailHosts: [],
     catchingUp: {},
@@ -107,6 +109,15 @@ test('reports ready only when both configured Onyx RPCs agree and are synced', a
   assert.equal(result.data.overall, 'ready');
   assert.equal(result.data.endpoints.length, 2);
   assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'pass');
+});
+
+test('does not report a live package ready while a newer redeploy is parked', async () => {
+  scenario.pendingHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
+  const result = await check(base);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.endpoints[0].packageStatus, 'live-pending');
+  assert.equal(result.data.checks.find(x => x.title === 'Package activation state').status, 'warn');
+  assert.equal(result.data.checks.find(x => x.title === 'Read-only realm smoke test').status, 'pending');
 });
 
 test('distinguishes an inert package waiting for approval from an absent package', async () => {
