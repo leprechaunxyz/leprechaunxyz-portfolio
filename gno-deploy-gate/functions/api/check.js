@@ -113,7 +113,27 @@ export async function onRequestPost({ request }) {
     }));
 
     const usable = endpointResults.filter(x => x.chain);
-    if (!usable.length) return Response.json({ error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.', endpoints: endpointResults.map(x => ({ rpc: x.rpc, error: x.error || 'No chain status returned.' })) }, { status: 502, headers: { 'cache-control': 'no-store' } });
+    if (!usable.length) {
+      let webProbe = null;
+      const probeController = new AbortController();
+      const probeTimer = setTimeout(() => probeController.abort(), 4000);
+      try {
+        const probe = await fetch('https://gno.land/' + packagePath.replace('gno.land/', ''), {
+          signal: probeController.signal,
+          headers: { accept: 'text/html' }
+        });
+        webProbe = { status: probe.status, contentType: probe.headers.get('content-type') || null };
+      } catch (error) {
+        webProbe = { error: error.name === 'AbortError' ? 'Web probe timed out' : error.message };
+      } finally {
+        clearTimeout(probeTimer);
+      }
+      return Response.json({
+        error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.',
+        endpoints: endpointResults.map(x => ({ rpc: x.rpc, error: x.error || 'No chain status returned.' })),
+        gnowebProbe: webProbe
+      }, { status: 502, headers: { 'cache-control': 'no-store' } });
+    }
 
     const primary = usable[0];
     const visibleCount = usable.filter(x => x.packageVisible).length;
