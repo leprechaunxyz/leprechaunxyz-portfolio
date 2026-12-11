@@ -134,7 +134,7 @@ test('reports partial when RPC nodes disagree on package visibility', async () =
   scenario.visibleHosts = ['rpc.onyx.testnets.gno.land'];
   const result = await check(base);
   assert.equal(result.data.overall, 'partial');
-  assert.equal(result.data.checks.find(x => x.title === 'Package queryability').status, 'warn');
+  assert.equal(result.data.checks.find(x => x.title === 'Package activation state').status, 'warn');
   assert.equal(result.data.checks.find(x => x.title === 'Independent RPC agreement').status, 'warn');
 });
 
