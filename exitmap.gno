@@ -270,15 +270,17 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 		packet += "No delegations returned.\n"
 	} else {
 		allDelegations := staker.GetDelegations()
+		found := 0
 		if allDelegations == nil {
 			stats.GovernanceDataIncomplete = true
-		}
+			out += "Delegation records could not be loaded from the contract index.\n\n"
+			packet += "Warning: delegation records could not be loaded.\n"
+		} else {
 		treeSize := delegatorTree.Size()
 		if treeSize > maxGovernanceRecords {
 			treeSize = maxGovernanceRecords
 			stats.GovernanceDataIncomplete = true
 		}
-		found := 0
 		delegatorTree.IterateByOffset(0, treeSize, func(delegatee string, rawIDs any) bool {
 			ids, ok := rawIDs.([]int64)
 			if !ok {
@@ -367,6 +369,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 				out += "No readable delegation records were returned for this address.\n\n"
 				packet += "No readable delegation records.\n"
 			}
+		}
 		}
 		if stats.GovernanceDataIncomplete {
 			out += "> **Partial governance scan:** a bounded record cap was reached or one or more contract reads failed. Do not treat missing rows as proof that no positions exist.\n\n"
