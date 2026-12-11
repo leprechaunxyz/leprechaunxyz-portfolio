@@ -9,7 +9,7 @@ flowchart TD
     B --> R2[Onyx RPC 2]
     R1 --> Q[Aggregate chain evidence]
     R2 --> Q
-    Q --> S[Status, package metadata, qfuncs, optional tx and qrender]
+    Q --> S[Status, package metadata, qfuncs, optional tx, qrender and qeval]
     S --> O{All release conditions pass?}
     O -->|Yes| READY[Ready]
     O -->|No, some evidence| PARTIAL[Partial]
@@ -28,7 +28,7 @@ The browser queries RPC directly from the visitor's network. The fallback is del
 flowchart TD
     D[Package deployment step] --> A[GitHub Action]
     A --> P[Poll configured Gno RPC endpoints]
-    P --> M[qpkgmeta_json + qfuncs]
+    P --> M[qpkgmeta_json + qfuncs + optional qeval]
     M --> H[Check sync, height drift, optional tx]
     H --> C{Latest submission live and all checks pass?}
     C -->|No| W[Wait and retry until timeout]
