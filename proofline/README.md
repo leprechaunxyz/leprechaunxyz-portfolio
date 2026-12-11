@@ -1,0 +1,53 @@
+# Proofline
+
+**Proofline verifies what actually happened after a Gno.land deployment.**
+
+A successful broadcast is not the same as a live, queryable package. Proofline checks the deployment transaction, Gno package lifecycle metadata, and source visibility, then produces a concise evidence report.
+
+## Current status
+
+- Browser verifier: implemented in `index.html`.
+- Live RPC reads: implemented against Gno JSON-RPC / ABCI query endpoints.
+- Historical case study: based on the public Onyx activation report in [gnolang/gno#6597](https://github.com/gnolang/gno/issues/6597).
+- Gno receipt registry: package source is being prepared; deployment requires a Gno address and a local wallet signature.
+- No wallet connection or transaction signing is required for read-only verification.
+
+## What it checks
+
+1. **Transaction inclusion** — exact transaction hash lookup.
+2. **Package lifecycle** — `vm/qpkgmeta_json` status: `absent`, `inert`, or `live`.
+3. **Source visibility** — `vm/qfile` returns the package file listing.
+4. **Chain context** — latest RPC height and transaction height where available.
+
+It deliberately distinguishes an RPC/query failure from a deployment failure. A missing query result is not treated as proof that a transaction failed. A live package plus readable source is a point-in-time verification, not a security audit.
+
+## Run locally
+
+Open `index.html` in a modern browser. For browsers that block cross-origin RPC requests from local files, serve this directory with any static HTTP server.
+
+## Network endpoints
+
+- Onyx: `https://rpc.onyx.testnets.gno.land:443` (`onyx-1`)
+- Mainnet: `https://rpc.gno.land:443` (`gnoland-1`)
+
+The app uses read-only JSON-RPC calls. It never requests private keys, seed phrases, or wallet signatures.
+
+## Why this exists
+
+Recent firsthand reports describe:
+- An `addpkg` transaction that reported success and charged gas while the package was not stored because it imported a private realm ([#6594](https://github.com/gnolang/gno/issues/6594)).
+- Newly deployed packages temporarily returning “package not found” from `vm/qfile` and `vm/qeval` while calls to those packages still succeeded ([#6595](https://github.com/gnolang/gno/issues/6595)).
+- A hackathon builder waiting for a submitted package to become enabled before running smoke tests ([#6597](https://github.com/gnolang/gno/issues/6597)).
+
+Gno's own documentation exposes the package lifecycle states and recommends checking `vm/qpkgmeta_json` after deployment. Proofline makes the separate checks legible in one report ([deployment guide](https://docs.gno.land/builders/getting-started/), [gnokey query reference](https://docs.gno.land/users/interact-with-gnokey/)).
+
+## Non-goals
+
+- Not a pre-deployment linter or security scanner.
+- Not an RPC uptime dashboard or failover service.
+- Not a guarantee that package code is safe.
+- Not affiliated with Gno.land, the Gno core team, or DoraHacks.
+
+## Hackathon
+
+Built for the Gnome Tavern Hackathon. The final submission requires a deployed Gno realm/package on Onyx, a public repository, README, and demo video. The Gno receipt registry will be connected once its namespace can be deployed by the wallet owner.
