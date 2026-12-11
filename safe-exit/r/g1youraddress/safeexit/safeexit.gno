@@ -81,6 +81,10 @@ func parsePublicAddress(raw string) (address, bool) {
 	return addr, true
 }
 
+func realmURL(path string) string {
+	return fmt.Sprintf("https://%s/%s", realmPath, strings.Trim(path, "/"))
+}
+
 func latestDepositPageStart(currentID int64) int64 {
 	start := currentID - depositPageSize + 1
 	if start < 1 {
@@ -129,8 +133,8 @@ func renderAccount(addr address) string {
 		delegateeCount = userDelegations.Size()
 	}
 
-	depositURL := fmt.Sprintf("https://gno.land/r/g1youraddress/safeexit/%s/deposits/from/%d", addr.String(), latestStart)
-	governanceURL := fmt.Sprintf("https://gno.land/r/g1youraddress/safeexit/%s/governance", addr.String())
+	depositURL := realmURL(fmt.Sprintf("%s/deposits/from/%d", addr.String(), latestStart))
+	governanceURL := realmURL(fmt.Sprintf("%s/governance", addr.String()))
 
 	return fmt.Sprintf("# SafeExit — Account readiness\n\n"+
 		"**Network:** Onyx Testnet (onyx-1)\n"+
@@ -143,7 +147,7 @@ func renderAccount(addr address) string {
 		"## Time-critical governance plan\n\n"+
 		"- **Live undelegation lockup:** %s\n"+
 		"- **Conservative latest undelegation start:** **%s**\n"+
-		"- The deadline uses the earliest plausible global-timezone cutoff and an additional 24-hour buffer.\n"+
+		"- The deadline uses the earliest plausible global-timezone cutoff and an additional 24-hour buffer. It applies only if you plan to undelegate and move principal to another address.\n"+
 		"- This is a planning estimate, not the official shutdown time. Preserving access to the original address remains the priority.\n\n"+
 		"## Your on-chain positions\n\n"+
 		"- Launchpad deposit counter: %d. Open the latest bounded scan to identify deposits owned by this address.\n"+
@@ -232,13 +236,13 @@ func renderDepositPage(addr address, requestedStart int64) string {
 		if previous < 1 {
 			previous = 1
 		}
-		report += fmt.Sprintf("[← Older deposits](https://gno.land/r/g1youraddress/safeexit/%s/deposits/from/%d)  \n", addr.String(), previous)
+		report += fmt.Sprintf("[← Older deposits](%s)  \n", realmURL(fmt.Sprintf("%s/deposits/from/%d", addr.String(), previous)))
 	}
 	if endID < currentID {
 		next := endID + 1
-		report += fmt.Sprintf("[Newer deposits →](https://gno.land/r/g1youraddress/safeexit/%s/deposits/from/%d)  \n", addr.String(), next)
+		report += fmt.Sprintf("[Newer deposits →](%s)  \n", realmURL(fmt.Sprintf("%s/deposits/from/%d", addr.String(), next)))
 	}
-	report += fmt.Sprintf("\n[Back to account summary](https://gno.land/r/g1youraddress/safeexit/%s)\n\n", addr.String())
+	report += fmt.Sprintf("\n[Back to account summary](%s)\n\n", realmURL(addr.String()))
 	report += "## What the classifications mean\n\n" +
 		"- **Maturity before the earliest plausible cutoff:** the tier ends before the conservative cutoff window. Verify that withdrawal is available in GnoSwap and complete it before the cutoff if you intend to move the principal.\n" +
 		"- **Cutoff-time uncertainty:** maturity falls inside the range created by the unspecified shutdown timezone. Confirm the actual schedule with GnoSwap support.\n" +
@@ -258,7 +262,7 @@ func renderGovernance(addr address) string {
 		"**Account:** %s  \n"+
 		"**Live undelegation lockup:** %s  \n"+
 		"**Conservative latest undelegation start:** **%s**\n\n"+
-		"The latest start date is calculated from the earliest plausible shutdown boundary, the current on-chain lockup period, and a 24-hour safety buffer. It is a planning estimate, not a protocol guarantee.\n\n",
+		"The latest start date is calculated from the earliest plausible shutdown boundary, the current on-chain lockup period, and a 24-hour safety buffer. It is a planning estimate, not a protocol guarantee. If you preserve access to the same original address, you may not need to undelegate at all; this date matters only if you intend to move governance principal to a different address.\n\n",
 		addr.String(), formatDuration(lockup), safeDate)
 
 	delegationCount := 0
@@ -290,10 +294,10 @@ func renderGovernance(addr address) string {
 				delegationCount++
 				report += fmt.Sprintf("## Delegation #%d\n\n"+
 					"- **Delegatee:** %s\n"+
-					"- **Active delegated amount:** %s GNS\n"+
-					"- **Amount in undelegation:** %s GNS\n"+
-					"- **Already collected:** %s GNS\n"+
-					"- **Currently collectable:** %s GNS\n\n",
+					"- **Active delegated amount:** %s token units\n"+
+					"- **Amount in undelegation:** %s token units\n"+
+					"- **Already collected:** %s token units\n"+
+					"- **Currently collectable:** %s token units\n\n",
 					delegation.ID(), delegation.DelegateTo().String(), formatAmount(delegation.TotalDelegatedAmount()),
 					formatAmount(delegation.UnDelegatedAmount()), formatAmount(delegation.CollectedAmount()),
 					formatAmount(staker.GetCollectableWithdrawAmount(id)))
@@ -325,7 +329,7 @@ func renderGovernance(addr address) string {
 					} else if withdrawal.CollectableTime() > sunsetLatestUTC {
 						status = "MAY REMAIN LOCKED BEYOND THE SUNSET WINDOW"
 					}
-					report += fmt.Sprintf("- **%s** — amount %s GNS; created %s; collectable %s; collected %s GNS.\n",
+					report += fmt.Sprintf("- **%s** — amount %s token units; created %s; collectable %s; collected %s token units.\n",
 						status, formatAmount(withdrawal.UnDelegateAmount()), formatDate(withdrawal.UnDelegatedAt()),
 						formatDate(withdrawal.CollectableTime()), formatAmount(withdrawal.CollectedAmount()))
 				}
