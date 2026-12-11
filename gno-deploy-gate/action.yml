@@ -24,6 +24,10 @@ inputs:
     description: Run the optional read-only vm/qrender smoke test for realms
     required: false
     default: "true"
+  smoke-expression:
+    description: Optional read-only vm/qeval call, e.g. gno.land/r/namespace/realm.Health()
+    required: false
+    default: ""
 outputs:
   ready:
     description: "true when deployment readiness checks pass"
@@ -37,6 +41,9 @@ outputs:
   report-json:
     description: JSON readiness report
     value: ${{ steps.gate.outputs.report-json }}
+  smoke-status:
+    description: Optional function smoke test status: not-configured, passed, pending, or failed
+    value: ${{ steps.gate.outputs.smoke-status }}
 runs:
   using: composite
   steps:
@@ -49,4 +56,5 @@ runs:
         GNO_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
         GNO_POLL_INTERVAL_SECONDS: ${{ inputs.poll-interval-seconds }}
         GNO_RENDER_CHECK: ${{ inputs.render-check }}
+        GNO_SMOKE_EXPRESSION: ${{ inputs.smoke-expression }}
       run: node "${{ github.action_path }}/action/index.mjs"
