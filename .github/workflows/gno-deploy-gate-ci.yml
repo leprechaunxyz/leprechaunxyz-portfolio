@@ -11,8 +11,6 @@ on:
       - "gno-deploy-gate/**"
       - ".github/workflows/gno-deploy-gate-ci.yml"
   workflow_dispatch:
-  schedule:
-    - cron: "17 */6 * * *"
 
 jobs:
   test-and-build:
@@ -31,7 +29,7 @@ jobs:
       - run: npm run build
 
   live-action-smoke:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     needs: test-and-build
     runs-on: ubuntu-latest
     steps:
