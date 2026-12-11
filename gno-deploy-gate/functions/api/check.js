@@ -69,6 +69,40 @@ function parsePackageMeta(decoded) {
 
 function check(status, title, detail) { return { status, title, detail }; }
 
+async function checkGnowebFallback(config, packagePath) {
+  const url = config.explorer + '/' + packagePath.replace('gno.land/', '');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { accept: 'text/html' }
+    });
+    const html = await response.text();
+    const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]
+      ?.replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim() || '';
+    const notFound = response.status === 404 || /page not found|realm not found|package not found/i.test(title);
+    return {
+      url,
+      status: response.status,
+      title: title.slice(0, 180),
+      rendered: response.ok && !notFound && Boolean(title),
+      notFound
+    };
+  } catch (error) {
+    return {
+      url,
+      status: null,
+      title: '',
+      rendered: false,
+      notFound: false,
+      error: error.name === 'AbortError' ? 'Gno web fallback timed out.' : error.message
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function onRequestPost({ request }) {
   try {
     const contentLength = Number(request.headers.get('content-length') || 0);
@@ -114,25 +148,38 @@ export async function onRequestPost({ request }) {
 
     const usable = endpointResults.filter(x => x.chain);
     if (!usable.length) {
-      let webProbe = null;
-      const probeController = new AbortController();
-      const probeTimer = setTimeout(() => probeController.abort(), 4000);
-      try {
-        const probe = await fetch('https://gno.land/' + packagePath.replace('gno.land/', ''), {
-          signal: probeController.signal,
-          headers: { accept: 'text/html' }
-        });
-        webProbe = { status: probe.status, contentType: probe.headers.get('content-type') || null };
-      } catch (error) {
-        webProbe = { error: error.name === 'AbortError' ? 'Web probe timed out' : error.message };
-      } finally {
-        clearTimeout(probeTimer);
-      }
+      const fallback = await checkGnowebFallback(config, packagePath);
+      const fallbackDetail = fallback.rendered
+        ? 'The network web interface rendered this package page: ' + fallback.title + '. This is an advisory fallback, not direct RPC or multi-node verification.'
+        : fallback.notFound
+          ? 'The network web interface returned a not-found page for this package path.'
+          : 'The network web interface could not confirm this package page. ' + (fallback.error || 'HTTP status: ' + (fallback.status ?? 'unavailable') + '.');
+      const checks = [
+        check('warn', 'RPC endpoint reachability', '0 of ' + config.rpc.length + ' configured endpoint(s) returned chain status. ' + endpointResults.map(x => x.error || 'unknown RPC error').join('; ')),
+        check('warn', 'Node synchronization', 'Sync state is unavailable because direct RPC queries timed out.'),
+        ...(transactionHash ? [check('warn', 'Deployment transaction', 'The transaction could not be checked because direct RPC endpoints are unavailable.')] : []),
+        check(fallback.rendered ? 'pass' : fallback.notFound ? 'fail' : 'warn', 'Gno web fallback', fallbackDetail),
+        check('warn', 'Package activation state', 'Package metadata and callable query visibility could not be checked directly. A rendered gnoweb page does not establish the status of a newer pending submission.'),
+        check('warn', 'Independent RPC agreement', 'No direct RPC endpoints responded, so cross-node agreement cannot be established.')
+      ];
+      const passedChecks = checks.filter(x => x.status === 'pass').length;
+      const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
+      const note = 'Fallback mode: the Gno web interface was checked because this app edge could not reach the configured RPC endpoints. A rendered package page is an advisory availability signal only; it does not prove latest-submission activation, transaction success, node synchronization, or independent RPC agreement. The GitHub Actions gate performs direct RPC checks from the CI runner.';
       return Response.json({
-        error: 'Could not reach any configured Gno RPC endpoint. Try again or switch network.',
-        endpoints: endpointResults.map(x => ({ rpc: x.rpc, error: x.error || 'No chain status returned.' })),
-        gnowebProbe: webProbe
-      }, { status: 502, headers: { 'cache-control': 'no-store' } });
+        packagePath, network: networkKey, networkLabel: config.label,
+        height: null, checkedAt: new Date().toISOString(),
+        overall: fallback.rendered ? 'partial' : 'blocked',
+        passedChecks, applicableChecks, checks, note,
+        explorerUrl: fallback.url,
+        transactionHash: transactionHash || null,
+        fallbackMode: true,
+        endpoints: endpointResults.map(x => ({
+          rpc: x.rpc, height: null, catchingUp: null,
+          packageStatus: 'unknown', packageReason: null,
+          packageVisible: null, packageReady: false, transactionFound: null,
+          error: x.error || 'No chain status returned.'
+        }))
+      }, { headers: { 'cache-control': 'no-store' } });
     }
 
     const primary = usable[0];
