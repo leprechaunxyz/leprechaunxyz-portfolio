@@ -26,6 +26,12 @@ Deploy Gate turns that sequence into one check:
 
 The readiness model is built around Gno's own package lifecycle and query surface: `qpkgmeta_json`, `qfuncs`, `qrender`, Tendermint-compatible `/status`, and `/tx`. It does not pretend a generic transaction explorer can establish that a realm is callable.
 
+## Gno-native component
+
+The repository includes a Gno-native reference realm at [`realm/`](../realm/README.md). It exposes `Health()`, `Version()`, and `Render(path)`; the browser checker and CI action can execute `Health()` through the read-only `vm/qeval` path. The CI workflow runs Gno formatting, linting, and unit tests with a pinned Gno toolchain.
+
+**Deployment status:** source and local tests are included, but the realm still needs to be published under the team's address-based namespace on Onyx before we claim a live Gno deployment. The demo must show the actual realm path and a successful Deploy Gate functional check.
+
 ## Demo
 
 Open the live checker: https://gno-deploy-gate.pages.dev
