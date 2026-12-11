@@ -24,14 +24,14 @@ It deliberately distinguishes an RPC/query failure from a deployment failure. A 
 
 ## Run locally
 
-Open `index.html` in a modern browser. For browsers that block cross-origin RPC requests from local files, serve this directory with any static HTTP server.
+Run `npx wrangler pages dev .` from this directory to serve the Pages Function RPC proxy locally. A plain static server can display the interface, but live verification requires the `/api/rpc` function.
 
 ## Network endpoints
 
 - Onyx: `https://rpc.onyx.testnets.gno.land:443` (`onyx-1`)
 - Mainnet: `https://rpc.gno.land:443` (`gnoland-1`)
 
-The verifier uses read-only JSON-RPC calls. Anchoring a report is an optional, separate action that asks Adena to sign a single realm call; Proofline never sees or requests private keys or seed phrases.
+The browser talks to a same-origin Pages Function. The proxy allowlists only `tx`, `status`, and the two read-only package queries; it cannot broadcast transactions. Anchoring a report is an optional, separate action that asks Adena to sign a single realm call; Proofline never sees or requests private keys or seed phrases.
 
 ## Why this exists
 
