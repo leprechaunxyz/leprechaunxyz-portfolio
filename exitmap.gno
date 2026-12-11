@@ -327,8 +327,13 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 
 	emissionReward, protocolFees, rewardErr := staker.GetClaimableRewardByAddress(owner)
 	stats.ClaimableEmission = emissionReward
-	stats.ProtocolFeeTokens = len(protocolFees)
-	stats.HasClaimableRewards = emissionReward > 0 || len(protocolFees) > 0
+	stats.ProtocolFeeTokens = 0
+	for _, amount := range protocolFees {
+		if amount > 0 {
+			stats.ProtocolFeeTokens++
+		}
+	}
+	stats.HasClaimableRewards = emissionReward > 0 || stats.ProtocolFeeTokens > 0
 	out += "### Claimable governance rewards\n\n"
 	if rewardErr != nil {
 		out += "Reward data could not be read. Verify directly in GnoSwap before acting.\n\n"
@@ -336,12 +341,16 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 	} else {
 		out += "- **GNS emission reward:** " + formatGNS(emissionReward) + "\n"
 		for tokenPath, amount := range protocolFees {
-			out += "- **Protocol-fee token:** " + sanitize.InlineText(tokenPath) + " — " + ufmt.Sprintf("%d", amount) + " raw base units (token decimals not inferred).\n"
+			if amount > 0 {
+				out += "- **Protocol-fee token:** " + sanitize.InlineText(tokenPath) + " — " + ufmt.Sprintf("%d", amount) + " raw base units (token decimals not inferred).\n"
+			}
 		}
 		out += "\n"
 		packet += "Claimable GNS emission reward: " + formatGNS(emissionReward) + "\n"
 		for tokenPath, amount := range protocolFees {
-			packet += "Protocol-fee token " + sanitize.InlineText(tokenPath) + ": " + ufmt.Sprintf("%d", amount) + " raw base units.\n"
+			if amount > 0 {
+				packet += "Protocol-fee token " + sanitize.InlineText(tokenPath) + ": " + ufmt.Sprintf("%d", amount) + " raw base units.\n"
+			}
 		}
 	}
 	if latestSafe > 0 && now > latestSafe && stats.ActiveDelegations > 0 {
@@ -356,10 +365,10 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 		status = "ACTION REQUIRED"
 	} else if deposits.Uncertain > 0 || governance.PendingWithdrawals > 0 {
 		status = "REVIEW TIMING"
-	} else if deposits.Matches == 0 && governance.Delegations == 0 && deposits.End < deposits.Total {
+	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards && deposits.End < deposits.Total {
 		status = "SCAN INCOMPLETE"
 	} else if deposits.Active == 0 && governance.ActiveDelegations == 0 && governance.PendingWithdrawals == 0 && governance.CollectableWithdrawals == 0 && !governance.HasClaimableRewards {
-		status = "NO MATCHING LAUNCHPAD / GOVERNANCE POSITIONS"
+		status = "NO ACTIVE LAUNCHPAD / GOVERNANCE POSITIONS IN SCANNED RANGE"
 	}
 	out := "## Exit readiness\n\n"
 	out += "**" + status + "**\n\n"
