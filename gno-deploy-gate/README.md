@@ -15,6 +15,12 @@ A read-only deployment readiness checker for Gno.land packages.
 
 A package reported as `inert` has been submitted but is not yet enabled; the checker displays the chain-provided reason. `absent` means the chain has no package at that path. A missing transaction response may mean pending, rejected, or not indexed. Gno realms are not required to implement `Render()`.
 
+## Gno-native probe realm
+
+The `realm/` directory contains a real Gno reference realm with exported `Health()` and `Version()` functions plus `Render(path)`. It is the reference target for the optional `vm/qeval` functional smoke check. The CI workflow installs the pinned Gno toolchain and runs format, lint, and Gno unit tests.
+
+Before a shared-network demo, replace the local `demo` module path with the deployer's own address-based namespace and publish the realm to Onyx. See [realm deployment instructions](realm/README.md). The checked-in source is not yet proof of a live Onyx deployment.
+
 ## Run locally
 ```sh
 npm install
