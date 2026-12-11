@@ -63,6 +63,7 @@ beforeEach(() => {
     heights: {},
     offlineHosts: [],
     renderFails: false,
+    gnowebStatus: 200,
     tx: 'not-found'
   };
 
@@ -70,6 +71,7 @@ beforeEach(() => {
     const url = new URL(input);
     const host = url.hostname;
     if (scenario.offlineHosts.includes(host)) return new Response('offline', { status: 503 });
+    if (host === 'latest.testnets.gno.land') return new Response(scenario.gnowebStatus === 404 ? '<html><title>Page not found - Gno</title></html>' : '<html><title>wrapped GNOT - Gno</title></html>', { status: scenario.gnowebStatus, headers: { 'content-type': 'text/html' } });
     if (url.pathname.endsWith('/status')) return json(rpcStatus(host));
     if (url.pathname.endsWith('/abci_query')) return json(rpcAbci(url, host));
     if (url.pathname.endsWith('/tx')) {
@@ -103,12 +105,24 @@ test('rejects invalid package paths before making RPC calls', async () => {
   assert.match(result.data.error, /valid gno.land/);
 });
 
-test('returns per-endpoint diagnostics when every RPC is unreachable', async () => {
+test('returns a cautious gnoweb fallback when RPCs are unreachable but the realm page renders', async () => {
   scenario.offlineHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
   const result = await check(base);
-  assert.equal(result.status, 502);
-  assert.equal(result.data.endpoints.length, 2);
-  assert.ok(result.data.endpoints.every(x => x.error === 'RPC HTTP 503'));
+  assert.equal(result.status, 200);
+  assert.equal(result.data.overall, 'partial');
+  assert.equal(result.data.fallbackMode, true);
+  assert.equal(result.data.checks.find(x => x.title === 'Gno web fallback').status, 'pass');
+  assert.match(result.data.note, /does not prove latest-submission activation/);
+  assert.ok(result.data.endpoints.every(x => x.packageStatus === 'unknown'));
+});
+
+test('blocks the gnoweb fallback when the realm page is not found', async () => {
+  scenario.offlineHosts = ['rpc.onyx.testnets.gno.land', 'rpc.latest.testnets.gno.land'];
+  scenario.gnowebStatus = 404;
+  const result = await check(base);
+  assert.equal(result.status, 200);
+  assert.equal(result.data.overall, 'blocked');
+  assert.equal(result.data.checks.find(x => x.title === 'Gno web fallback').status, 'fail');
 });
 
 test('reports ready only when both configured Onyx RPCs agree and are synced', async () => {
