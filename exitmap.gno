@@ -1,6 +1,7 @@
 package exitmap
 
 import (
+	"chain/runtime"
 	"strings"
 	"time"
 
@@ -26,6 +27,9 @@ const (
 // Routes: /g1... ; /g1.../deposits/from/26 ; /g1.../governance.
 // This realm is read-only and never requests credentials or submits transactions.
 func Render(path string) string {
+	if !supportedNetwork() {
+		return "# Unsupported network\n\nExitMap supports only Onyx testnet (onyx-1) and Gno.land mainnet (gnoland-1). This instance is connected to " + runtime.ChainID() + ".\n"
+	}
 	clean := strings.Trim(strings.TrimSpace(path), "/")
 	if clean == "" {
 		return renderLanding()
@@ -63,7 +67,7 @@ func Render(path string) string {
 	out += "## Support packet\n\n"
 	out += "Copy the report text below into a GnoSwap support ticket if needed. It contains public on-chain data only. It is not an official ticket and does not guarantee recovery.\n\n"
 	out += "~~~text\nEXITMAP SUPPORT SUMMARY\n"
-	out += "Network: Onyx testnet (onyx-1)\n"
+	out += "Network: " + networkLabel() + "\n"
 	out += "Public address: " + owner.String() + "\n"
 	out += "Snapshot time: " + formatTime(now) + "\n"
 	out += depositPacket + governancePacket + "~~~\n\n"
@@ -75,7 +79,7 @@ func renderLanding() string {
 	out += "### Know what must move before Social Login ends.\n\n"
 	out += "Enter a public Gno address in this realm's route to inspect GnoSwap Launchpad deposits and governance withdrawals.\n\n"
 	out += "Example route: /g1yourpublicaddress\n\n"
-	out += "ExitMap reads Onyx GnoSwap contracts directly. No wallet connection, seed phrase, private key, email, or social-login credential is required.\n\n"
+	out += "Connected network: " + networkLabel() + ". ExitMap reads the GnoSwap contracts deployed on this same chain. No wallet connection, seed phrase, private key, email, or social-login credential is required.\n\n"
 	out += "### What it checks\n\n"
 	out += "- Launchpad deposits, owner, principal, tier and maturity date.\n"
 	out += "- Governance delegations, undelegation lockups and pending withdrawal dates.\n"
@@ -95,7 +99,7 @@ func renderInvalidPage() string {
 
 func pageHeader(owner address, now int64) string {
 	out := "# ExitMap · Account report\n\n"
-	out += "**Network:** Onyx testnet (onyx-1)  \n"
+	out += "**Network:** " + networkLabel() + "  \n"
 	out += "**Public address:** " + owner.String() + "  \n"
 	out += "**Read at:** " + formatTime(now) + "\n\n"
 	return out + "> Read-only inspection. No transaction has been sent. All dates and balances are network-specific.\n\n"
@@ -301,6 +305,22 @@ func safetyFooter() string {
 	out += "**Safety boundary:** public address only. Never enter a seed phrase, private key, password, email, or social-login credential. ExitMap cannot unlock, transfer, sign for, or recover assets. It is not affiliated with Adena or GnoSwap.\n\n"
 	out += "**Cutoff caveat:** GnoSwap announced 31 December 2026 but did not publish an exact shutdown hour or timezone. ExitMap treats 30 December 10:00 UTC through 1 January 12:00 UTC as an uncertainty window; maturities inside it require confirmation.\n"
 	return out
+}
+
+func supportedNetwork() bool {
+	chainID := runtime.ChainID()
+	return chainID == "onyx-1" || chainID == "gnoland-1"
+}
+
+func networkLabel() string {
+	chainID := runtime.ChainID()
+	if chainID == "gnoland-1" {
+		return "Gno.land mainnet (gnoland-1)"
+	}
+	if chainID == "onyx-1" {
+		return "Onyx testnet (onyx-1)"
+	}
+	return "Unsupported network (" + chainID + ")"
 }
 
 func validAddress(value string) bool {
