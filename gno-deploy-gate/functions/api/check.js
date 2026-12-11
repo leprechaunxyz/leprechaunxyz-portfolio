@@ -138,7 +138,7 @@ export async function onRequestPost({ request }) {
     const txFoundSuccess = foundTransactions.length > 0 && foundTransactions.every(x => x.tx.code === 0);
     const txFoundAny = foundTransactions.length > 0;
     const txFoundFailure = foundTransactions.some(x => x.tx.code !== 0);
-    const inertReason = usable.find(x => x.packageStatus === 'inert' && x.packageMeta?.reason)?.packageMeta?.reason;
+    const inertReason = usable.find(x => ['inert', 'live-pending'].includes(x.packageStatus) && x.packageMeta?.reason)?.packageMeta?.reason;
     const packageDetail = allEndpointsReady
       ? 'vm/qpkgmeta_json reports live and vm/qfuncs resolves the package on every responding RPC endpoint.'
       : usable.every(x => x.packageStatus === 'live-pending')
