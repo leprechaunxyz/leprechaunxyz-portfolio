@@ -14,13 +14,14 @@ if [ ! -d "$GNO_ROOT/.git" ]; then
   git clone --depth 1 --branch "$GNO_VERSION" https://github.com/gnolang/gno.git "$GNO_ROOT"
 fi
 if [ ! -d "$TX_ROOT/.git" ]; then
-  git clone https://github.com/gnolang/tx-exports.git "$TX_ROOT"
+  git clone --filter=blob:none --no-checkout https://github.com/gnolang/tx-exports.git "$TX_ROOT"
 fi
 git -C "$TX_ROOT" fetch --depth 1 origin "$TX_EXPORTS_SHA"
 git -C "$TX_ROOT" checkout --detach "$TX_EXPORTS_SHA"
 
 if ! command -v "$GNO_BIN" >/dev/null 2>&1; then
   go install "github.com/gnolang/gno/gnovm/cmd/gno@$GNO_VERSION"
+  export PATH="$(go env GOPATH)/bin:$PATH"
 fi
 
 prepare_exports() {
