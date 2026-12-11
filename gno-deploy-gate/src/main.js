@@ -57,7 +57,7 @@ function verdict(overall) {
 }
 
 function render(data) {
-  try { localStorage.setItem('gno-deploy-gate:last-result', JSON.stringify(data)); } catch {}
+  try { localStorage.setItem('deploy-gate:last-result', JSON.stringify(data)); } catch {}
   $('#result-indicator')?.classList.add('has-result');
   $('#mobile-result-indicator')?.classList.add('has-result');
   const result = verdict(data.overall);
@@ -92,7 +92,7 @@ function render(data) {
     const link = document.createElement('a');
     const safePackage = String(data.packagePath || 'gno-package').replace(/[^a-z0-9._-]+/gi, '-');
     link.href = url;
-    link.download = `gno-deploy-gate-${safePackage}-${data.network || 'network'}.json`;
+    link.download = `deploy-gate-${safePackage}-${data.network || 'network'}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -148,8 +148,8 @@ demo.addEventListener('click', () => {
 
 
 try {
-  const saved = localStorage.getItem('gno-deploy-gate:last-result');
+  const saved = localStorage.getItem('deploy-gate:last-result');
   if (saved) render(JSON.parse(saved));
 } catch {
-  localStorage.removeItem('gno-deploy-gate:last-result');
+  localStorage.removeItem('deploy-gate:last-result');
 }
