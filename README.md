@@ -26,7 +26,7 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 - Conservative sunset uncertainty window: 2026-12-30 10:00 UTC through 2027-01-01 12:00 UTC.
 - Existing LP and wallet tools are linked rather than duplicated.
 - Claimable governance rewards are shown only when the on-chain getter returns them. Launchpad accrued-reward amounts are intentionally not estimated because the legacy accumulated-reward field is not a reliable current claimable amount.
-- Runtime chain-ID detection distinguishes Test13 from Gno.land mainnet and refuses unsupported networks.
+- Runtime chain-ID detection distinguishes Onyx from Gno.land mainnet and refuses unsupported networks.
 - One Gno source supports both current Onyx/Test17 and mainnet; the pinned GnoSwap exports expose the same Launchpad, Gov Staker and LP-staker APIs on both.
 
 ## Networks and deployment
@@ -55,7 +55,7 @@ After deployment, open the realm's empty route and submit a public address in th
 
 ## Contract evidence
 
-The integration was audited against the Test13 and mainnet exports at commit:
+The integration was audited against the Onyx and mainnet exports at commit:
 
 gnolang/tx-exports@6082a8408c45aed9a62c97fb599b778bb96b722f
 
@@ -89,4 +89,4 @@ See [docs/competitive-landscape.md](docs/competitive-landscape.md).
 - [ ] Run the pinned Gno formatter, linter and tests against both Onyx and mainnet exports.
 - [ ] Deploy the Onyx / Test17 demo and verify empty and non-empty addresses.
 - [ ] Record the Onyx realm URL and capture the demo.
-- [ ] Deploy the separate mainnet variant only after Test13 validation, and label it as mainnet.
+- [ ] Deploy the separate mainnet variant only after Onyx validation, and label it as mainnet.
