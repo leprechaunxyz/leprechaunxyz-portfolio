@@ -31,14 +31,14 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 
 ## Networks and deployment
 
-The same realm source supports two deployments:
+The project contains two source variants because GnoSwap's Gov Staker APIs differ between Test13 and mainnet:
 
 | Purpose | Chain ID | RPC |
 |---|---|---|
 | Hackathon demo / test | test-13 (Test13) | https://rpc.test13.testnets.gno.land:443 |
 | Real user holdings | gnoland1 (Betanet/mainnet) | https://rpc.gno.land:443 |
 
-The realm reads contracts on the chain where it is deployed. An Onyx report is testnet data; it must never be presented as a user's mainnet position report.
+The realm reads contracts on the chain where it is deployed. A Test13 report is testnet data; it must never be presented as a user's mainnet position report.
 
 The package path must use the deployer's public address namespace, for example gno.land/r/<your-g1-address>/exitmap. Update gnomod.toml to exactly match that path before deployment. Address-based namespaces do not need a separate name registration.
 
