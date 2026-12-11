@@ -54,20 +54,23 @@ async function inspectEndpoint(rpc, packagePath, transactionHash, renderCheck) {
   const metaStatus = ['live', 'inert', 'absent'].includes(String(meta?.status || '').toLowerCase())
     ? String(meta.status).toLowerCase() : null;
   const pkg = await query(rpc, 'qfuncs', packagePath);
-  const packageStatus = metaStatus === 'live' ? (pkg.ok ? 'live' : 'live-unqueryable') : metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
-  const packageVisible = packageStatus === 'live';
+  const packageStatus = metaStatus === 'live'
+    ? meta?.pending ? (pkg.ok ? 'live-pending' : 'live-pending-unqueryable') : (pkg.ok ? 'live' : 'live-unqueryable')
+    : metaStatus || (pkg.ok ? 'live' : /package not found/i.test(pkg.log) ? 'absent' : 'unknown');
+  const packageVisible = ['live', 'live-pending'].includes(packageStatus) && pkg.ok;
+  const packageReady = packageStatus === 'live' && pkg.ok;
   const tx = transactionHash ? await rpcGet(rpc, '/tx', { hash: '0x' + transactionHash, prove: 'false' }).then(result => {
     if (result?.error || !result?.result) return { found: false };
     const txResult = result.result.tx_result || {};
     return { found: true, code: Number(txResult.code || 0), height: result.result.height || null, log: txResult.log || '' };
   }).catch(error => ({ found: false, error: safe(error.message) })) : null;
-  const render = renderCheck && packagePath.includes('/r/') && packageVisible
+  const render = renderCheck && packagePath.includes('/r/') && packageReady
     ? await query(rpc, 'qrender', packagePath + ':').catch(error => ({ ok: false, log: safe(error.message) }))
     : null;
   return {
     rpc, height: status?.result?.sync_info?.latest_block_height || null,
     catchingUp: status?.result?.sync_info?.catching_up ?? null,
-    packageStatus, packageReason: safe(meta?.reason), packageQueryError: safe(pkg.log || pkg.error?.message), packageVisible,
+    packageStatus, packageReason: safe(meta?.reason), packageQueryError: safe(pkg.log || pkg.error?.message), packageVisible, packageReady,
     transaction: tx, render, nodeId: status?.result?.node_info?.id || null
   };
 }
@@ -134,7 +137,9 @@ async function main() {
     }));
     const usable = endpoints.filter(x => !x.error && x.height);
     const visible = usable.filter(x => x.packageVisible).length;
+    const readyCount = usable.filter(x => x.packageReady).length;
     const allVisible = usable.length === config.rpc.length && visible === config.rpc.length;
+    const allReady = usable.length === config.rpc.length && readyCount === config.rpc.length;
     const allSynced = usable.length === config.rpc.length && usable.every(x => x.catchingUp === false);
     const heights = usable.map(x => Number(x.height || 0));
     const heightSpread = heights.length ? Math.max(...heights) - Math.min(...heights) : Infinity;
@@ -143,11 +148,8 @@ async function main() {
     const foundTransactions = usable.filter(x => x.transaction?.found);
     const txSuccess = !transactionHash || (foundTransactions.length > 0 && foundTransactions.every(x => x.transaction.code === 0));
     const txFailure = Boolean(transactionHash && foundTransactions.some(x => x.transaction.code !== 0));
-    const packageStatus = usable.length
-      ? usable.every(x => x.packageStatus === 'inert') ? 'inert'
-        : usable.every(x => x.packageStatus === 'absent') ? 'absent'
-          : allVisible ? 'live' : usable.find(x => x.packageStatus !== 'unknown')?.packageStatus || 'unknown'
-      : 'unknown';
+    const packageStatuses = [...new Set(usable.map(x => x.packageStatus))];
+    const packageStatus = packageStatuses.length === 1 ? packageStatuses[0] : packageStatuses.length > 1 ? 'mixed' : 'unknown';
     const reason = usable.find(x => x.packageReason)?.packageReason || usable.find(x => x.packageQueryError)?.packageQueryError || '';
     const height = heights.length ? Math.max(...heights).toLocaleString('en-US') : null;
     const transactionStatus = !transactionHash ? null : txSuccess ? 'confirmed successful'
@@ -158,7 +160,7 @@ async function main() {
       transactionStatus, reason, endpoints, checkedAt: new Date().toISOString()
     };
     if (txFailure) break;
-    if (allVisible && allSynced && agreement && txSuccess) {
+    if (allReady && allSynced && agreement && txSuccess) {
       const elapsed = Math.round((Date.now() - started) / 1000);
       appendOutput('ready', 'true');
       appendOutput('package-status', packageStatus);
