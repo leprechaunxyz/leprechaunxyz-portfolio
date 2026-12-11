@@ -23,7 +23,7 @@ The script uses Gno CLI v1.8.0 and tx-exports commit 6082a8408c45aed9a62c97fb599
 
 ## 3. Deploy the hackathon demo to Onyx / Test17
 
-Onyx / Test17 is the current Gno.land testnet and is the recommended hackathon deployment target. Its chain ID is onyx-1.
+Onyx / Test17 is the current Gno.land testnet and is the recommended hackathon deployment target. Its chain ID is onyx-1. The current network matrix is maintained in the [Gno repository](https://github.com/gnolang/gno/blob/master/docs/resources/gnoland-networks.md).
 
 RPC: https://rpc.onyx.testnets.gno.land:443  
 GnoWeb: https://onyx.testnets.gno.land
