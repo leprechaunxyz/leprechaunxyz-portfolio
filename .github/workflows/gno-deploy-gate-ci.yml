@@ -10,6 +10,18 @@ on:
     paths:
       - "gno-deploy-gate/**"
       - ".github/workflows/gno-deploy-gate-ci.yml"
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch containing the Gno Deploy Gate release
+        required: true
+        type: choice
+        options:
+          - gno-deploy-gate-live
+        default: gno-deploy-gate-live
+
+permissions:
+  contents: read
 
 jobs:
   test-and-build:
@@ -19,6 +31,8 @@ jobs:
         working-directory: gno-deploy-gate
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.source_branch || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -26,3 +40,27 @@ jobs:
       - run: npm test
       - run: node --check action/index.mjs
       - run: npm run build
+
+  live-action-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
+      - name: Verify a known Onyx realm with the composite action
+        id: gate
+        uses: ./gno-deploy-gate
+        with:
+          package-path: gno.land/r/gnoland/wugnot
+          network: onyx
+          timeout-seconds: "120"
+          poll-interval-seconds: "5"
+      - name: Assert readiness output
+        env:
+          READY: ${{ steps.gate.outputs.ready }}
+          PACKAGE_STATUS: ${{ steps.gate.outputs.package-status }}
+        run: |
+          test "$READY" = "true"
+          test "$PACKAGE_STATUS" = "live"
