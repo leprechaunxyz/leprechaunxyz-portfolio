@@ -3,14 +3,12 @@ package exitmap
 import (
 	"chain/runtime"
 	runtimeunsafe "chain/runtime/unsafe"
+	"strconv"
 	"strings"
 	"time"
 
 	launchpad "gno.land/r/gnoswap/launchpad"
 	staker "gno.land/r/gnoswap/gov/staker"
-	mux "gno.land/p/nt/mux/v0"
-	sanitize "gno.land/p/nt/markdown/sanitize/v0"
-	ufmt "gno.land/p/nt/ufmt/v0"
 )
 
 const (
@@ -50,22 +48,6 @@ type GovernanceStats struct {
 	Urgent              bool
 }
 
-var router = mux.NewRouter()
-
-func init() {
-	router.HandleFunc("report", func(res *mux.ResponseWriter, req *mux.Request) {
-		input := req.Query.Get("address")
-		if !validAddress(input) {
-			res.Write(renderInvalidAddress())
-			return
-		}
-		res.Write(renderAccountReport(address(input), time.Now().Unix()))
-	})
-	router.NotFoundHandler = func(res *mux.ResponseWriter, req *mux.Request) {
-		res.Write("# Page not found\n\nReturn to the ExitMap home page and submit a public Gno address.")
-	}
-}
-
 // Render accepts a public address as the first route segment.
 // Routes: /g1... ; /g1.../deposits/from/26 ; /g1.../governance.
 // This realm is read-only and never requests credentials or submits transactions.
@@ -78,7 +60,11 @@ func Render(path string) string {
 		return renderLanding()
 	}
 	if clean == "report" || strings.HasPrefix(clean, "report?") {
-		return router.Render(clean)
+		input := queryValue(clean, "address")
+		if !validAddress(input) {
+			return renderInvalidAddress()
+		}
+		return renderAccountReport(address(input), time.Now().Unix())
 	}
 	parts := strings.Split(clean, "/")
 	if len(parts) == 0 || !validAddress(parts[0]) {
@@ -170,7 +156,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 		return out + "No Launchpad deposits have been allocated on this network yet.\n\n", packet + "None found.\n", DepositStats{Total: total}
 	}
 	if start > total {
-		out += "This page starts after the current deposit counter. Current allocated ID: " + ufmt.Sprintf("%d", total) + ".\n\n"
+		out += "This page starts after the current deposit counter. Current allocated ID: " + formatInt64(int64(total)) + ".\n\n"
 		return out, packet + "No records in requested page.\n", DepositStats{Total: total, Start: start, End: total}
 	}
 
@@ -182,7 +168,7 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 	matches := 0
 	active := 0
 	for id := start; id <= end; id++ {
-		deposit, err := launchpad.GetDeposit(ufmt.Sprintf("%d", id))
+		deposit, err := launchpad.GetDeposit(formatInt64(int64(id)))
 		if err != nil || deposit == nil {
 			continue
 		}
@@ -214,14 +200,14 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 				stats.Uncertain++
 			}
 			packet += "- Deposit #" + deposit.ID() + " | " + projectName
-			packet += " | tier " + ufmt.Sprintf("%d", deposit.Tier()) + " days"
+			packet += " | tier " + formatInt64(int64(deposit.Tier())) + " days"
 			packet += " | " + formatGNS(deposit.DepositAmount())
 			packet += " | maturity " + formatTime(deposit.EndTime())
 			packet += " | " + maturity + "\n"
 		}
 		out += "### Deposit #" + deposit.ID() + " · " + projectName + "\n\n"
 		out += "- **Principal:** " + formatGNS(deposit.DepositAmount()) + "\n"
-		out += "- **Tier:** " + ufmt.Sprintf("%d", deposit.Tier()) + " days\n"
+		out += "- **Tier:** " + formatInt64(int64(deposit.Tier())) + " days\n"
 		out += "- **Maturity:** " + formatTime(deposit.EndTime()) + "\n"
 		out += "- **Sunset comparison:** " + maturity + "\n"
 		out += "- **State:** " + state + "\n\n"
@@ -235,16 +221,16 @@ func renderDeposits(owner address, start int64) (string, string, DepositStats) {
 		}
 	}
 	if matches == 0 {
-		out += "No deposits owned by this address were found in IDs " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + ". This is only this page's scan window, not proof that the address has no deposits elsewhere in the full range.\n\n"
+		out += "No deposits owned by this address were found in IDs " + formatInt64(int64(start)) + "–" + formatInt64(int64(end)) + ". This is only this page's scan window, not proof that the address has no deposits elsewhere in the full range.\n\n"
 	}
-	out += "**Scan coverage:** IDs " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + " of " + ufmt.Sprintf("%d", total) + ". Matching records: " + ufmt.Sprintf("%d", matches) + "; active: " + ufmt.Sprintf("%d", active) + ".\n\n"
+	out += "**Scan coverage:** IDs " + formatInt64(int64(start)) + "–" + formatInt64(int64(end)) + " of " + formatInt64(int64(total)) + ". Matching records: " + formatInt64(int64(matches)) + "; active: " + formatInt64(int64(active)) + ".\n\n"
 	if end < total {
-		nextRoute := owner.String() + "/deposits/from/" + ufmt.Sprintf("%d", end+1)
+		nextRoute := owner.String() + "/deposits/from/" + formatInt64(int64(end+1))
 		out += "[Continue scanning the next 25 deposit IDs](" + routeURL(nextRoute) + ")\n\n"
 	}
 	out += "No Launchpad accrued-reward amount is estimated here. The legacy accumulated-reward field is not a reliable live claimable balance. Verify project-token amounts in GnoSwap itself.\n\n"
 	if active == 0 && matches == 0 {
-		packet += "No matching active deposits found in this scanned ID window. Coverage: " + ufmt.Sprintf("%d", start) + "–" + ufmt.Sprintf("%d", end) + " of " + ufmt.Sprintf("%d", total) + ".\n"
+		packet += "No matching active deposits found in this scanned ID window. Coverage: " + formatInt64(int64(start)) + "–" + formatInt64(int64(end)) + " of " + formatInt64(int64(total)) + ".\n"
 	} else if active == 0 {
 		packet += "No active deposits in this scanned window.\n"
 	}
@@ -257,7 +243,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 	packet := "Governance delegations and withdrawals:\n"
 	stats := GovernanceStats{}
 	lockup := staker.GetUnDelegationLockupPeriod()
-	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + ufmt.Sprintf("%d", lockup) + " seconds).\n"
+	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + formatInt64(int64(lockup)) + " seconds).\n"
 	latestSafe := int64(0)
 	if lockup > 0 {
 		latestSafe = sunsetEarliestUTC - lockup - safetyBufferSeconds
@@ -300,8 +286,8 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 				if delegation.TotalDelegatedAmount() > 0 {
 					stats.ActiveDelegations++
 				}
-				out += "### Delegation #" + ufmt.Sprintf("%d", id) + "\n\n"
-				out += "- **Delegatee:** " + sanitize.InlineText(delegatee.String()) + "\n"
+				out += "### Delegation #" + formatInt64(int64(id)) + "\n\n"
+				out += "- **Delegatee:** " + safeText(delegatee.String()) + "\n"
 				out += "- **Active delegated:** " + formatGNS(delegation.TotalDelegatedAmount()) + "\n"
 				out += "- **Undelegated, not yet fully collected:** " + formatGNS(delegation.UnDelegatedAmount()-delegation.CollectedAmount()) + "\n"
 				out += "- **Already collected:** " + formatGNS(delegation.CollectedAmount()) + "\n"
@@ -311,7 +297,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					stats.CollectableDelegations++
 				}
 				out += "- **Collectable now:** " + formatGNS(collectable) + "\n\n"
-				packet += "- Delegation #" + ufmt.Sprintf("%d", id) + " to " + sanitize.InlineText(delegatee.String())
+				packet += "- Delegation #" + formatInt64(int64(id)) + " to " + safeText(delegatee.String())
 				packet += " | active " + formatGNS(delegation.TotalDelegatedAmount())
 				packet += " | collectable now " + formatGNS(collectable) + "\n"
 
@@ -378,14 +364,14 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 		out += "- **GNS emission reward:** " + formatGNS(emissionReward) + "\n"
 		for tokenPath, amount := range protocolFees {
 			if amount > 0 {
-				out += "- **Protocol-fee token:** " + sanitize.InlineText(tokenPath) + " — " + ufmt.Sprintf("%d", amount) + " raw base units (token decimals not inferred).\n"
+				out += "- **Protocol-fee token:** " + safeText(tokenPath) + " — " + formatInt64(int64(amount)) + " raw base units (token decimals not inferred).\n"
 			}
 		}
 		out += "\n"
 		packet += "Claimable GNS emission reward: " + formatGNS(emissionReward) + "\n"
 		for tokenPath, amount := range protocolFees {
 			if amount > 0 {
-				packet += "Protocol-fee token " + sanitize.InlineText(tokenPath) + ": " + ufmt.Sprintf("%d", amount) + " raw base units.\n"
+				packet += "Protocol-fee token " + safeText(tokenPath) + ": " + formatInt64(int64(amount)) + " raw base units.\n"
 			}
 		}
 	}
@@ -412,12 +398,12 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 	if deposits.Total <= 0 {
 		out += "| Launchpad | No deposit IDs allocated on this network |\n"
 	} else {
-		out += "| Launchpad | " + ufmt.Sprintf("%d", deposits.Active) + " not withdrawn; " + ufmt.Sprintf("%d", deposits.Matured) + " matured; " + ufmt.Sprintf("%d", deposits.HighAttention) + " after cutoff; " + ufmt.Sprintf("%d", deposits.Uncertain) + " timing-uncertain |\n"
-		out += "| Deposit coverage | IDs " + ufmt.Sprintf("%d", deposits.Start) + "–" + ufmt.Sprintf("%d", deposits.End) + " of " + ufmt.Sprintf("%d", deposits.Total) + " |\n"
+		out += "| Launchpad | " + formatInt64(int64(deposits.Active)) + " not withdrawn; " + formatInt64(int64(deposits.Matured)) + " matured; " + formatInt64(int64(deposits.HighAttention)) + " after cutoff; " + formatInt64(int64(deposits.Uncertain)) + " timing-uncertain |\n"
+		out += "| Deposit coverage | IDs " + formatInt64(int64(deposits.Start)) + "–" + formatInt64(int64(deposits.End)) + " of " + formatInt64(int64(deposits.Total)) + " |\n"
 	}
-	out += "| Governance | " + ufmt.Sprintf("%d", governance.ActiveDelegations) + " active delegations; " + ufmt.Sprintf("%d", governance.PendingWithdrawals) + " locked withdrawals; " + ufmt.Sprintf("%d", governance.CollectableWithdrawals) + " collectable withdrawals |\n"
+	out += "| Governance | " + formatInt64(int64(governance.ActiveDelegations)) + " active delegations; " + formatInt64(int64(governance.PendingWithdrawals)) + " locked withdrawals; " + formatInt64(int64(governance.CollectableWithdrawals)) + " collectable withdrawals |\n"
 	if governance.HasClaimableRewards {
-		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + ufmt.Sprintf("%d", governance.ProtocolFeeTokens) + " protocol-fee token entries |\n"
+		out += "| Claimable governance rewards | " + formatGNS(governance.ClaimableEmission) + " GNS emission; " + formatInt64(int64(governance.ProtocolFeeTokens)) + " protocol-fee token entries |\n"
 	}
 	out += "| LP inventory | Not scanned by the Test13 demo; use the separate mainnet deployment for real account positions |\n"
 	out += "| Liquid tokens | Not scanned here — use [GnoSwap Portfolio → Send](" + gnoswapSource + ") and [wallet scanner](" + walletScannerSource + ") |\n"
@@ -479,6 +465,24 @@ func networkLabel() string {
 	return "Unsupported network (" + chainID + ")"
 }
 
+func queryValue(path string, key string) string {
+	if !strings.Contains(path, "?") {
+		return ""
+	}
+	query := strings.SplitN(path, "?", 2)[1]
+	for _, part := range strings.Split(query, "&") {
+		pair := strings.SplitN(part, "=", 2)
+		if len(pair) == 2 && pair[0] == key {
+			return pair[1]
+		}
+	}
+	return ""
+}
+
+func formatInt64(value int64) string {
+	return strconv.FormatInt(value, 10)
+}
+
 func validAddress(value string) bool {
 	if !strings.HasPrefix(value, "g1") {
 		return false
@@ -519,11 +523,11 @@ func formatGNS(amount int64) string {
 		sign = "-"
 		amount = -amount
 	}
-	return ufmt.Sprintf("%s%d.%s GNS", sign, amount/gnsScale, sixDigits(amount%gnsScale))
+	return sign + formatInt64(amount/gnsScale) + "." + sixDigits(amount%gnsScale) + " GNS"
 }
 
 func sixDigits(value int64) string {
-	result := ufmt.Sprintf("%d", value)
+	result := formatInt64(int64(value))
 	for len(result) < 6 {
 		result = "0" + result
 	}
@@ -542,13 +546,13 @@ func formatDuration(seconds int64) string {
 		return "unknown"
 	}
 	if seconds < 60 {
-		return ufmt.Sprintf("%d seconds", seconds)
+		return formatInt64(seconds) + " seconds"
 	}
 	if seconds < 3600 {
-		return ufmt.Sprintf("%d minutes", (seconds+59)/60)
+		return formatInt64((seconds+59)/60) + " minutes"
 	}
 	if seconds < 86400 {
-		return ufmt.Sprintf("%d hours", (seconds+3599)/3600)
+		return formatInt64((seconds+3599)/3600) + " hours"
 	}
 	days := seconds / 86400
 	hours := int64(0)
@@ -559,9 +563,9 @@ func formatDuration(seconds int64) string {
 		days++
 		hours = 0
 	}
-	return ufmt.Sprintf("%d days %d hours", days, hours)
+	return formatInt64(days) + " days " + formatInt64(hours) + " hours"
 }
 
 func safeText(value string) string {
-	return sanitize.InlineText(value)
+	return safeText(value)
 }
