@@ -453,9 +453,9 @@ func renderLPHandoff(owner address) string {
 
 func renderLiquidHandoff() string {
 	out := "## 4. Liquid token handoff\n\n"
-	out += "- Use [GnoSwap](" + gnoswapSource + ") → Portfolio → Send to move liquid tokens to the new seed-phrase or Ledger account.\n"
-	out += "- Use the [gno.tools wallet scanner](" + walletScannerSource + ") to inspect token and NFT holdings.\n"
-	out += "- A token transfer does not migrate Launchpad deposits, governance lockups, or app-specific position checkpoints.\n\n"
+	out += "This Test13 demo does not inspect or move mainnet tokens. For a real Social Login account, use [GnoSwap mainnet](" + gnoswapSource + ") → Portfolio → Send to move liquid assets to the new seed-phrase or Ledger account.\n"
+	out += "Use the [gno.tools wallet scanner](" + walletScannerSource + ") to inspect mainnet token and NFT holdings.\n"
+	out += "A token transfer does not migrate Launchpad deposits, governance lockups, or app-specific position checkpoints.\n\n"
 	return out
 }
 
