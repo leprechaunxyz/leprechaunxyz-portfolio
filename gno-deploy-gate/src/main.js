@@ -1,0 +1,86 @@
+import './style.css';
+
+const $ = (s) => document.querySelector(s);
+const form = $('#check-form');
+const input = $('#package-path');
+const network = $('#network');
+const button = $('#run-check');
+const output = $('#results');
+const demo = $('#demo-path');
+const timestamp = $('#updated-at');
+
+const stateLabels = {
+  pass: ['PASS', 'ok'],
+  fail: ['FAIL', 'bad'],
+  warn: ['CHECK', 'warn'],
+  pending: ['WAIT', 'muted']
+};
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(data) {
+  const overall = data.overall;
+  const title = overall === 'ready' ? 'Deployment is queryable' : overall === 'partial' ? 'Deployment is only partially visible' : 'Package is not yet queryable';
+  const sub = overall === 'ready'
+    ? 'The selected RPC can resolve the package. The optional Render smoke test is reported separately.'
+    : overall === 'partial'
+      ? 'At least one check passed, but the package is not fully ready across the available checks.'
+      : 'The package could not be confirmed as queryable at the selected network endpoint. This is not proof that the deployment transaction failed.';
+  output.innerHTML = `
+    <section class="result-head ${overall}">
+      <div><span class="eyebrow">READINESS RESULT</span><h2>${title}</h2><p>${escapeHtml(sub)}</p></div>
+      <div class="score-ring ${overall}"><strong>${data.score}%</strong><span>READY</span></div>
+    </section>
+    <div class="result-meta"><span><i class="dot live"></i>${escapeHtml(data.networkLabel)}</span><span>RPC height <b>${escapeHtml(data.height || '—')}</b></span><span>Checked <b>${new Date(data.checkedAt).toLocaleTimeString()}</b></span></div>
+    <div class="checks">${data.checks.map((check, i) => {
+      const [label, cls] = stateLabels[check.status] || stateLabels.pending;
+      return `<article class="check-row"><div class="check-index">0${i+1}</div><div class="check-copy"><h3>${escapeHtml(check.title)}</h3><p>${escapeHtml(check.detail)}</p></div><span class="pill ${cls}">${label}</span></article>`;
+    }).join('')}</div>
+    <div class="diagnostic-note"><span class="note-mark">i</span><p>${escapeHtml(data.note || 'All checks are read-only. No wallet connection or transaction signing is required.')}</p></div>
+    <div class="raw-links"><a href="${escapeHtml(data.explorerUrl)}" target="_blank" rel="noreferrer">Open package in gnoweb ↗</a><button id="copy-report" class="text-button">Copy diagnostic JSON</button></div>
+  `;
+  $('#copy-report').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+    $('#copy-report').textContent = 'Copied';
+  });
+  timestamp.textContent = new Date(data.checkedAt).toLocaleString();
+}
+
+function showError(message) {
+  output.innerHTML = `<div class="empty-state error-state"><span class="eyebrow">CHECK COULD NOT COMPLETE</span><h2>RPC diagnostic interrupted</h2><p>${escapeHtml(message)}</p><p class="muted">Try again in a moment, or switch network. No transaction was sent.</p></div>`;
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const rawPkg = input.value.trim();
+  if (!rawPkg) return;
+  const pkg = rawPkg.startsWith('gno.land/') ? rawPkg : 'gno.land/' + rawPkg.replace(/^\\/+/, '');
+  button.disabled = true;
+  button.innerHTML = '<span class="spinner"></span> Checking network…';
+  output.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Querying the chain. Checking package visibility and read-only execution.</p></div>';
+  try {
+    const response = await fetch('/api/check', {
+      method: 'POST',
+      headers: {'content-type':'application/json'},
+      body: JSON.stringify({packagePath:pkg, network:network.value, transactionHash:$('#tx-hash').value.trim()})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'The diagnostic request failed.');
+    render(data);
+  } catch (error) {
+    showError(error.message || 'Network request failed.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Run readiness check';
+  }
+});
+
+demo.addEventListener('click', () => {
+  input.value = 'gno.land/r/gnoland/wugnot';
+  network.value = 'mainnet';
+  form.requestSubmit();
+});
+
+output.innerHTML = '<div class="empty-state"><div class="empty-icon">⌁</div><span class="eyebrow">AWAITING PACKAGE PATH</span><h2>Know before you share.</h2><p>Enter a deployed Gno package path to verify what the network can actually see — not just what a transaction explorer says was submitted.</p><div class="empty-steps"><span>01 · Chain health</span><span>02 · Package visibility</span><span>03 · Read-only execution</span></div></div>';
