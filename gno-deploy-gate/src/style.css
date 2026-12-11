@@ -67,3 +67,7 @@ footer{color:#899ba2}
 .bottom-nav{background:rgba(20,31,40,.97);border-color:#344650}.bottom-item{color:#9eafb5}.bottom-item.active{color:#a9d8d1}.bottom-item.active:before,.bottom-item i{background:#78b9b0}
 .status-chip{color:#a9b8bd}.status-chip i{background:#86b9a5}
 @media(max-width:760px){.action-card{background:#1a2832}.checker.panel{background:#1a2730}.bottom-nav{background:rgba(20,31,40,.97)}}
+
+
+/* Functional release smoke input */
+.smoke-field{grid-column:1/-1}.smoke-field input{font-family:'DM Mono',monospace;font-size:12px}.smoke-field input::placeholder{font-family:'DM Mono',monospace}
