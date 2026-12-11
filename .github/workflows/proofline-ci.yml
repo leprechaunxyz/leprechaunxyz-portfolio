@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install pinned Gno toolchain
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/gnolang/gno/v1.8.1/misc/install.sh | sh
           echo "$HOME/.gno/bin" >> "$GITHUB_PATH"
