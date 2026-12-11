@@ -27,16 +27,21 @@ inputs:
 outputs:
   ready:
     description: "true when deployment readiness checks pass"
+    value: ${{ steps.gate.outputs.ready }}
   package-status:
     description: Chain package status: live, inert, absent, or unknown
+    value: ${{ steps.gate.outputs.package-status }}
   block-height:
     description: Highest block height observed
+    value: ${{ steps.gate.outputs.block-height }}
   report-json:
     description: JSON readiness report
+    value: ${{ steps.gate.outputs.report-json }}
 runs:
   using: composite
   steps:
-    - shell: bash
+    - id: gate
+      shell: bash
       env:
         GNO_PACKAGE_PATH: ${{ inputs.package-path }}
         GNO_NETWORK: ${{ inputs.network }}
