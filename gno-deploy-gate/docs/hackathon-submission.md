@@ -8,7 +8,7 @@ A post-deployment readiness gate for Gno.land: verify that a package is truly li
 
 A successful `addpkg` transaction is not the same as an application-ready package. Gno's official deployment guidance separates upload from activation and documents three package states through `vm/qpkgmeta_json`: `live`, `inert`, and `absent`. An inert package has been submitted but is still parked awaiting approval. The docs tell developers to wait and, if it remains inert after about a minute, ask in Discord.
 
-This leaves a handoff gap between "the deploy transaction returned" and "the realm is ready for users". Developers otherwise have to inspect transaction output, query package metadata, retry application queries, and compare RPC behavior manually.
+This leaves a handoff gap between "the deploy transaction returned" and "the realm is ready for users". The official guide's recovery path is to wait/retry and, if the package remains unknown after about a minute, ask in Discord; it also points developers to a separate approval-status service for refusal reasons. Developers otherwise have to inspect transaction output, query package metadata, retry application queries, and compare RPC behavior manually. This is documented workflow evidence, not a claim of quantified market demand.
 
 ## Solution
 
