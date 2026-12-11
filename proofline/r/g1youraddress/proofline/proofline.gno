@@ -14,6 +14,7 @@ type Receipt struct {
 	Network        string
 	Status         string
 	VerifiedHeight int64
+	Reporter       string
 }
 
 var receipts []Receipt
@@ -58,6 +59,7 @@ func Record(cur realm, packagePath, txHash, reportHash, network, status string, 
 		Network:        network,
 		Status:         status,
 		VerifiedHeight: verifiedHeight,
+		Reporter:       cur.Previous().Address().String(),
 	})
 	return id
 }
@@ -83,7 +85,7 @@ func Render(path string) string {
 	}
 	for i := len(receipts) - 1; i >= start; i-- {
 		r := receipts[i]
-		out += ufmt.Sprintf("## Receipt #%d — %s\n\n- **Package:** %s\n- **Transaction:** %s\n- **Report SHA-256:** %s\n- **Network:** %s\n- **Publisher status:** %s\n- **Observed height:** %d\n\n", r.ID, r.Status, r.PackagePath, r.TxHash, r.ReportHash, r.Network, r.Status, r.VerifiedHeight)
+		out += ufmt.Sprintf("## Receipt #%d — %s\n\n- **Package:** %s\n- **Transaction:** %s\n- **Report SHA-256:** %s\n- **Network:** %s\n- **Publisher status:** %s\n- **Observed height:** %d\n- **Recorded by:** %s\n\n", r.ID, r.Status, r.PackagePath, r.TxHash, r.ReportHash, r.Network, r.Status, r.VerifiedHeight, r.Reporter)
 	}
 	return out
 }
