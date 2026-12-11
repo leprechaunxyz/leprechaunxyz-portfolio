@@ -107,6 +107,41 @@ async function checkGnowebFallback(config, packagePath) {
   }
 }
 
+async function gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, endpointResults) {
+  const fallback = await checkGnowebFallback(config, packagePath);
+  const fallbackDetail = fallback.rendered
+    ? 'The network web interface rendered this package page: ' + fallback.title + '. This is an advisory fallback, not direct RPC or multi-node verification.'
+    : fallback.notFound
+      ? 'The network web interface returned a not-found page for this package path.'
+      : 'The network web interface could not confirm this package page. ' + (fallback.error || 'HTTP status: ' + (fallback.status ?? 'unavailable') + '.');
+  const checks = [
+    check('warn', 'RPC endpoint reachability', '0 of ' + config.rpc.length + ' configured endpoint(s) returned chain status. ' + endpointResults.map(x => x.error || 'unknown RPC error').join('; ')),
+    check('warn', 'Node synchronization', 'Sync state is unavailable because direct RPC queries were unavailable.'),
+    ...(transactionHash ? [check('warn', 'Deployment transaction', 'The transaction could not be checked because direct RPC endpoints are unavailable.')] : []),
+    check(fallback.rendered ? 'pass' : fallback.notFound ? 'fail' : 'warn', 'Gno web fallback', fallbackDetail),
+    check('warn', 'Package activation state', 'Package metadata and callable query visibility could not be checked directly. A rendered gnoweb page does not establish the status of a newer pending submission.'),
+    check('warn', 'Independent RPC agreement', 'No direct RPC endpoints responded, so cross-node agreement cannot be established.')
+  ];
+  const passedChecks = checks.filter(x => x.status === 'pass').length;
+  const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
+  const note = 'Fallback mode: the Gno web interface was checked because direct RPC queries were unavailable from the browser or app edge. A rendered package page is an advisory availability signal only; it does not prove latest-submission activation, transaction success, node synchronization, or independent RPC agreement. The GitHub Actions gate performs direct RPC checks from the CI runner.';
+  return Response.json({
+    packagePath, network: networkKey, networkLabel: config.label,
+    height: null, checkedAt: new Date().toISOString(),
+    overall: fallback.rendered ? 'partial' : 'blocked',
+    passedChecks, applicableChecks, checks, note,
+    explorerUrl: fallback.url,
+    transactionHash: transactionHash || null,
+    fallbackMode: true,
+    endpoints: endpointResults.map(x => ({
+      rpc: x.rpc, height: null, catchingUp: null,
+      packageStatus: 'unknown', packageReason: null,
+      packageVisible: null, packageReady: false, transactionFound: null,
+      error: x.error || 'No chain status returned.'
+    }))
+  }, { headers: { 'cache-control': 'no-store' } });
+}
+
 export async function onRequestPost({ request }) {
   try {
     const contentLength = Number(request.headers.get('content-length') || 0);
@@ -123,6 +158,10 @@ export async function onRequestPost({ request }) {
     const transactionHash = rawTransactionHash ? normalizeTxHash(rawTransactionHash) : null;
     if (!networkKey) return Response.json({ error: 'Choose a supported network.' }, { status: 400 });
     if (body.transactionHash && !transactionHash) return Response.json({ error: 'Transaction hash must be a 32-byte Base64 or 64-character hexadecimal hash.' }, { status: 400 });
+    const config = NETWORKS[networkKey];
+    if (body.fallbackOnly === true) {
+      return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, config.rpc.map(rpc => ({ rpc, error: 'Direct RPC was unavailable from the browser.' })));
+    }
     if (!/^gno\.land\/(r|p)\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)+$/.test(packagePath)) {
       return Response.json({ error: 'Enter a valid gno.land/r/... or gno.land/p/... package path.' }, { status: 400 });
     }
@@ -151,40 +190,7 @@ export async function onRequestPost({ request }) {
     }));
 
     const usable = endpointResults.filter(x => x.chain);
-    if (!usable.length) {
-      const fallback = await checkGnowebFallback(config, packagePath);
-      const fallbackDetail = fallback.rendered
-        ? 'The network web interface rendered this package page: ' + fallback.title + '. This is an advisory fallback, not direct RPC or multi-node verification.'
-        : fallback.notFound
-          ? 'The network web interface returned a not-found page for this package path.'
-          : 'The network web interface could not confirm this package page. ' + (fallback.error || 'HTTP status: ' + (fallback.status ?? 'unavailable') + '.');
-      const checks = [
-        check('warn', 'RPC endpoint reachability', '0 of ' + config.rpc.length + ' configured endpoint(s) returned chain status. ' + endpointResults.map(x => x.error || 'unknown RPC error').join('; ')),
-        check('warn', 'Node synchronization', 'Sync state is unavailable because direct RPC queries timed out.'),
-        ...(transactionHash ? [check('warn', 'Deployment transaction', 'The transaction could not be checked because direct RPC endpoints are unavailable.')] : []),
-        check(fallback.rendered ? 'pass' : fallback.notFound ? 'fail' : 'warn', 'Gno web fallback', fallbackDetail),
-        check('warn', 'Package activation state', 'Package metadata and callable query visibility could not be checked directly. A rendered gnoweb page does not establish the status of a newer pending submission.'),
-        check('warn', 'Independent RPC agreement', 'No direct RPC endpoints responded, so cross-node agreement cannot be established.')
-      ];
-      const passedChecks = checks.filter(x => x.status === 'pass').length;
-      const applicableChecks = checks.filter(x => !['na', 'pending'].includes(x.status)).length;
-      const note = 'Fallback mode: the Gno web interface was checked because this app edge could not reach the configured RPC endpoints. A rendered package page is an advisory availability signal only; it does not prove latest-submission activation, transaction success, node synchronization, or independent RPC agreement. The GitHub Actions gate performs direct RPC checks from the CI runner.';
-      return Response.json({
-        packagePath, network: networkKey, networkLabel: config.label,
-        height: null, checkedAt: new Date().toISOString(),
-        overall: fallback.rendered ? 'partial' : 'blocked',
-        passedChecks, applicableChecks, checks, note,
-        explorerUrl: fallback.url,
-        transactionHash: transactionHash || null,
-        fallbackMode: true,
-        endpoints: endpointResults.map(x => ({
-          rpc: x.rpc, height: null, catchingUp: null,
-          packageStatus: 'unknown', packageReason: null,
-          packageVisible: null, packageReady: false, transactionFound: null,
-          error: x.error || 'No chain status returned.'
-        }))
-      }, { headers: { 'cache-control': 'no-store' } });
-    }
+    if (!usable.length) return gnowebFallbackResponse(config, networkKey, packagePath, transactionHash, endpointResults);
 
     const primary = usable[0];
     const visibleCount = usable.filter(x => x.packageVisible).length;
