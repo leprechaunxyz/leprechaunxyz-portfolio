@@ -52,6 +52,10 @@ The CI workflow installs a pinned Gno toolchain, formats/lints/tests the realm a
 - RewardState.AccumulatedRewardAmount is a legacy field and is not used to invent a current claimable reward amount.
 - LP exit checkpoints pay rewards to the original owner. SafeExit links to the existing LP dashboard and explains same-address continuity instead of rebuilding LP scanning.
 
+## Live entry point
+
+Public site: https://safe-exit.pages.dev (deployment pending first verified Gno build).
+
 ## Development status
 
 This branch is the SafeExit implementation track. Do not describe the realm as deployed until it has passed the Gno toolchain checks, been published to Onyx under the team's address-based namespace, and been verified through its public Render route.
