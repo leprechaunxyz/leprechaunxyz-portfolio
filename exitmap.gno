@@ -71,7 +71,7 @@ func init() {
 // This realm is read-only and never requests credentials or submits transactions.
 func Render(path string) string {
 	if !supportedNetwork() {
-		return "# Unsupported network\n\nExitMap supports only Onyx testnet (onyx-1) and Gno.land mainnet (gnoland-1). This instance is connected to " + runtime.ChainID() + ".\n"
+		return "# Unsupported network\n\nThis ExitMap build supports only Gno.land Test13 (test-13). This instance is connected to " + runtime.ChainID() + ". Use the separate mainnet build for gnoland1.\n"
 	}
 	clean := strings.Trim(strings.TrimSpace(path), "/")
 	if clean == "" {
@@ -256,42 +256,43 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 	out += "Source: [GnoSwap Gov Staker proxy](" + governanceSource + "). The lockup is read live from the contract; it is not hard-coded.\n\n"
 	packet := "Governance delegations and withdrawals:\n"
 	stats := GovernanceStats{}
-	latestSafe := int64(0)
 	lockup := staker.GetUnDelegationLockupPeriod()
 	out += "- **Current undelegation lockup:** " + formatDuration(lockup) + " (" + ufmt.Sprintf("%d", lockup) + " seconds).\n"
+	latestSafe := int64(0)
 	if lockup > 0 {
-		latest := sunsetEarliestUTC - lockup - safetyBufferSeconds
-		latestSafe = latest
-		out += "- **Conservative latest undelegation date:** " + formatTime(latest) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
-		if now > latest {
+		latestSafe = sunsetEarliestUTC - lockup - safetyBufferSeconds
+		out += "- **Conservative latest undelegation date:** " + formatTime(latestSafe) + ". This uses the earliest possible sunset boundary and a 24-hour buffer; it is a planning estimate, not a guarantee.\n"
+		if now > latestSafe {
 			out += "- **Timing:** this conservative planning date has passed. Contact GnoSwap support immediately; ExitMap cannot accelerate a lockup.\n"
 		} else {
-			out += "- **Timing:** " + formatDuration(latest-now) + " remain before the conservative planning date.\n"
+			out += "- **Timing:** " + formatDuration(latestSafe-now) + " remain before the conservative planning date.\n"
 		}
 	} else {
 		out += "- **Planning date:** unavailable because the live lockup value is not positive.\n"
 	}
 	out += "\n"
 
-	delegatorTree := staker.GetDelegatorDelegations(owner)
-	if delegatorTree == nil || delegatorTree.Size() == 0 {
+	delegateeCount := staker.GetDelegatorDelegateeCount(owner)
+	if delegateeCount <= 0 {
 		out += "No governance delegations were returned for this address.\n\n"
 		packet += "No delegations returned.\n"
 	} else {
-		allDelegations := staker.GetDelegations()
+		truncated := false
+		if delegateeCount > 100 {
+			delegateeCount = 100
+			truncated = true
+		}
+		delegatees := staker.GetDelegatorDelegateeAddresses(owner, 0, delegateeCount)
 		found := 0
-		delegatorTree.IterateByOffset(0, delegatorTree.Size(), func(delegatee string, rawIDs any) bool {
-			ids, ok := rawIDs.([]int64)
-			if !ok {
-				return true
+		for _, delegatee := range delegatees {
+			ids := staker.GetUserDelegationIDs(owner, delegatee)
+			if len(ids) > 100 {
+				ids = ids[:100]
+				truncated = true
 			}
 			for _, id := range ids {
-				raw := allDelegations.Get(ufmt.Sprintf("%d", id))
-				if raw == nil {
-					continue
-				}
-				delegation, ok := raw.(*staker.Delegation)
-				if !ok || delegation.DelegateFrom().String() != owner.String() {
+				delegation, err := staker.GetDelegation(id)
+				if err != nil || delegation == nil || delegation.DelegateFrom().String() != owner.String() {
 					continue
 				}
 				found++
@@ -300,7 +301,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					stats.ActiveDelegations++
 				}
 				out += "### Delegation #" + ufmt.Sprintf("%d", id) + "\n\n"
-				out += "- **Delegatee:** " + sanitize.InlineText(delegatee) + "\n"
+				out += "- **Delegatee:** " + sanitize.InlineText(delegatee.String()) + "\n"
 				out += "- **Active delegated:** " + formatGNS(delegation.TotalDelegatedAmount()) + "\n"
 				out += "- **Undelegated, not yet fully collected:** " + formatGNS(delegation.UnDelegatedAmount()-delegation.CollectedAmount()) + "\n"
 				out += "- **Already collected:** " + formatGNS(delegation.CollectedAmount()) + "\n"
@@ -310,10 +311,15 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					stats.CollectableDelegations++
 				}
 				out += "- **Collectable now:** " + formatGNS(collectable) + "\n\n"
-				packet += "- Delegation #" + ufmt.Sprintf("%d", id) + " to " + sanitize.InlineText(delegatee)
+				packet += "- Delegation #" + ufmt.Sprintf("%d", id) + " to " + sanitize.InlineText(delegatee.String())
 				packet += " | active " + formatGNS(delegation.TotalDelegatedAmount())
 				packet += " | collectable now " + formatGNS(collectable) + "\n"
+
 				withdrawCount := staker.GetDelegationWithdrawCount(id)
+				if withdrawCount > 100 {
+					withdrawCount = 100
+					truncated = true
+				}
 				if withdrawCount > 0 {
 					withdrawals, err := staker.GetDelegationWithdraws(id, 0, withdrawCount)
 					if err == nil {
@@ -344,11 +350,14 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 					}
 				}
 			}
-			return true
-		})
+		}
 		if found == 0 {
 			out += "The delegator index contained no readable delegation records for this address.\n\n"
 			packet += "No readable delegation records.\n"
+		}
+		if truncated {
+			out += "> **Partial governance scan:** a per-address cap was reached. Some delegatees, delegation IDs or withdrawal records may not be shown.\n\n"
+			packet += "Warning: governance scan reached a bounded record cap; some records may be omitted.\n"
 		}
 	}
 
@@ -425,8 +434,8 @@ func renderReadinessSummary(owner address, deposits DepositStats, governance Gov
 
 func routeURL(route string) string {
 	host := "https://gno.land"
-	if runtime.ChainID() == "onyx-1" {
-		host = "https://onyx.testnets.gno.land"
+	if runtime.ChainID() == "test-13" {
+		host = "https://test13.testnets.gno.land"
 	}
 	pkgPath := runtimeunsafe.CurrentRealm().PkgPath()
 	pkgPath = strings.TrimPrefix(pkgPath, "gno.land/")
@@ -461,16 +470,13 @@ func safetyFooter() string {
 
 func supportedNetwork() bool {
 	chainID := runtime.ChainID()
-	return chainID == "onyx-1" || chainID == "gnoland-1"
+	return chainID == "test-13"
 }
 
 func networkLabel() string {
 	chainID := runtime.ChainID()
-	if chainID == "gnoland-1" {
-		return "Gno.land mainnet (gnoland-1)"
-	}
-	if chainID == "onyx-1" {
-		return "Onyx testnet (onyx-1)"
+	if chainID == "test-13" {
+		return "Gno.land Test13 testnet (test-13)"
 	}
 	return "Unsupported network (" + chainID + ")"
 }
