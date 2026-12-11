@@ -57,9 +57,7 @@ function normalizeSmokeExpression(value, packagePath) {
   return raw;
 }
 
-async function rpcGet(base, path, params, fetchImpl, timeoutMs) {');
-  const primitive = '(?:"(?:[^"\\\\\\\\]|\\\\\\\\.)*"|-?(?:\\\\d+(?:\\\\.\\\\d+)?)|true|false)';
-  const pattern = new RegExp('^' + escapedPath + '\\\\.[A-Z][A-Za-z0-9_]*\\\\(\\\\s*(?:' + primitive + '(?:\\\\s*,\\\\s*' + primitive + ')*)?\\\\s*\\\\)
+async function rpcGet(base, path, params, fetchImpl, timeoutMs) {
   const url = new URL(path, base);
   for (const [key, value] of Object.entries(params || {})) url.searchParams.set(key, value);
   const controller = new AbortController();
