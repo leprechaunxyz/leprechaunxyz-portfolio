@@ -661,6 +661,7 @@ func safeText(value string) string {
 	value = strings.ReplaceAll(value, "_", "-")
 	value = strings.ReplaceAll(value, "[", "(")
 	value = strings.ReplaceAll(value, "]", ")")
+	value = strings.ReplaceAll(value, "&", "&amp;")
 	value = strings.ReplaceAll(value, "<", "&lt;")
 	value = strings.ReplaceAll(value, ">", "&gt;")
 	value = strings.ReplaceAll(value, "|", "/")
