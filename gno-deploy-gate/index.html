@@ -74,8 +74,9 @@
               <div class="field package-field"><label for="package-path">PACKAGE PATH</label><input id="package-path" required placeholder="gno.land/r/yourname/yourrealm" autocomplete="off" /></div>
               <div class="field network-field"><label for="network">NETWORK</label><select id="network"><option value="onyx">Onyx Testnet</option><option value="mainnet">Gno Mainnet</option></select></div>
               <div class="field tx-field"><label for="tx-hash">DEPLOY TRANSACTION <span>OPTIONAL</span></label><input id="tx-hash" type="text" placeholder="Paste transaction hash" autocomplete="off" /></div>
+              <div class="field smoke-field"><label for="smoke-expression">READ-ONLY FUNCTION CHECK <span>OPTIONAL</span></label><input id="smoke-expression" type="text" placeholder="gno.land/r/yourname/yourrealm.Health()" autocomplete="off" spellcheck="false" /></div>
             </div>
-            <p class="field-help">The package path and network are required. Add a transaction hash if you have one.</p>
+            <p class="field-help">The package path and network are required. Add a transaction hash or exported function call to verify more of the release.</p>
             <div class="form-actions"><button class="primary" id="run-check" type="submit">Check readiness <span>→</span></button><button class="secondary" id="demo-path" type="button">Try example package</button></div>
           </form>
         </section>
