@@ -19,25 +19,31 @@ ExitMap focuses on the parts that a generic wallet scanner does not resolve:
 
 ## Current implementation
 
-- Gno-native Render realm importing the deployed Onyx GnoSwap Launchpad and Gov Staker proxy packages.
+- Gno-native Render realm importing the deployed GnoSwap Launchpad and Gov Staker proxy packages.
 - Public-address-only route. No wallet connection or credentials.
 - Launchpad deposit scan paginated in 25-ID windows; missing IDs are skipped.
 - Live Gov Staker undelegation lockup and per-delegation withdrawal records.
 - Conservative sunset uncertainty window: 2026-12-30 10:00 UTC through 2027-01-01 12:00 UTC.
 - Existing LP and wallet tools are linked rather than duplicated.
-- Claimable governance rewards are shown only when the on-chain getter returns them. Launchpad accrued reward amounts are intentionally not estimated because the legacy accumulated-reward field is not a reliable current claimable amount.
+- Claimable governance rewards are shown only when the on-chain getter returns them. Launchpad accrued-reward amounts are intentionally not estimated because the legacy accumulated-reward field is not a reliable current claimable amount.
+- Runtime chain-ID detection distinguishes Onyx testnet from Gno.land mainnet and refuses unsupported networks.
 
-## Deployment
+## Networks and deployment
 
-The module path in gnomod.toml is a build namespace. Before deployment, replace the namespace segment with the deployer's public Onyx namespace.
+The same realm source supports two deployments:
 
-~~~sh
-gno fmt -w .
-gno lint ./...
-gno test ./...
-~~~
+| Purpose | Chain ID | RPC |
+|---|---|---|
+| Hackathon demo / test | onyx-1 | https://rpc.onyx.testnets.gno.land:443 |
+| Real user holdings | gnoland-1 | https://rpc.gno.land:443 |
 
-Deploy the package to Onyx with the owner's local Gno signer. The signer must never be shared with this project or pasted into ChatGPT.
+The realm reads contracts on the chain where it is deployed. An Onyx report is testnet data; it must never be presented as a user's mainnet position report.
+
+The package path must use the deployer's public address namespace, for example gno.land/r/<your-g1-address>/exitmap. Update gnomod.toml to exactly match that path before deployment. Address-based namespaces do not need a separate name registration.
+
+See [docs/deployment.md](docs/deployment.md) for commands. The mainnet has no faucet; do not deploy to mainnet merely to test the code.
+
+## Use
 
 After deployment, open the realm's empty route for instructions, then use:
 
@@ -47,37 +53,38 @@ After deployment, open the realm's empty route for instructions, then use:
 
 ## Contract evidence
 
-The integration was audited against the Onyx chain export at commit:
+The integration was audited against the Onyx and mainnet exports at commit:
 
 gnolang/tx-exports@1455bd0cbea4b6c0da65365b0a61c50e12be6953
 
-See docs/contract-audit.md.
+See [docs/contract-audit.md](docs/contract-audit.md).
 
 ## Competitive boundary
 
 ExitMap is not another generic wallet scanner or LP dashboard:
 
-- gno.tools Wallet Scanner covers native tokens, GRC20s and supported NFT collections.
-- Gno.Observer exposes wallet holdings and transaction history.
-- GnoSwap gsdash provides LP-position inventory.
-- GnoSwap Portfolio → Send is the official liquid-token migration route.
+- [gno.tools Wallet Scanner](https://gno.tools/wallet-scanner/) covers native tokens, GRC20s and supported NFT collections.
+- [Gno.Observer](https://gno.observer/) exposes wallet holdings and transaction history.
+- [GnoSwap gsdash](https://gno.land/r/moul/x/gsdash/v0) provides LP-position inventory.
+- [GnoSwap Portfolio → Send](https://gnoswap.io) is the official liquid-token migration route.
 
 ExitMap owns the missing cross-position exit decision: Launchpad maturity, caller-bound governance cooldowns, LP exit-reward ownership and support escalation in one report.
 
+See [docs/competitive-landscape.md](docs/competitive-landscape.md).
+
 ## Limitations
 
-- The hackathon deployment target is Onyx. Do not mix Onyx state with mainnet data.
+- The Onyx instance is for demo and test; use the mainnet instance to inspect real mainnet holdings.
 - The cutoff's exact hour and timezone are unpublished. Dates in the uncertainty window are not treated as definitely before or after the sunset.
 - Launchpad scan coverage is explicit and bounded. A page with no matches is not proof that no deposits exist outside that page.
 - LP inventory is delegated to gsdash; ExitMap does not duplicate it.
 - Static analysis of contract behavior is not a guarantee of recovery or asset safety.
-- The Gno realm must be compiled, tested and deployed by the owner before this is a working public product. A source commit alone is not a live deployment.
+- A source commit is not a live deployment. The realm must be compiled, tested and deployed before it is usable.
 
 ## Hackathon checklist
 
-- [ ] Replace the module namespace with the deployer's public Onyx namespace.
+- [ ] Set the package module path to the deployer's public Onyx namespace.
 - [ ] Run pinned Gno formatter, linter and tests.
-- [ ] Verify a non-empty account and an empty account against Onyx.
-- [ ] Deploy the realm to Onyx.
-- [ ] Record the deployed realm URL.
-- [ ] Capture a short demo showing both account states and the safety boundary.
+- [ ] Deploy the Onyx demo and verify empty and non-empty addresses.
+- [ ] Record the Onyx realm URL and capture the demo.
+- [ ] If offering a production migration tool, deploy a separate mainnet instance and label it as mainnet.
