@@ -247,7 +247,7 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
   function parseBalance(raw){
     try{
       const j=JSON.parse(raw);
-      const list=j?.Balances||j?.balances||j?.balance||[];
+      const list=Array.isArray(j)?j:(j?.Balances||j?.balances||j?.balance||[]);
       const items=Array.isArray(list)?list:[list];
       const coin=items.find(x=>(x?.denom||x?.Denom)==="ugnot");
       return Number(coin?.amount||coin?.Amount||0);
@@ -286,7 +286,7 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
           $("ping-hint").textContent="The FirstCall realm is waiting for its final Onyx deployment.";
         }
       }else{
-        funded=false;steps[2]=false;
+        funded=false;steps[2]=false;$("ping").disabled=true;
         $("balance-hint").textContent="No ugnot balance found yet. Open Faucet Hub, request Onyx funds, then check again.";
         $("check-balance").textContent="Check funding";
       }
@@ -299,6 +299,9 @@ h1{font-size:clamp(40px,6.2vw,72px);line-height:.98;letter-spacing:-.08em;max-wi
     if(FIRSTCALL_REALM.includes("g1youraddress")){toast("The FirstCall realm is waiting for its final Onyx deployment.");return;}
     $("ping").disabled=true;$("ping").textContent="Waiting for wallet approval…";
     try{
+      const currentNetwork=await window.adena.GetNetwork();
+      const currentChain=chainFrom(currentNetwork);
+      if(currentChain!==CHAIN)throw new Error("Adena is no longer on Onyx. Switch to onyx-1 and verify the network again.");
       const response=await window.adena.DoContract({messages:[{type:"/vm.m_call",value:{caller:account,func:"Ping",send:"",pkg_path:FIRSTCALL_REALM,args:[]}}],gasFee:1,gasWanted:3000000});
       if(response?.status!=="success"&&response?.type!=="TRANSACTION_SENT")throw new Error(response?.message||"Wallet did not confirm the call.");
       txHash=response?.data?.hash||response?.data?.txHash||"";
