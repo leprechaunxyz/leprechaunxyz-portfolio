@@ -476,15 +476,10 @@ func networkLabel() string {
 }
 
 func validAddress(value string) bool {
-	if len(value) < 30 || len(value) > 50 || !strings.HasPrefix(value, "g1") {
+	if !strings.HasPrefix(value, "g1") {
 		return false
 	}
-	for _, ch := range value {
-		if !((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) {
-			return false
-		}
-	}
-	return true
+	return address(value).IsValid()
 }
 
 func parsePositiveInt(value string) (int64, bool) {
