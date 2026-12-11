@@ -39,6 +39,8 @@ The checker is read-only: no wallet, private key, signing, or transaction submis
 5. Use **Download report** to export the complete JSON evidence for a release record or bug report.
 6. Open the CI workflow and show the successful Onyx live smoke run.
 
+For a stronger functional demo, enter an optional read-only function expression such as `gno.land/r/gnoland/wugnot.BalanceOf("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")`. Deploy Gate runs it through `vm/qeval` on every configured RPC. The function must be exported and accept only primitive arguments (strings, numbers, booleans).
+
 If the browser cannot reach direct RPC, the UI may return an advisory gnoweb fallback. That result is explicitly **Partial**, never **Ready**. Do not present fallback visibility as direct RPC verification.
 
 ## Why this is Gno-native
