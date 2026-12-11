@@ -35,11 +35,8 @@ function normalizeSmokeExpression(value, packagePath) {
     throw new Error('Read-only function check must be a single expression for the selected package, 512 characters or fewer.');
   }
   const call = raw.slice(packagePath.length + 1);
-  const match = call.match(/^([A-Z][A-Za-z0-9_]*)\((.*)\)$/);
-  const primitive = '"(?:[^"\\\\]|\\\\.)*"|-?\\d+(?:\\.\\d+)?|true|false';
-  const argsValid = new RegExp('^(?:' + primitive + '(?:\\s*,\\s*' + primitive + ')*)?$');
-  if (!match || !argsValid.test(match[2].trim())) {
-    throw new Error('Use an exported function call for this exact package with primitive arguments only (string, number, or boolean). Example: ' + packagePath + '.Health().');
+  if (!/^([A-Z][A-Za-z0-9_]*)\(\)$/.test(call)) {
+    throw new Error('Use a zero-argument exported function call for this exact package, for example ' + packagePath + '.Health().');
   }
   return raw;
 }
