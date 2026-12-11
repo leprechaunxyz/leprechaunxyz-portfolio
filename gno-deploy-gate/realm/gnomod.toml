@@ -1,0 +1,2 @@
+module = "gno.land/r/demo/deploygate_probe"
+gno = "0.9"
