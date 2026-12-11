@@ -291,6 +291,7 @@ func renderGovernance(owner address, now int64) (string, string, GovernanceStats
 			treeSize = maxGovernanceRecords
 			stats.GovernanceDataIncomplete = true
 		}
+		// ReadOnlyTree stops only when the callback returns true; false visits the next delegatee.
 		delegatorTree.IterateByOffset(0, treeSize, func(delegatee string, rawIDs any) bool {
 			ids, ok := rawIDs.([]int64)
 			if !ok {
